@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BHODT | Black Hat Official Developing Team — Sri Lanka</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron, Rajdhani, Inter & Noto Sans Sinhala -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                        inter: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#05080f',
+                            card: 'rgba(10, 18, 32, 0.55)',
+                            blue: '#00d2ff',
+                            green: '#00ff66',
+                            silver: '#e2e8f0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Theme & Scrollbar */
+        body {
+            background-color: #05080f;
+            color: #e2e8f0;
+            font-family: 'Inter', 'Noto Sans Sinhala', sans-serif;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #05080f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00d2ff, #00ff66);
+            border-radius: 10px;
+        }
+
+        /* Ambient Cyber Background Glows */
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(0, 210, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 102, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Heavy 3D Glassmorphism Cards */
+        .glass-card {
+            background: rgba(11, 19, 34, 0.52);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 210, 255, 0.45);
+            box-shadow: 0 12px 40px rgba(0, 210, 255, 0.15), 0 0 20px rgba(0, 255, 102, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .glass-nav {
+            background: rgba(5, 8, 15, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(0, 210, 255, 0.18);
+        }
+
+        /* Silver-Neon Glassmorphic Display Text */
+        .silver-neon-title {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #c0c8d8 28%, #00d2ff 55%, #ffffff 78%, #00ff66 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 18px rgba(0, 210, 255, 0.45)) drop-shadow(0 0 32px rgba(0, 255, 102, 0.2));
+            animation: shineSilver 6s linear infinite;
+        }
+
+        @keyframes shineSilver {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .neon-border-dual {
+            position: relative;
+            border: 1px solid transparent;
+            background: linear-gradient(rgba(10, 18, 32, 0.8), rgba(10, 18, 32, 0.8)) padding-box,
+                        linear-gradient(135deg, #00d2ff, #c0c8d8, #00ff66) border-box;
+        }
+
+        .neon-btn-primary {
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.2), rgba(0, 255, 102, 0.2));
+            border: 1px solid rgba(0, 210, 255, 0.6);
+            box-shadow: 0 0 18px rgba(0, 210, 255, 0.25), inset 0 0 12px rgba(0, 255, 102, 0.15);
+            transition: all 0.3s ease;
+        }
+        .neon-btn-primary:hover {
+            background: linear-gradient(135deg, #00d2ff, #00ff66);
+            color: #05080f;
+            box-shadow: 0 0 28px rgba(0, 210, 255, 0.6), 0 0 40px rgba(0, 255, 102, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .neon-btn-outline {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(226, 232, 240, 0.35);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .neon-btn-outline:hover {
+            border-color: #00ff66;
+            color: #00ff66;
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Background Image Blending */
+        .hero-bg-layer {
+            background-image: url('image_bfc99e.jpg');
+            background-size: cover;
+            background-position: center top;
+            opacity: 0.32;
+            filter: saturate(1.15) contrast(1.08);
+        }
+
+        /* Floating Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-grid antialiased selection:bg-cyber-blue selection:text-black">
+
+    <!-- Ambient Corner Orbs -->
+    <div class="fixed top-0 left-0 w-96 h-96 bg-cyber-blue/10 rounded-full blur-[130px] pointer-events-none -z-10"></div>
+    <div class="fixed bottom-0 right-0 w-96 h-96 bg-cyber-green/10 rounded-full blur-[130px] pointer-events-none -z-10"></div>
+
+    <!-- ==================== 1. STICKY GLASSMORPHIC NAVBAR ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo & Brand -->
+                <a href="#home" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-full overflow-hidden border border-cyber-blue/60 shadow-[0_0_15px_rgba(0,210,255,0.4)] group-hover:shadow-[0_0_22px_rgba(0,255,102,0.6)] transition-all">
+                        <img src="image_bfc9bb.jpg" alt="BHODT Official Logo" onerror="this.src='https://placehold.co/100x100/05080f/00d2ff?text=BHODT'" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-orbitron font-bold text-xl tracking-wider text-white leading-none group-hover:text-cyber-blue transition-colors">BHODT</span>
+                        <span class="text-[10px] tracking-[0.2em] text-cyber-green font-rajdhani font-semibold uppercase">Sri Lanka</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
+                    <a href="#home" data-i18n="nav_home" class="hover:text-cyber-blue transition-colors">Home</a>
+                    <a href="#about" data-i18n="nav_about" class="hover:text-cyber-blue transition-colors">About</a>
+                    <a href="#services" data-i18n="nav_services" class="hover:text-cyber-blue transition-colors">Services</a>
+                    <a href="#projects" data-i18n="nav_projects" class="hover:text-cyber-blue transition-colors">Projects</a>
+                    <a href="#team" data-i18n="nav_team" class="hover:text-cyber-blue transition-colors">Team</a>
+                    <a href="#store" data-i18n="nav_store" class="hover:text-cyber-green transition-colors">Store</a>
+                    <a href="#contact" data-i18n="nav_contact" class="hover:text-cyber-blue transition-colors">Contact</a>
+                </nav>
+
+                <!-- Desktop Controls (Language Toggle & Login) -->
+                <div class="hidden lg:flex items-center gap-3">
+                    <button id="langToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600/80 hover:border-cyber-green text-slate-200 hover:text-cyber-green bg-white/5 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-globe text-cyber-blue"></i>
+                        <span id="langLabel">EN / සිංහල</span>
+                    </button>
+                    <button onclick="openAuthModal()" data-i18n="btn_login" class="neon-border-dual px-5 py-2 rounded-xl text-sm font-semibold text-white hover:text-cyber-green transition-all shadow-[0_0_15px_rgba(0,210,255,0.2)]">
+                        <i class="fa-solid fa-user-shield mr-1.5 text-cyber-blue"></i> Login / Register
+                    </button>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <div class="flex lg:hidden items-center gap-2">
+                    <button id="langToggleBtnMobile" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 text-slate-200 bg-white/5">
+                        සිං/EN
+                    </button>
+                    <button id="mobileMenuBtn" class="p-2 rounded-lg text-slate-200 hover:text-cyber-blue border border-white/10 bg-white/5">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobileMenu" class="hidden lg:hidden glass-nav border-t border-white/10 px-4 pt-3 pb-6 space-y-2">
+            <a href="#home" data-i18n="nav_home" class="block px-4 py-2.5 rounded-lg hover:bg-white/5 text-slate-200 mobile-link">Home</a>
+            <a href="#about" data-i18n="nav_about" class="block px-4 py-2.5 rounded-lg hover:bg-white/5 text-slate-200 mobile-link">About</a>
+            <a href="#services" data-i18n="nav_services" class="block px-4 py-2.5 rounded-lg hover:bg-white/5 text-slate-200 mobile-link">Services</a>
+            <a href="#projects" data-i18n="nav_projects" class="block px-4 py-2.5 rounded-lg hover:bg-white/5 text-slate-200 mobile-link">Projects</a>
+            <a href="#team" data-i18n="nav_team" class="block px-4 py-2.5 rounded-lg hover:bg-white/5 text-slate-200 mobile-link">Team</a>
+            <a href="#store" data-i18n="nav_store" class="block px-4 py-2.5 rounded-lg hover:bg-white/5 text-cyber-green font-semibold mobile-link">Store</a>
+            <a href="#contact" data-i18n="nav_contact" class="block px-4 py-2.5 rounded-lg hover:bg-white/5 text-slate-200 mobile-link">Contact</a>
+            <button onclick="openAuthModal(); toggleMobileMenu();" data-i18n="btn_login" class="w-full mt-2 neon-btn-primary py-3 rounded-xl text-sm font-bold text-white">
+                <i class="fa-solid fa-user-shield mr-2"></i> Login / Register
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HOME / HERO SECTION ==================== -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <!-- Uploaded Thumbnail Blended Background -->
+        <div class="absolute inset-0 hero-bg-layer z-0"></div>
+        <!-- Dark Gradient Overlay for Crisp Readability -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#05080f]/80 via-[#05080f]/60 to-[#05080f] z-0"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#05080f]/80 via-transparent to-[#05080f]/80 z-0"></div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 text-center py-16">
+            <!-- Floating Logo Badge -->
+            <div class="mx-auto w-28 h-28 sm:w-36 sm:h-36 mb-6 rounded-full p-1 bg-gradient-to-tr from-cyber-blue via-slate-300 to-cyber-green shadow-[0_0_40px_rgba(0,210,255,0.45)] animate-float">
+                <img src="image_bfc9bb.jpg" alt="BHODT Official Emblem" onerror="this.src='https://placehold.co/200x200/05080f/00ff66?text=BHODT'" class="w-full h-full object-cover rounded-full bg-[#05080f]">
+            </div>
+
+            <!-- Glassmorphic Tag Pill -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card border-cyber-blue/40 text-xs sm:text-sm font-rajdhani font-semibold tracking-widest uppercase text-slate-200 mb-6">
+                <span class="w-2 h-2 rounded-full bg-cyber-green animate-ping"></span>
+                <span>EST. 2025 • SRI LANKA</span>
+            </div>
+
+            <!-- Silver-Neon Glassmorphic Title -->
+            <h1 class="silver-neon-title text-5xl sm:text-7xl md:text-8xl font-black tracking-wider mb-3">
+                BHODT
+            </h1>
+            <h2 class="silver-neon-title text-lg sm:text-2xl md:text-3xl font-bold tracking-[0.14em] uppercase mb-5">
+                BLACK HAT OFFICIAL DEVELOPING TEAM
+            </h2>
+
+            <!-- Sub-tagline -->
+            <p class="font-rajdhani text-base sm:text-xl md:text-2xl text-slate-300 tracking-[0.2em] uppercase mb-10">
+                CODE <span class="text-cyber-blue">•</span> DEVELOP <span class="text-cyber-green">•</span> INNOVATE <span class="text-cyber-blue">•</span> SECURE
+            </p>
+
+            <!-- Action Buttons on Hero Section -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#store" data-i18n="hero_btn_store" class="w-full sm:w-auto neon-btn-primary px-8 py-4 rounded-2xl font-orbitron text-sm sm:text-base font-bold tracking-wider text-white flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-cart-shopping"></i> Explore Store
+                </a>
+                <button onclick="openAuthModal()" data-i18n="hero_btn_login" class="w-full sm:w-auto neon-btn-outline px-8 py-4 rounded-2xl font-orbitron text-sm sm:text-base font-bold tracking-wider text-slate-100 flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-right-to-bracket text-cyber-green"></i> Login / Register
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. ABOUT US SECTION ==================== -->
+    <section id="about" class="py-20 sm:py-28 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Left Logo Glass Card -->
+                <div class="lg:col-span-5">
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 neon-border-dual relative overflow-hidden group">
+                        <div class="absolute -top-20 -right-20 w-44 h-44 bg-cyber-blue/20 rounded-full blur-3xl"></div>
+                        <div class="absolute -bottom-20 -left-20 w-44 h-44 bg-cyber-green/20 rounded-full blur-3xl"></div>
+                        <img src="image_bfc9bb.jpg" alt="BHODT Team Logo" onerror="this.src='https://placehold.co/500x500/05080f/00d2ff?text=BHODT'" class="w-full rounded-2xl shadow-2xl relative z-10 group-hover:scale-[1.02] transition-transform duration-500">
+                    </div>
+                </div>
+
+                <!-- Right About Info -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-block px-3.5 py-1 rounded-full bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue text-xs font-orbitron tracking-widest uppercase" data-i18n="about_badge">
+                        WHO WE ARE
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-orbitron font-bold text-white" data-i18n="about_title">
+                        About <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-blue to-cyber-green">BHODT</span>
+                    </h2>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed" data-i18n="about_desc">
+                        Founded in 2025 in Sri Lanka, <strong>BHODT (Black Hat Official Developing Team)</strong> is a next-generation software engineering and cybersecurity collective. Our mission is to architect, develop, and deliver high-performance Web Applications, Mobile Apps, Interactive Games, and Ethical Hacking / Cybersecurity Tools for global clients and the digital community.
+                    </p>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
+                        <div class="glass-card rounded-2xl p-4 text-center">
+                            <div class="font-orbitron text-2xl sm:text-3xl font-bold text-cyber-blue">2025</div>
+                            <div class="text-xs text-slate-400 mt-1" data-i18n="stat_founded">Founded</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 text-center">
+                            <div class="font-orbitron text-2xl sm:text-3xl font-bold text-cyber-green">4+</div>
+                            <div class="text-xs text-slate-400 mt-1" data-i18n="stat_domains">Core Domains</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 text-center">
+                            <div class="font-orbitron text-2xl sm:text-3xl font-bold text-white">100%</div>
+                            <div class="text-xs text-slate-400 mt-1" data-i18n="stat_ethical">Ethical & Secure</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 text-center">
+                            <div class="font-orbitron text-2xl sm:text-3xl font-bold text-cyber-blue">LK</div>
+                            <div class="text-xs text-slate-400 mt-1" data-i18n="stat_location">Sri Lanka</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. SERVICES SECTION ==================== -->
+    <section id="services" class="py-20 sm:py-28 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="px-3.5 py-1 rounded-full bg-cyber-green/10 border border-cyber-green/40 text-cyber-green text-xs font-orbitron tracking-widest uppercase" data-i18n="services_badge">WHAT WE DO</span>
+                <h2 class="text-3xl sm:text-4xl font-orbitron font-bold text-white mt-4" data-i18n="services_title">Our Core Services</h2>
+                <p class="text-slate-400 mt-3" data-i18n="services_subtitle">Professional digital solutions engineered with precision and security.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service 1 -->
+                <div class="glass-card rounded-3xl p-7 flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-cyber-blue/15 border border-cyber-blue/40 flex items-center justify-center text-cyber-blue text-2xl mb-6">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg text-white mb-3" data-i18n="srv_web_title">Web Development</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed flex-grow" data-i18n="srv_web_desc">Modern responsive websites, e-commerce stores, custom dashboards, and full-stack web applications.</p>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="glass-card rounded-3xl p-7 flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-cyber-green/15 border border-cyber-green/40 flex items-center justify-center text-cyber-green text-2xl mb-6">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg text-white mb-3" data-i18n="srv_app_title">App Development</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed flex-grow" data-i18n="srv_app_desc">High-performance Android & cross-platform mobile apps along with smart automation bots.</p>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="glass-card rounded-3xl p-7 flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-200/10 border border-slate-400/40 flex items-center justify-center text-slate-200 text-2xl mb-6">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg text-white mb-3" data-i18n="srv_game_title">Game Development</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed flex-grow" data-i18n="srv_game_desc">Engaging 2D & 3D interactive games built for mobile and PC platforms with smooth mechanics.</p>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="glass-card rounded-3xl p-7 flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-cyber-blue/15 border border-cyber-green/50 flex items-center justify-center text-cyber-green text-2xl mb-6">
+                        <i class="fa-solid fa-user-secret"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg text-white mb-3" data-i18n="srv_sec_title">Ethical Hacking Tools</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed flex-grow" data-i18n="srv_sec_desc">Professional cybersecurity utilities, penetration testing scripts, and vulnerability assessment tools.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. DEMO PROJECTS SHOWCASE ==================== -->
+    <section id="projects" class="py-20 sm:py-28 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="px-3.5 py-1 rounded-full bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue text-xs font-orbitron tracking-widest uppercase" data-i18n="proj_badge">PORTFOLIO</span>
+                <h2 class="text-3xl sm:text-4xl font-orbitron font-bold text-white mt-4" data-i18n="proj_title">Featured Projects</h2>
+                <p class="text-slate-400 mt-3" data-i18n="proj_subtitle">Demo showcase items — replace image URLs anytime with your live screenshots.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- Project 1 -->
+                <div class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-slate-900">
+                        <img src="https://placehold.co/600x380/081426/00d2ff?text=BHODT+Cyber+Portal" alt="Project 1" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-black/70 border border-cyber-blue/50 text-cyber-blue">WEB APP</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-orbitron font-bold text-lg text-white mb-2">BHODT Cyber Portal</h3>
+                        <p class="text-slate-400 text-sm mb-5 flex-grow">Full-stack glassmorphism web platform with real-time dashboards and client management.</p>
+                        <a href="#store" class="inline-flex items-center gap-2 text-sm font-semibold text-cyber-blue hover:text-cyber-green transition-colors">
+                            View Details <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-slate-900">
+                        <img src="https://placehold.co/600x380/071f14/00ff66?text=NetGuard+Scanner+v2" alt="Project 2" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-black/70 border border-cyber-green/50 text-cyber-green">CYBER TOOL</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-orbitron font-bold text-lg text-white mb-2">NetGuard Scanner v2</h3>
+                        <p class="text-slate-400 text-sm mb-5 flex-grow">Ethical hacking utility designed for authorized network auditing and port diagnostics.</p>
+                        <a href="#store" class="inline-flex items-center gap-2 text-sm font-semibold text-cyber-green hover:text-cyber-blue transition-colors">
+                            View in Store <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-slate-900">
+                        <img src="https://placehold.co/600x380/0a1220/e2e8f0?text=MRX+AutoBot+Suite" alt="Project 3" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-black/70 border border-slate-400/50 text-slate-200">BOT & APP</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-orbitron font-bold text-lg text-white mb-2">MRX AutoBot Suite</h3>
+                        <p class="text-slate-400 text-sm mb-5 flex-grow">Automated WhatsApp & Telegram multi-device bot system built for fast team workflows.</p>
+                        <a href="#store" class="inline-flex items-center gap-2 text-sm font-semibold text-cyber-blue hover:text-cyber-green transition-colors">
+                            View in Store <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-slate-900">
+                        <img src="https://placehold.co/600x380/0d1a2d/00d2ff?text=CyberRun+3D+Game" alt="Project 4" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-black/70 border border-cyber-blue/50 text-cyber-blue">3D GAME</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-orbitron font-bold text-lg text-white mb-2">CyberRun 3D</h3>
+                        <p class="text-slate-400 text-sm mb-5 flex-grow">Fast-paced neon runner game built with Unity featuring custom cyber aesthetics.</p>
+                        <a href="#store" class="inline-flex items-center gap-2 text-sm font-semibold text-cyber-blue hover:text-cyber-green transition-colors">
+                            View Details <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-slate-900">
+                        <img src="https://placehold.co/600x380/081c14/00ff66?text=LankaSecure+APK" alt="Project 5" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-black/70 border border-cyber-green/50 text-cyber-green">ANDROID APP</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-orbitron font-bold text-lg text-white mb-2">LankaSecure Mobile</h3>
+                        <p class="text-slate-400 text-sm mb-5 flex-grow">Cross-platform security companion app with encrypted vault and password generator.</p>
+                        <a href="#store" class="inline-flex items-center gap-2 text-sm font-semibold text-cyber-green hover:text-cyber-blue transition-colors">
+                            View Details <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 6 -->
+                <div class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-slate-900">
+                        <img src="https://placehold.co/600x380/111827/e2e8f0?text=BHODT+Payload+Lab" alt="Project 6" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-black/70 border border-slate-400/50 text-slate-200">SECURITY LAB</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-orbitron font-bold text-lg text-white mb-2">BHODT Security Lab</h3>
+                        <p class="text-slate-400 text-sm mb-5 flex-grow">Educational ethical hacking toolkit and sandbox documentation for security researchers.</p>
+                        <a href="#store" class="inline-flex items-center gap-2 text-sm font-semibold text-cyber-blue hover:text-cyber-green transition-colors">
+                            View in Store <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. TEAM MEMBERS SECTION ==================== -->
+    <section id="team" class="py-20 sm:py-28 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="px-3.5 py-1 rounded-full bg-cyber-green/10 border border-cyber-green/40 text-cyber-green text-xs font-orbitron tracking-widest uppercase" data-i18n="team_badge">LEADERSHIP & SPECIALISTS</span>
+                <h2 class="text-3xl sm:text-4xl font-orbitron font-bold text-white mt-4" data-i18n="team_title">Meet The Team</h2>
+            </div>
+
+            <!-- Leaders Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-10">
+                <!-- Founder -->
+                <div class="glass-card neon-border-dual rounded-3xl p-8 text-center">
+                    <div class="w-24 h-24 mx-auto rounded-full p-1 bg-gradient-to-tr from-cyber-blue to-cyber-green mb-5">
+                        <div class="w-full h-full rounded-full bg-[#05080f] flex items-center justify-center text-3xl text-cyber-blue">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-cyber-blue/15 text-cyber-blue border border-cyber-blue/40 uppercase">Founder & Leader</span>
+                    <h3 class="font-orbitron font-bold text-2xl text-white mt-3">BLACK HAT MRX</h3>
+                    <p class="text-slate-300 text-sm mt-2 leading-relaxed">Web, App, Ethical Hacking Tool Developing & Team Management</p>
+                </div>
+
+                <!-- Second Leader -->
+                <div class="glass-card neon-border-dual rounded-3xl p-8 text-center">
+                    <div class="w-24 h-24 mx-auto rounded-full p-1 bg-gradient-to-tr from-cyber-green to-cyber-blue mb-5">
+                        <div class="w-full h-full rounded-full bg-[#05080f] flex items-center justify-center text-3xl text-cyber-green">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-cyber-green/15 text-cyber-green border border-cyber-green/40 uppercase">Second Leader</span>
+                    <h3 class="font-orbitron font-bold text-2xl text-white mt-3">BLACK Tiger</h3>
+                    <p class="text-slate-300 text-sm mt-2 leading-relaxed">Bots, App Developing & Team Management</p>
+                </div>
+            </div>
+
+            <!-- Core Specialists Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card rounded-2xl p-6 text-center">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-cyber-blue/10 border border-cyber-blue/40 flex items-center justify-center text-cyber-blue text-xl mb-4">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <h4 class="font-orbitron font-bold text-base text-white">Web Developer</h4>
+                    <p class="text-slate-400 text-xs mt-1">Frontend & Backend Specialist</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 text-center">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-cyber-green/10 border border-cyber-green/40 flex items-center justify-center text-cyber-green text-xl mb-4">
+                        <i class="fa-brands fa-android"></i>
+                    </div>
+                    <h4 class="font-orbitron font-bold text-base text-white">App Developer</h4>
+                    <p class="text-slate-400 text-xs mt-1">Android & Cross-Platform Specialist</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 text-center">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-slate-200/10 border border-slate-400/40 flex items-center justify-center text-slate-200 text-xl mb-4">
+                        <i class="fa-solid fa-vr-cardboard"></i>
+                    </div>
+                    <h4 class="font-orbitron font-bold text-base text-white">Game Developer</h4>
+                    <p class="text-slate-400 text-xs mt-1">3D / Unity & Interactive Worlds</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 text-center">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-cyber-blue/10 border border-cyber-green/40 flex items-center justify-center text-cyber-green text-xl mb-4">
+                        <i class="fa-solid fa-bug-slash"></i>
+                    </div>
+                    <h4 class="font-orbitron font-bold text-base text-white">Security Researcher</h4>
+                    <p class="text-slate-400 text-xs mt-1">Ethical Hacking & Vulnerability Analyst</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. STORE SECTION (PHASE 2 UI PREVIEW) ==================== -->
+    <section id="store" class="py-20 sm:py-28 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="px-3.5 py-1 rounded-full bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue text-xs font-orbitron tracking-widest uppercase" data-i18n="store_badge">PHASE 2 UI PREVIEW</span>
+                <h2 class="text-3xl sm:text-4xl font-orbitron font-bold text-white mt-4" data-i18n="store_title">BHODT Digital Store</h2>
+                <p class="text-slate-400 mt-3" data-i18n="store_subtitle">Explore our upcoming ethical hacking tools, custom scripts, web templates, and mobile apps.</p>
+            </div>
+
+            <!-- Category Filters -->
+            <div class="flex flex-wrap justify-center gap-3 mb-10">
+                <button class="store-filter px-5 py-2 rounded-xl text-xs font-bold border border-cyber-blue bg-cyber-blue/20 text-white" data-filter="all">All Items</button>
+                <button class="store-filter px-5 py-2 rounded-xl text-xs font-bold border border-white/10 bg-white/5 text-slate-300 hover:border-cyber-green" data-filter="tool">Cyber Tools</button>
+                <button class="store-filter px-5 py-2 rounded-xl text-xs font-bold border border-white/10 bg-white/5 text-slate-300 hover:border-cyber-blue" data-filter="web">Web Templates</button>
+                <button class="store-filter px-5 py-2 rounded-xl text-xs font-bold border border-white/10 bg-white/5 text-slate-300 hover:border-cyber-green" data-filter="bot">Bots & Apps</button>
+            </div>
+
+            <!-- Store Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Item 1 -->
+                <div class="store-item glass-card rounded-3xl p-6 flex flex-col" data-category="tool">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-cyber-green/15 text-cyber-green border border-cyber-green/40">CYBER TOOL</span>
+                        <div class="text-amber-400 text-xs"><i class="fa-solid fa-star"></i> 5.0</div>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg text-white mb-2">NetGuard Recon Pro</h3>
+                    <p class="text-slate-400 text-sm mb-6 flex-grow">Authorized network security auditing & subdomain discovery toolkit for researchers.</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                        <span class="font-orbitron text-xl font-bold text-cyber-blue">LKR 4,500</span>
+                        <button onclick="showToast('Store Phase 2 & Checkout — Coming Soon!')" class="neon-btn-primary px-4 py-2 rounded-xl text-xs font-bold text-white">
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="store-item glass-card rounded-3xl p-6 flex flex-col" data-category="bot">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-cyber-blue/15 text-cyber-blue border border-cyber-blue/40">BOT SCRIPT</span>
+                        <div class="text-amber-400 text-xs"><i class="fa-solid fa-star"></i> 4.9</div>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg text-white mb-2">BHODT AutoBot v3</h3>
+                    <p class="text-slate-400 text-sm mb-6 flex-grow">Customizable WhatsApp & Telegram multi-purpose automation bot source code.</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                        <span class="font-orbitron text-xl font-bold text-cyber-green">LKR 3,000</span>
+                        <button onclick="showToast('Store Phase 2 & Checkout — Coming Soon!')" class="neon-btn-primary px-4 py-2 rounded-xl text-xs font-bold text-white">
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="store-item glass-card rounded-3xl p-6 flex flex-col" data-category="web">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-200/10 text-slate-200 border border-slate-400/40">WEB UI</span>
+                        <div class="text-amber-400 text-xs"><i class="fa-solid fa-star"></i> 4.8</div>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg text-white mb-2">CyberGlass Portfolio Pack</h3>
+                    <p class="text-slate-400 text-sm mb-6 flex-grow">Responsive dark-mode glassmorphism portfolio & agency website source files.</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                        <span class="font-orbitron text-xl font-bold text-cyber-blue">LKR 5,000</span>
+                        <button onclick="showToast('Store Phase 2 & Checkout — Coming Soon!')" class="neon-btn-primary px-4 py-2 rounded-xl text-xs font-bold text-white">
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. CONTACT & SOCIAL LINKS SECTION ==================== -->
+    <section id="contact" class="py-20 sm:py-28 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <!-- Contact Details -->
+                <div class="lg:col-span-5 space-y-6">
+                    <span class="px-3.5 py-1 rounded-full bg-cyber-green/10 border border-cyber-green/40 text-cyber-green text-xs font-orbitron tracking-widest uppercase" data-i18n="contact_badge">GET IN TOUCH</span>
+                    <h2 class="text-3xl sm:text-4xl font-orbitron font-bold text-white" data-i18n="contact_title">Contact BHODT</h2>
+                    <p class="text-slate-400 text-sm sm:text-base" data-i18n="contact_desc">Have a project idea or want to collaborate? Reach out to our team directly via email or social channels.</p>
+
+                    <div class="space-y-3 pt-2">
+                        <a href="mailto:blackhatmrx45@gmail.com" class="glass-card rounded-2xl p-4 flex items-center gap-4 hover:border-cyber-blue">
+                            <div class="w-11 h-11 rounded-xl bg-cyber-blue/15 text-cyber-blue flex items-center justify-center text-lg"><i class="fa-solid fa-envelope"></i></div>
+                            <div>
+                                <div class="text-xs text-slate-400">Email</div>
+                                <div class="text-sm font-semibold text-white">blackhatmrx45@gmail.com</div>
+                            </div>
+                        </a>
+
+                        <a href="https://wa.me/94724332896" target="_blank" class="glass-card rounded-2xl p-4 flex items-center gap-4 hover:border-cyber-green">
+                            <div class="w-11 h-11 rounded-xl bg-cyber-green/15 text-cyber-green flex items-center justify-center text-xl"><i class="fa-brands fa-whatsapp"></i></div>
+                            <div>
+                                <div class="text-xs text-slate-400">WhatsApp (Founder)</div>
+                                <div class="text-sm font-semibold text-white">+94 72 433 2896</div>
+                            </div>
+                        </a>
+
+                        <a href="https://wa.me/94703224891" target="_blank" class="glass-card rounded-2xl p-4 flex items-center gap-4 hover:border-cyber-green">
+                            <div class="w-11 h-11 rounded-xl bg-cyber-green/15 text-cyber-green flex items-center justify-center text-xl"><i class="fa-brands fa-whatsapp"></i></div>
+                            <div>
+                                <div class="text-xs text-slate-400">WhatsApp (Team Support)</div>
+                                <div class="text-sm font-semibold text-white">+94 70 322 4891</div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Social Icons -->
+                    <div class="flex flex-wrap gap-3 pt-3">
+                        <a href="https://github.com/blackhatmrx45" target="_blank" class="glass-card px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 hover:text-cyber-blue">
+                            <i class="fa-brands fa-github"></i> @blackhatmrx45
+                        </a>
+                        <a href="https://t.me/blackhatmrx45" target="_blank" class="glass-card px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 hover:text-cyber-blue">
+                            <i class="fa-brands fa-telegram"></i> @blackhatmrx45
+                        </a>
+                        <a href="https://tiktok.com/@blackhatmrx45" target="_blank" class="glass-card px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 hover:text-cyber-green">
+                            <i class="fa-brands fa-tiktok"></i> @blackhatmrx45
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="lg:col-span-7">
+                    <form id="contactForm" class="glass-card neon-border-dual rounded-3xl p-6 sm:p-8 space-y-5">
+                        <h3 class="font-orbitron font-bold text-xl text-white mb-2" data-i18n="form_title">Send Us a Message</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1.5">Your Name</label>
+                                <input type="text" required placeholder="Enter your name" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 focus:border-cyber-blue outline-none text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1.5">Email Address</label>
+                                <input type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 focus:border-cyber-blue outline-none text-sm text-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1.5">Subject</label>
+                            <input type="text" required placeholder="Web / App / Game / Tool Inquiry" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 focus:border-cyber-blue outline-none text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1.5">Message</label>
+                            <textarea rows="4" required placeholder="Write your message here..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 focus:border-cyber-green outline-none text-sm text-white resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full neon-btn-primary py-3.5 rounded-xl font-orbitron font-bold text-sm text-white tracking-wider">
+                            <i class="fa-solid fa-paper-plane mr-2"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-white/10 bg-[#04060b]/90 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <img src="image_bfc9bb.jpg" alt="BHODT Logo" onerror="this.src='https://placehold.co/80x80/05080f/00d2ff?text=BHODT'" class="w-10 h-10 rounded-full border border-cyber-blue/50 object-cover">
+                <div>
+                    <div class="font-orbitron font-bold text-white text-sm">BHODT — SRI LANKA</div>
+                    <div class="text-xs text-slate-400">Black Hat Official Developing Team</div>
+                </div>
+            </div>
+            <div class="text-xs text-slate-500 text-center">
+                &copy; 2025 - 2026 BHODT. All Rights Reserved. | Code • Develop • Innovate • Secure
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== LOGIN / REGISTER MODAL ==================== -->
+    <div id="authModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="glass-card neon-border-dual w-full max-w-md rounded-3xl p-6 sm:p-8 relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <img src="image_bfc9bb.jpg" alt="BHODT" onerror="this.src='https://placehold.co/80x80/05080f/00d2ff?text=BHODT'" class="w-14 h-14 mx-auto rounded-full border border-cyber-blue/60 mb-3 object-cover">
+                <h3 class="font-orbitron font-bold text-xl text-white">BHODT Store Access</h3>
+                <p class="text-xs text-slate-400 mt-1">Login or create an account</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/40 border border-white/10 mb-5">
+                <button id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-cyber-blue/20 text-cyber-blue border border-cyber-blue/40 transition-all">Login</button>
+                <button id="tabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">Register</button>
+            </div>
+
+            <!-- Coming Soon Alert (Hidden until submit) -->
+            <div id="authComingSoon" class="hidden mb-4 p-3.5 rounded-xl bg-cyber-green/15 border border-cyber-green/50 text-cyber-green text-xs text-center font-semibold shadow-[0_0_20px_rgba(0,255,102,0.2)]">
+                <i class="fa-solid fa-clock mr-1.5"></i> Coming Soon! Store authentication will be available in Phase 2.
+            </div>
+
+            <!-- Form -->
+            <form id="authForm" class="space-y-4">
+                <div id="usernameField" class="hidden">
+                    <label class="block text-xs text-slate-400 mb-1">Username</label>
+                    <input type="text" placeholder="blackhat_user" class="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyber-blue outline-none text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Email</label>
+                    <input type="email" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyber-blue outline-none text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyber-green outline-none text-sm text-white">
+                </div>
+                <button id="authSubmitBtn" type="submit" class="w-full neon-btn-primary py-3 rounded-xl font-orbitron font-bold text-sm text-white mt-2">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastBox" class="fixed bottom-6 right-6 z-[110] hidden glass-card neon-border-dual px-5 py-3.5 rounded-2xl text-sm font-semibold text-white flex items-center gap-3 shadow-2xl">
+        <i class="fa-solid fa-circle-info text-cyber-green text-lg"></i>
+        <span id="toastMessage">Coming Soon!</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // --- Mobile Menu Toggle ---
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('hidden');
+        }
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // --- Bilingual Translation Dictionary (English / සිංහල) ---
+        const translations = {
+            en: {
+                nav_home: 'Home',
+                nav_about: 'About',
+                nav_services: 'Services',
+                nav_projects: 'Projects',
+                nav_team: 'Team',
+                nav_store: 'Store',
+                nav_contact: 'Contact',
+                btn_login: 'Login / Register',
+                hero_btn_store: 'Explore Store',
+                hero_btn_login: 'Login / Register',
+                about_badge: 'WHO WE ARE',
+                about_title: 'About BHODT',
+                about_desc: 'Founded in 2025 in Sri Lanka, BHODT (Black Hat Official Developing Team) is a next-generation software engineering and cybersecurity collective. Our mission is to architect, develop, and deliver high-performance Web Applications, Mobile Apps, Games, and Ethical Hacking / Cybersecurity Tools for global clients and the digital community.',
+                stat_founded: 'Founded',
+                stat_domains: 'Core Domains',
+                stat_ethical: 'Ethical & Secure',
+                stat_location: 'Sri Lanka',
+                services_badge: 'WHAT WE DO',
+                services_title: 'Our Core Services',
+                services_subtitle: 'Professional digital solutions engineered with precision and security.',
+                srv_web_title: 'Web Development',
+                srv_web_desc: 'Modern responsive websites, e-commerce stores, custom dashboards, and full-stack web applications.',
+                srv_app_title: 'App Development',
+                srv_app_desc: 'High-performance Android & cross-platform mobile apps along with smart automation bots.',
+                srv_game_title: 'Game Development',
+                srv_game_desc: 'Engaging 2D & 3D interactive games built for mobile and PC platforms with smooth mechanics.',
+                srv_sec_title: 'Ethical Hacking Tools',
+                srv_sec_desc: 'Professional cybersecurity utilities, penetration testing scripts, and vulnerability assessment tools.',
+                proj_badge: 'PORTFOLIO',
+                proj_title: 'Featured Projects',
+                proj_subtitle: 'Demo showcase items — replace image URLs anytime with your live screenshots.',
+                team_badge: 'LEADERSHIP & SPECIALISTS',
+                team_title: 'Meet The Team',
+                store_badge: 'PHASE 2 UI PREVIEW',
+                store_title: 'BHODT Digital Store',
+                store_subtitle: 'Explore our upcoming ethical hacking tools, custom scripts, web templates, and mobile apps.',
+                contact_badge: 'GET IN TOUCH',
+                contact_title: 'Contact BHODT',
+                contact_desc: 'Have a project idea or want to collaborate? Reach out to our team directly via email or social channels.',
+                form_title: 'Send Us a Message'
+            },
+            si: {
+                nav_home: 'මුල් පිටුව',
+                nav_about: 'අපි ගැන',
+                nav_services: 'සේවාවන්',
+                nav_projects: 'ව්‍යාපෘති',
+                nav_team: 'කණ්ඩායම',
+                nav_store: 'වෙළඳසැල',
+                nav_contact: 'සම්බන්ධ වන්න',
+                btn_login: 'ඇතුළු වන්න',
+                hero_btn_store: 'Store එක බලන්න',
+                hero_btn_login: 'Login / Register',
+                about_badge: 'අපි කවුද?',
+                about_title: 'BHODT ගැන විස්තර',
+                about_desc: '2025 වසරේ ශ්‍රී ලංකාවේ ආරම්භ කරන ලද BHODT (Black Hat Official Developing Team) යනු Web, Mobile Apps, Games සහ Ethical Hacking / Cybersecurity Tools නිර්මාණය කරන සහ අලෙවි කරන නවීන තාක්ෂණික කණ්ඩායමකි. අපගේ අරමුණ ආරක්ෂිත සහ උසස් තත්ත්වයේ ඩිජිටල් විසඳුම් ලබා දීමයි.',
+                stat_founded: 'ආරම්භ කළ වර්ෂය',
+                stat_domains: 'ප්‍රධාන අංශ',
+                stat_ethical: 'ආරක්ෂිත සේවාව',
+                stat_location: 'ශ්‍රී ලංකාව',
+                services_badge: 'අපේ සේවාවන්',
+                services_title: 'අපි ලබා දෙන සේවාවන්',
+                services_subtitle: 'නවීන තාක්ෂණය සහ උපරිම ආරක්ෂාව සමඟින් ඩිජිටල් නිර්මාණ.',
+                srv_web_title: 'වෙබ් නිර්මාණය',
+                srv_web_desc: 'ඕනෑම උපාංගයකට ගැලපෙන නවීන Websites, E-commerce සහ Web Applications නිර්මාණය.',
+                srv_app_title: 'ඇප් නිර්මාණය',
+                srv_app_desc: 'Android / Cross-platform Mobile Apps සහ WhatsApp/Telegram Bots නිර්මාණය.',
+                srv_game_title: 'ගේම් නිර්මාණය',
+                srv_game_desc: 'Mobile සහ PC සඳහා ආකර්ෂණීය 2D සහ 3D Games නිර්මාණය කිරීම.',
+                srv_sec_title: 'Ethical Hacking Tools',
+                srv_sec_desc: 'ආරක්ෂිත පරීක්ෂණ සඳහා Cybersecurity Utilities සහ Automation Tools නිර්මාණය.',
+                proj_badge: 'අපේ නිර්මාණ',
+                proj_title: 'ප්‍රධාන ව්‍යාපෘති',
+                proj_subtitle: 'මේවා Demo ව්‍යාපෘති වේ — ඔබට පසුව ඔබේම රූප (images) එක් කළ හැක.',
+                team_badge: 'නායකත්වය සහ සාමාජිකයින්',
+                team_title: 'අපේ කණ්ඩායම',
+                store_badge: 'දෙවන අදියර (UI Preview)',
+                store_title: 'BHODT ඩිජිටල් Store',
+                store_subtitle: 'අපගේ Tools, Scripts, Web Templates සහ Apps මිලදී ගැනීමේ අංශය (ළඟදීම).',
+                contact_badge: 'සම්බන්ධ වන්න',
+                contact_title: 'BHODT අමතන්න',
+                contact_desc: 'ඔබගේ ව්‍යාපෘතියක් හෝ සේවාවක් සඳහා අපව පහත මාධ්‍ය හරහා සම්බන්ධ කරගන්න.',
+                form_title: 'පණිවිඩයක් එවන්න'
+            }
+        };
+
+        let currentLang = 'en';
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'si' : 'en';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+            showToast(currentLang === 'si' ? 'භාෂාව සිංහලට මාරු කරන ලදී' : 'Language switched to English');
+        }
+        document.getElementById('langToggleBtn').addEventListener('click', toggleLanguage);
+        document.getElementById('langToggleBtnMobile').addEventListener('click', toggleLanguage);
+
+        // --- Auth Modal Functions ---
+        const authModal = document.getElementById('authModal');
+        const authComingSoon = document.getElementById('authComingSoon');
+        const usernameField = document.getElementById('usernameField');
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+        function openAuthModal() {
+            authModal.classList.remove('hidden');
+            authModal.classList.add('flex');
+            authComingSoon.classList.add('hidden');
+        }
+
+        function closeAuthModal() {
+            authModal.classList.add('hidden');
+            authModal.classList.remove('flex');
+        }
+
+        function switchAuthTab(mode) {
+            authComingSoon.classList.add('hidden');
+            if (mode === 'register') {
+                usernameField.classList.remove('hidden');
+                tabRegister.className = 'py-2 rounded-lg text-xs font-bold bg-cyber-green/20 text-cyber-green border border-cyber-green/40 transition-all';
+                tabLogin.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+                authSubmitBtn.innerText = 'Register';
+            } else {
+                usernameField.classList.add('hidden');
+                tabLogin.className = 'py-2 rounded-lg text-xs font-bold bg-cyber-blue/20 text-cyber-blue border border-cyber-blue/40 transition-all';
+                tabRegister.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+                authSubmitBtn.innerText = 'Login';
+            }
+        }
+
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            authComingSoon.classList.remove('hidden');
+        });
+
+        // Close modal when clicking outside card
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) closeAuthModal();
+        });
+
+        // --- Store Filter ---
+        document.querySelectorAll('.store-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.store-filter').forEach(b => {
+                    b.classList.remove('border-cyber-blue', 'bg-cyber-blue/20', 'text-white');
+                    b.classList.add('border-white/10', 'bg-white/5', 'text-slate-300');
+                });
+                btn.classList.add('border-cyber-blue', 'bg-cyber-blue/20', 'text-white');
+                btn.classList.remove('border-white/10', 'bg-white/5', 'text-slate-300');
+
+                document.querySelectorAll('.store-item').forEach(item => {
+                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                        item.classList.remove('hidden');
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // --- Contact Form Submit ---
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showToast('Message sent! BHODT team will contact you soon.');
+            this.reset();
+        });
+
+        // --- Toast Notification Helper ---
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
