@@ -12,12 +12,15 @@
       --blue: #00d2ff;
       --green: #00ff66;
       --silver: #e2e8f0;
-      --glass: rgba(10, 18, 30, 0.58);
-      --border: rgba(0, 210, 255, 0.24);
+      --glass: rgba(10, 18, 30, 0.62);
+      --border: rgba(0, 210, 255, 0.25);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at top, rgba(0,210,255,0.12), transparent 45%), var(--bg);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0,210,255,0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(0,255,102,0.12), transparent 40%),
+        var(--bg);
       color: #fff;
       font-family: 'Poppins', sans-serif;
       min-height: 100vh;
@@ -27,11 +30,11 @@
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
     }
     header {
       position: sticky; top: 12px; z-index: 50;
-      width: min(1240px, 94%); margin: 12px auto 24px;
+      width: min(1260px, 94%); margin: 12px auto 22px;
       padding: 14px 22px; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 12px;
     }
@@ -41,34 +44,49 @@
     .nav-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .btn {
       border: none; border-radius: 10px; padding: 9px 15px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; transition: 0.2s;
     }
+    .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: linear-gradient(90deg, var(--blue), var(--green)); color: #030712; }
     .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid rgba(255,255,255,0.18); }
     .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
-    .wrap { width: min(1240px, 94%); margin: 0 auto 60px; }
-    .banner { padding: 20px 24px; margin-bottom: 24px; border-left: 4px solid var(--green); }
-    .banner small { color: var(--blue); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+    .wrap { width: min(1260px, 94%); margin: 0 auto 70px; }
+    .banner { padding: 20px 24px; margin-bottom: 20px; border-left: 4px solid var(--green); }
+    .toolbar { padding: 16px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 7px 13px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; cursor: pointer; font-size: 0.85rem; }
+    .chip.active { background: rgba(0,210,255,0.2); border-color: var(--blue); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); gap: 20px; }
     .card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .card:hover { border-color: var(--green); }
+    .thumb-wrap { position: relative; }
     .thumb {
-      width: 100%; height: 160px; border-radius: 12px; object-fit: cover;
-      background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2);
-      display: flex; align-items: center; justify-content: center; color: #94a3b8;
+      width: 100%; height: 170px; border-radius: 12px; object-fit: cover;
+      background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.22);
     }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: rgba(0,255,102,0.16); color: var(--green); }
-    .price-row { display: flex; align-items: baseline; gap: 10px; }
+    .disc-tag {
+      position: absolute; top: 10px; right: 10px;
+      background: #030712; color: var(--green); border: 1px solid var(--green);
+      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
+    .cat-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; background: rgba(0,210,255,0.15); color: var(--blue); margin-bottom: 6px; }
+    .price-row { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
     .price { font-family: 'Orbitron', sans-serif; color: var(--green); font-size: 1.15rem; }
     .old-price { color: #94a3b8; text-decoration: line-through; font-size: 0.88rem; }
-    .panel { margin-top: 32px; padding: 24px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .inbox-item { padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
+    .card-actions { display: flex; gap: 8px; }
+    .panel { margin-top: 30px; padding: 24px; }
+    .inbox-item, .admin-row {
+      padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;
+    }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
     .modal.open { display: flex; }
-    .modal-card { width: min(500px, 100%); padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-card { width: min(520px, 100%); padding: 26px; display: flex; flex-direction: column; gap: 12px; }
     input, textarea, select {
       width: 100%; padding: 10px 12px; border-radius: 10px;
-      background: rgba(3,7,18,0.8); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(3,7,18,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.2);
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .hidden { display: none !important; }
@@ -83,24 +101,34 @@
     </a>
     <div class="nav-group">
       <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
-      <button class="btn btn-ghost" id="inboxBtn" onclick="switchTab('inbox')">
-        <i class="fa-solid fa-inbox"></i> Inbox <span class="badge" id="unreadCount">0</span>
-      </button>
-      <button class="btn btn-ghost hidden" id="adminBtn" onclick="switchTab('admin')">
+      <a class="btn btn-ghost" href="#inboxSection"><i class="fa-solid fa-inbox"></i> Inbox <span id="unreadCount" style="color:var(--green);">(0)</span></a>
+      <button class="btn btn-ghost hidden" id="adminBtn" onclick="toggleAdminPanel()">
         <i class="fa-solid fa-shield-halved"></i> Admin Panel
       </button>
-      <button class="btn btn-primary" id="authBtn" onclick="openAuthModal()">
+      <button class="btn btn-primary" id="authBtn" onclick="openModal('authModal')">
         <i class="fa-solid fa-user"></i> Login / Register
       </button>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="banner glass" id="announcementBanner">
-      <small><i class="fa-solid fa-bullhorn"></i> Admin Announcement</small>
-      <p id="announcementText" style="margin-top:6px; color:#e2e8f0;">
-        Welcome to BHODT Store. Login required before buying tools. Bank slip verification alerts go to your Inbox & Email.
+    <section class="banner glass">
+      <small style="color:var(--blue); font-weight:700;"><i class="fa-solid fa-bullhorn"></i> ADMIN ANNOUNCEMENT</small>
+      <p id="announcementText" style="margin-top:6px;">
+        Welcome to BHODT Official Store. Login required to purchase. Upload your bank slip for verification — alerts arrive in Inbox & Email.
       </p>
+    </section>
+
+    <section class="toolbar glass">
+      <div class="filters" id="categoryFilters">
+        <button class="chip active" data-cat="All">All</button>
+        <button class="chip" data-cat="Security Tools">Security Tools</button>
+        <button class="chip" data-cat="Bots">Bots</button>
+        <button class="chip" data-cat="Apps">Apps</button>
+        <button class="chip" data-cat="Games">Games</button>
+        <button class="chip" data-cat="Web UI">Web UI</button>
+      </div>
+      <input id="searchInput" placeholder="Search tools, bots, apps..." style="max-width:280px;" />
     </section>
 
     <section class="grid" id="catalogGrid"></section>
@@ -111,23 +139,30 @@
       <div id="inboxList"><p style="color:#94a3b8;">Login to view slip approvals, rejections, and announcements.</p></div>
     </section>
 
-    <!-- Admin Panel (Role-gated in JS + Firestore Rules) -->
+    <!-- Admin Panel -->
     <section class="panel glass hidden" id="adminSection">
-      <h2 style="margin-bottom:14px;"><i class="fa-solid fa-sliders"></i> BHODT Admin Panel</h2>
-      <div class="tabs">
-        <button class="btn btn-primary" onclick="showAdminSub('products')">Add / Manage Items</button>
-        <button class="btn btn-ghost" onclick="showAdminSub('orders')">Review Bank Slips</button>
-        <button class="btn btn-ghost" onclick="showAdminSub('broadcast')">Announcement & Email</button>
+      <h2 style="margin-bottom:14px;"><i class="fa-solid fa-sliders"></i> BHODT Admin Control Panel</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+        <button class="btn btn-primary btn-sm" onclick="showAdminSub('products')">Items & Discounts</button>
+        <button class="btn btn-ghost btn-sm" onclick="showAdminSub('orders')">Bank Slips</button>
+        <button class="btn btn-ghost btn-sm" onclick="showAdminSub('broadcast')">Announcement & Email</button>
       </div>
 
       <div id="adminProductsSub">
-        <form id="addProductForm" class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom:18px;">
+        <form id="addProductForm" class="row-2" style="margin-bottom:16px;">
           <input id="pName" placeholder="Item Name" required />
-          <input id="pPrice" type="number" step="0.01" placeholder="Price (USD / LKR)" required />
+          <select id="pCategory">
+            <option>Security Tools</option>
+            <option>Bots</option>
+            <option>Apps</option>
+            <option>Games</option>
+            <option>Web UI</option>
+          </select>
+          <input id="pPrice" type="number" step="0.01" placeholder="Price (USD)" required />
           <input id="pDiscount" type="number" min="0" max="90" placeholder="Discount %" value="0" />
-          <input id="pImg" placeholder="Image path (e.g. assets/products/tool1.png)" required />
-          <textarea id="pAbout" placeholder="About this tool/app/bot..." rows="2" style="grid-column: 1 / -1;" required></textarea>
-          <button class="btn btn-primary" type="submit" style="grid-column: 1 / -1;">+ Add Item to Store</button>
+          <input id="pImg" placeholder="Image path (e.g. assets/products/recon.jpg)" style="grid-column:1/-1;" required />
+          <textarea id="pAbout" placeholder="About this item..." rows="2" style="grid-column:1/-1;" required></textarea>
+          <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Add Item</button>
         </form>
         <div id="adminProductList"></div>
       </div>
@@ -135,13 +170,13 @@
       <div id="adminOrdersSub" class="hidden"></div>
 
       <div id="adminBroadcastSub" class="hidden">
-        <textarea id="announcementInput" rows="3" placeholder="Post store announcement..."></textarea>
-        <button class="btn btn-primary" style="margin-top:10px;" onclick="publishAnnouncement()">Update Banner & Inbox</button>
+        <textarea id="announcementInput" rows="3" placeholder="Update store banner announcement..."></textarea>
+        <button class="btn btn-primary" style="margin-top:10px;" onclick="publishAnnouncement()">Save Announcement</button>
         <hr style="margin:20px 0; border-color:rgba(255,255,255,0.1);" />
-        <h3 style="margin-bottom:10px;">Send Email to Registered Users (via Firebase Mail Queue)</h3>
-        <input id="mailSubject" placeholder="Email Subject" style="margin-bottom:10px;" />
-        <textarea id="mailBody" rows="3" placeholder="Message for registered users..."></textarea>
-        <button class="btn btn-ghost" style="margin-top:10px;" onclick="queueBroadcastEmail()">Queue Emails in Firebase</button>
+        <h3 style="margin-bottom:10px;">Email Registered Users (Firebase Mail Queue)</h3>
+        <input id="mailSubject" placeholder="Subject" style="margin-bottom:8px;" />
+        <textarea id="mailBody" rows="3" placeholder="Email message..."></textarea>
+        <button class="btn btn-ghost" style="margin-top:10px;" onclick="queueBroadcastEmail()">Queue Emails</button>
       </div>
     </section>
   </main>
@@ -160,26 +195,33 @@
     </div>
   </div>
 
+  <!-- Details Modal -->
+  <div class="modal" id="detailModal">
+    <div class="modal-card glass">
+      <img id="detailImg" class="thumb" src="" alt="Item Preview" />
+      <h3 id="detailName"></h3>
+      <p id="detailAbout" style="color:#cbd5e1; font-size:0.92rem;"></p>
+      <p id="detailPrice" style="color:var(--green); font-weight:700;"></p>
+      <button class="btn btn-danger" onclick="closeModal('detailModal')">Close</button>
+    </div>
+  </div>
+
   <!-- Checkout Modal -->
   <div class="modal" id="checkoutModal">
     <div class="modal-card glass">
       <h3 id="checkoutTitle">Buy Item</h3>
       <p id="checkoutPrice" style="color:var(--green); font-weight:700;"></p>
-      <label style="font-size:0.85rem; color:#cbd5e1;">Payment Method</label>
       <select id="payMethod" onchange="togglePayUI()">
         <option value="slip">Bank Transfer + Upload Slip</option>
         <option value="card">Credit / Debit Card (Coming Soon)</option>
       </select>
       <div id="slipBox">
-        <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:8px;">
-          Pay exact amount first, then upload clear slip image.
-        </p>
         <input id="slipFile" type="file" accept="image/*" />
         <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="submitSlipOrder()">Submit Order & Slip</button>
       </div>
-      <div id="cardBox" class="hidden" style="padding:16px; border-radius:12px; background:rgba(255,255,255,0.05);">
+      <div id="cardBox" class="hidden" style="padding:14px; border-radius:12px; background:rgba(255,255,255,0.05);">
         <strong>Credit Card Checkout — Coming Soon</strong>
-        <p style="font-size:0.85rem; color:#94a3b8; margin-top:6px;">Use Bank Transfer + Slip upload for now.</p>
+        <p style="font-size:0.84rem; color:#94a3b8; margin-top:4px;">Please use Bank Transfer + Slip upload.</p>
       </div>
       <button class="btn btn-danger" onclick="closeModal('checkoutModal')">Cancel</button>
     </div>
