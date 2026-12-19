@@ -139,10 +139,10 @@
 
         /* Buttons */
         .btn {
-            padding: 9px 20px;
+            padding: 10px 22px;
             border-radius: 10px;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             cursor: pointer;
             transition: 0.3s ease;
             border: none;
@@ -307,7 +307,7 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* Services & Store Grid */
+        /* Services & Projects Grid */
         .grid-cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -362,12 +362,33 @@
             line-height: 1.6;
         }
 
-        .price-tag {
+        /* Store Banner (Link to store.html only) */
+        .store-banner {
+            padding: 50px 30px;
+            text-align: center;
+            border: 1px solid rgba(0, 210, 255, 0.35);
+            box-shadow: 0 0 35px rgba(0, 210, 255, 0.12);
+        }
+
+        .store-banner i.store-icon {
+            font-size: 3.2rem;
+            margin-bottom: 16px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .store-banner h2 {
             font-family: 'Orbitron', sans-serif;
-            color: var(--neon-green);
-            font-size: 1.15rem;
-            font-weight: 700;
-            margin-bottom: 15px;
+            font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+            margin-bottom: 12px;
+        }
+
+        .store-banner p {
+            color: #cbd5e1;
+            max-width: 620px;
+            margin: 0 auto 26px;
+            line-height: 1.7;
         }
 
         /* Team Section */
@@ -563,8 +584,8 @@
                Est. 2025 | Next-Generation Web, App, Game & Ethical Hacking / Cybersecurity Tool Development Team from Sri Lanka.
             </p>
             <div class="hero-buttons">
-                <a href="#store" class="btn btn-primary">
-                    <i class="fa-solid fa-cart-shopping"></i> <span data-en="Explore Store" data-si="Store එකට යන්න">Explore Store</span>
+                <a href="store.html" class="btn btn-primary">
+                    <i class="fa-solid fa-store"></i> <span data-en="Go to Store" data-si="Store එකට යන්න">Go to Store</span>
                 </a>
                 <button class="btn btn-glass" onclick="openModal('Login / Register')">
                     <i class="fa-solid fa-right-to-bracket"></i> <span data-en="Login / Register" data-si="Login / Register">Login / Register</span>
@@ -719,67 +740,19 @@
         </div>
     </section>
 
-    <!-- Store Section (UI Only - Phase 2) -->
+    <!-- Store Notice Section (Button links to store.html) -->
     <section id="store">
-        <div class="section-header">
-            <h2 class="neon-gradient-text" data-en="BHODT Store (UI Preview)" data-si="BHODT වෙළඳසැල (Store UI)">BHODT Store (UI Preview)</h2>
-            <p data-en="Browse our premium tools & scripts. Full checkout launching in Phase 2."
-               data-si="අපගේ නිර්මාණ සහ මෙවලම් මිලදී ගැනීමට. සම්පූර්ණ Store එක දෙවන අදියරේදී ලබා දේ.">
-               Browse our premium tools & scripts. Full checkout launching in Phase 2.
+        <div class="store-banner glass">
+            <i class="fa-solid fa-store store-icon"></i>
+            <h2 class="neon-gradient-text" data-en="BHODT Official Store" data-si="BHODT නිල වෙළඳසැල">BHODT Official Store</h2>
+            <p data-en="We have a dedicated store for our tools, scripts, and digital products. Click below to open the store page."
+               data-si="අපගේ tools, scripts සහ digital නිර්මාණ සඳහා වෙනම Store එකක් තියෙනවා. Store පිටුවට යන්න පහළ button එක ඔබන්න.">
+               We have a dedicated store for our tools, scripts, and digital products. Click below to open the store page.
             </p>
-        </div>
-        <div class="grid-cards">
-            <div class="card glass">
-                <div>
-                    <div class="card-img-placeholder">
-                        <i class="fa-solid fa-shield-cat"></i>
-                        <span>Tool Cover Image</span>
-                    </div>
-                    <h3>Cyber Recon Kit v1</h3>
-                    <p data-en="Authorized network & domain analysis tool for learners."
-                       data-si="ආරක්ෂක පරීක්ෂණ සඳහා නිර්මාණය කළ මෙවලම (Demo).">
-                       Authorized network & domain analysis tool for learners.
-                    </p>
-                    <div class="price-tag">$15.00</div>
-                </div>
-                <button class="btn btn-primary" onclick="openModal('Store Checkout')">
-                    <i class="fa-solid fa-cart-plus"></i> <span data-en="Buy Now" data-si="මිලදී ගන්න">Buy Now</span>
-                </button>
-            </div>
-            <div class="card glass">
-                <div>
-                    <div class="card-img-placeholder">
-                        <i class="fa-solid fa-robot"></i>
-                        <span>Bot Cover Image</span>
-                    </div>
-                    <h3>Premium WhatsApp Bot</h3>
-                    <p data-en="Ready-to-deploy multi-feature automation bot script."
-                       data-si="භාවිතයට සූදානම් WhatsApp automation bot script එක.">
-                       Ready-to-deploy multi-feature automation bot script.
-                    </p>
-                    <div class="price-tag">$10.00</div>
-                </div>
-                <button class="btn btn-primary" onclick="openModal('Store Checkout')">
-                    <i class="fa-solid fa-cart-plus"></i> <span data-en="Buy Now" data-si="මිලදී ගන්න">Buy Now</span>
-                </button>
-            </div>
-            <div class="card glass">
-                <div>
-                    <div class="card-img-placeholder">
-                        <i class="fa-solid fa-code"></i>
-                        <span>Template Cover Image</span>
-                    </div>
-                    <h3>Glass Cyber Portfolio</h3>
-                    <p data-en="Complete responsive HTML/CSS/JS developer template."
-                       data-si="සම්පූර්ණ responsive වෙබ් අඩවි කේතය (Template).">
-                       Complete responsive HTML/CSS/JS developer template.
-                    </p>
-                    <div class="price-tag">$12.00</div>
-                </div>
-                <button class="btn btn-primary" onclick="openModal('Store Checkout')">
-                    <i class="fa-solid fa-cart-plus"></i> <span data-en="Buy Now" data-si="මිලදී ගන්න">Buy Now</span>
-                </button>
-            </div>
+            <a href="store.html" class="btn btn-primary">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span data-en="Open store.html" data-si="Store එකට යන්න (store.html)">Open store.html</span>
+            </a>
         </div>
     </section>
 
@@ -883,9 +856,9 @@
         <div class="modal-box glass">
             <i class="fa-solid fa-rocket"></i>
             <h3 id="modalTitle" class="silver-neon-text">COMING SOON</h3>
-            <p data-en="This feature (Login / Register / Store Checkout) is currently under development for Phase 2. Stay tuned!"
-               data-si="මෙම පහසුකම (Login / Register / Store Checkout) දෙවන අදියරේදී ලබා දීමට නියමිතයි. රැඳී සිටින්න!">
-               This feature (Login / Register / Store Checkout) is currently under development for Phase 2. Stay tuned!
+            <p data-en="This feature (Login / Register) is currently under development for Phase 2. Stay tuned!"
+               data-si="මෙම පහසුකම (Login / Register) දෙවන අදියරේදී ලබා දීමට නියමිතයි. රැඳී සිටින්න!">
+               This feature (Login / Register) is currently under development for Phase 2. Stay tuned!
             </p>
             <button class="btn btn-primary" onclick="closeModal()">
                 <i class="fa-solid fa-check"></i> <span data-en="Got It" data-si="හරි">Got It</span>
