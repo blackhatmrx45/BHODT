@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BHODT Dashboard | Black Hat Official Developing Team</title>
+  <title>BHODT Dashboard (Demo) | Black Hat Official Developing Team</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -72,6 +72,7 @@
       width: 100%; padding: 10px 12px; border-radius: 10px;
       background: rgba(3,7,18,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.2);
     }
+    .slip-thumb { width: 120px; height: 78px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); margin-top: 6px; }
     .hidden { display: none !important; }
     @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
   </style>
@@ -85,7 +86,7 @@
     <div class="nav-group">
       <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
       <a class="btn btn-ghost" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
-      <button class="btn btn-danger btn-sm" id="logoutBtn" onclick="logoutUser()">
+      <button class="btn btn-danger btn-sm" onclick="logoutDemo()">
         <i class="fa-solid fa-right-from-bracket"></i> Logout
       </button>
     </div>
@@ -93,9 +94,13 @@
 
   <main class="wrap">
     <section class="panel glass" id="guestNotice">
-      <h2>Please Login to View Your Dashboard</h2>
-      <p style="color:#94a3b8; margin:8px 0 14px;">Sign in from the Store page to check Inbox alerts, bank slip orders, and Admin controls.</p>
-      <a class="btn btn-primary" href="store.html"><i class="fa-solid fa-user-lock"></i> Go to Store Login</a>
+      <h2>Demo Session Not Found</h2>
+      <p style="color:#94a3b8; margin:8px 0 14px;">Login from the Store page (or use quick demo buttons below) to test Inbox, Orders & Admin Panel.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-primary" onclick="quickLogin('user@bhodt.lk', 'user')">Demo User Login</button>
+        <button class="btn btn-ghost" onclick="quickLogin('admin@bhodt.lk', 'admin')">Demo Admin Login</button>
+        <a class="btn btn-ghost" href="store.html">Go to Store</a>
+      </div>
     </section>
 
     <section id="dashContent" class="hidden" style="display:flex; flex-direction:column; gap:22px;">
@@ -109,7 +114,7 @@
       <section class="panel glass">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <h2><i class="fa-solid fa-inbox"></i> Profile Inbox</h2>
-          <button class="btn btn-ghost btn-sm" onclick="markAllInboxRead()">Mark All Read</button>
+          <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark All Read</button>
         </div>
         <div id="inboxList"></div>
       </section>
@@ -119,13 +124,16 @@
         <div id="myOrdersList"></div>
       </section>
 
-      <!-- Admin Control Section -->
+      <!-- Demo Admin Panel -->
       <section class="panel glass hidden" id="adminPanel">
-        <h2 style="margin-bottom:14px;"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2><i class="fa-solid fa-shield-halved"></i> Demo Admin Control Center</h2>
+          <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
+        </div>
         <div class="tabs">
           <button class="btn btn-primary btn-sm" onclick="switchAdminTab('products')">Items & Discounts</button>
           <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('orders')">Review Slips</button>
-          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('broadcast')">Announcements & Email</button>
+          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('broadcast')">Announcement & Email Log</button>
         </div>
 
         <div id="adminTab-products">
@@ -142,7 +150,7 @@
             <input id="pDiscount" type="number" min="0" max="90" placeholder="Discount %" value="0" />
             <input id="pImg" placeholder="Image path (e.g. assets/products/tool.jpg)" style="grid-column:1/-1;" required />
             <textarea id="pAbout" placeholder="About this item..." rows="2" style="grid-column:1/-1;" required></textarea>
-            <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Add Item</button>
+            <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Add Demo Item</button>
           </form>
           <div id="adminProductsList"></div>
         </div>
@@ -150,18 +158,237 @@
         <div id="adminTab-orders" class="hidden"></div>
 
         <div id="adminTab-broadcast" class="hidden">
-          <textarea id="announcementInput" rows="3" placeholder="Update store banner & send inbox alert..."></textarea>
-          <button class="btn btn-primary" style="margin-top:10px;" onclick="publishAnnouncement()">Publish Announcement</button>
+          <textarea id="announcementInput" rows="3" placeholder="Update store banner & inbox notice..."></textarea>
+          <button class="btn btn-primary" style="margin-top:10px;" onclick="publishDemoAnnouncement()">Publish Announcement</button>
           <hr style="margin:20px 0; border-color:rgba(255,255,255,0.1);" />
-          <h3 style="margin-bottom:10px;">Email Registered Users (Firebase Mail Queue)</h3>
-          <input id="mailSubject" placeholder="Email Subject" style="margin-bottom:8px;" />
+          <h3 style="margin-bottom:10px;">Demo Email Queue Log (Backend Pending)</h3>
+          <input id="mailSubject" placeholder="Subject" style="margin-bottom:8px;" />
           <textarea id="mailBody" rows="3" placeholder="Email body..."></textarea>
-          <button class="btn btn-ghost" style="margin-top:10px;" onclick="queueBroadcastEmail()">Queue Emails</button>
+          <button class="btn btn-ghost" style="margin-top:10px;" onclick="logDemoEmail()">Queue Demo Email</button>
+          <div id="emailQueueLog" style="margin-top:12px;"></div>
         </div>
       </section>
     </section>
   </main>
 
-  <script type="module" src="js/dashboard-app.js"></script>
+  <script>
+    const KEYS = {
+      session: "bhodt_demo_session",
+      products: "bhodt_demo_products",
+      orders: "bhodt_demo_orders",
+      inbox: "bhodt_demo_inbox",
+      announcement: "bhodt_demo_announcement",
+      mailQueue: "bhodt_demo_mail_queue"
+    };
+
+    const readJson = (k, f) => {
+      try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; }
+      catch { return f; }
+    };
+    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const escapeHtml = (v = "") =>
+      String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const pillClass = (s) => (s === "accepted" ? "pill-accepted" : s === "rejected" ? "pill-rejected" : "pill-pending");
+
+    function quickLogin(email, role) {
+      writeJson(KEYS.session, { email, role });
+      renderDashboard();
+    }
+
+    function logoutDemo() {
+      localStorage.removeItem(KEYS.session);
+      renderDashboard();
+    }
+
+    function switchAdminTab(tab) {
+      ["products", "orders", "broadcast"].forEach((t) => {
+        document.getElementById(`adminTab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    function pushInbox(email, title, message) {
+      const inboxMap = readJson(KEYS.inbox, {});
+      inboxMap[email] = inboxMap[email] || [];
+      inboxMap[email].unshift({
+        id: "MSG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        title, message, read: false, time: new Date().toLocaleString()
+      });
+      writeJson(KEYS.inbox, inboxMap);
+    }
+
+    function markAllRead() {
+      const session = readJson(KEYS.session, null);
+      if (!session) return;
+      const inboxMap = readJson(KEYS.inbox, {});
+      (inboxMap[session.email] || []).forEach((m) => (m.read = true));
+      writeJson(KEYS.inbox, inboxMap);
+      renderDashboard();
+    }
+
+    document.getElementById("addProductForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const products = readJson(KEYS.products, []);
+      products.unshift({
+        id: "p-" + Date.now(),
+        name: document.getElementById("pName").value.trim(),
+        category: document.getElementById("pCategory").value,
+        price: Number(document.getElementById("pPrice").value),
+        discount: Math.min(90, Math.max(0, Number(document.getElementById("pDiscount").value || 0))),
+        img: document.getElementById("pImg").value.trim() || "assets/logo.jpeg",
+        about: document.getElementById("pAbout").value.trim()
+      });
+      writeJson(KEYS.products, products);
+      e.target.reset();
+      renderDashboard();
+    });
+
+    function updateDiscount(id, val) {
+      const products = readJson(KEYS.products, []);
+      const target = products.find((p) => p.id === id);
+      if (!target) return;
+      target.discount = Math.min(90, Math.max(0, Number(val || 0)));
+      writeJson(KEYS.products, products);
+    }
+
+    function deleteProduct(id) {
+      const products = readJson(KEYS.products, []).filter((p) => p.id !== id);
+      writeJson(KEYS.products, products);
+      renderDashboard();
+    }
+
+    function reviewDemoOrder(orderId, status) {
+      const orders = readJson(KEYS.orders, []);
+      const order = orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.status = status;
+      writeJson(KEYS.orders, orders);
+
+      const msg = status === "accepted"
+        ? `Demo alert: Slip for "${order.itemName}" (${order.id}) was ACCEPTED.`
+        : `Demo alert: Slip for "${order.itemName}" (${order.id}) was REJECTED.`;
+
+      pushInbox(order.email, status === "accepted" ? "Slip Accepted" : "Slip Rejected", msg);
+
+      const queue = readJson(KEYS.mailQueue, []);
+      queue.unshift({ to: order.email, subject: `BHODT Demo: Slip ${status.toUpperCase()}`, body: msg, time: new Date().toLocaleString() });
+      writeJson(KEYS.mailQueue, queue);
+      renderDashboard();
+    }
+
+    function publishDemoAnnouncement() {
+      const text = document.getElementById("announcementInput").value.trim();
+      if (!text) return;
+      localStorage.setItem(KEYS.announcement, text);
+      const inboxMap = readJson(KEYS.inbox, {});
+      const emails = new Set([
+        ...Object.keys(inboxMap),
+        ...readJson(KEYS.orders, []).map((o) => o.email),
+        "user@bhodt.lk"
+      ]);
+      emails.forEach((em) => pushInbox(em, "Admin Announcement", text));
+      alert("Demo announcement saved & pushed to inboxes.");
+      renderDashboard();
+    }
+
+    function logDemoEmail() {
+      const subject = document.getElementById("mailSubject").value.trim();
+      const body = document.getElementById("mailBody").value.trim();
+      if (!subject || !body) return;
+      const queue = readJson(KEYS.mailQueue, []);
+      queue.unshift({ to: "all-demo-users@bhodt.lk", subject, body, time: new Date().toLocaleString() });
+      writeJson(KEYS.mailQueue, queue);
+      renderDashboard();
+    }
+
+    function resetDemoData() {
+      if (!confirm("Clear demo orders, inbox, announcements & mail queue?")) return;
+      [KEYS.products, KEYS.orders, KEYS.inbox, KEYS.announcement, KEYS.mailQueue].forEach((k) => localStorage.removeItem(k));
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const session = readJson(KEYS.session, null);
+      if (!session) {
+        document.getElementById("guestNotice").classList.remove("hidden");
+        document.getElementById("dashContent").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("guestNotice").classList.add("hidden");
+      document.getElementById("dashContent").classList.remove("hidden");
+      document.getElementById("userEmailStat").textContent = session.email;
+      document.getElementById("userRoleStat").textContent = session.role;
+
+      const inbox = (readJson(KEYS.inbox, {})[session.email]) || [];
+      document.getElementById("unreadStat").textContent = String(inbox.filter((m) => !m.read).length);
+      document.getElementById("inboxList").innerHTML = inbox.length
+        ? inbox.map((m) => `
+            <div class="item-row ${m.read ? "" : "unread"}">
+              <div>
+                <strong>${escapeHtml(m.title)}</strong>
+                <p style="color:#cbd5e1; font-size:0.88rem; margin-top:4px;">${escapeHtml(m.message)}</p>
+                <small style="color:#64748b;">${escapeHtml(m.time || "")}</small>
+              </div>
+              <span class="pill ${m.read ? "pill-accepted" : "pill-pending"}">${m.read ? "Read" : "New"}</span>
+            </div>
+          `).join("")
+        : `<p style="color:#94a3b8;">No inbox alerts yet.</p>`;
+
+      const orders = readJson(KEYS.orders, []);
+      const myOrders = orders.filter((o) => o.email === session.email);
+      document.getElementById("myOrdersStat").textContent = String(myOrders.length);
+      document.getElementById("myOrdersList").innerHTML = myOrders.length
+        ? myOrders.map((o) => `
+            <div class="item-row">
+              <div>
+                <strong>${escapeHtml(o.itemName)}</strong> (${escapeHtml(o.id)}) — $${Number(o.paidAmount).toFixed(2)}
+                ${o.referenceId ? `<br><small style="color:#94a3b8;">Ref: ${escapeHtml(o.referenceId)}</small>` : ""}
+                ${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" alt="Slip" />` : ""}
+              </div>
+              <span class="pill ${pillClass(o.status)}">${escapeHtml(o.status)}</span>
+            </div>
+          `).join("")
+        : `<p style="color:#94a3b8;">No orders yet.</p>`;
+
+      const isAdmin = session.role === "admin";
+      document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
+      if (!isAdmin) return;
+
+      const products = readJson(KEYS.products, []);
+      document.getElementById("adminProductsList").innerHTML = products.map((p) => `
+        <div class="item-row">
+          <div><strong>${escapeHtml(p.name)}</strong> — $${Number(p.price).toFixed(2)}</div>
+          <div style="display:flex; gap:8px;">
+            <input type="number" min="0" max="90" value="${Number(p.discount || 0)}" style="width:80px;" onchange="updateDiscount('${p.id}', this.value)" />
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Remove</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminTab-orders").innerHTML = orders.length
+        ? orders.map((o) => `
+            <div class="item-row">
+              <div style="font-size:0.88rem;">
+                <strong>${escapeHtml(o.email)}</strong> — ${escapeHtml(o.itemName)} ($${Number(o.paidAmount).toFixed(2)})
+                <span class="pill ${pillClass(o.status)}" style="margin-left:6px;">${escapeHtml(o.status)}</span>
+                ${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" alt="Slip" />` : ""}
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary btn-sm" onclick="reviewDemoOrder('${o.id}','accepted')">Accept</button>
+                <button class="btn btn-danger btn-sm" onclick="reviewDemoOrder('${o.id}','rejected')">Reject</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="color:#94a3b8;">No submitted slips yet.</p>`;
+
+      const queue = readJson(KEYS.mailQueue, []);
+      document.getElementById("emailQueueLog").innerHTML = queue.length
+        ? queue.map((q) => `<div class="item-row"><div><strong>${escapeHtml(q.subject)}</strong> → ${escapeHtml(q.to)}<p style="color:#94a3b8; font-size:0.85rem;">${escapeHtml(q.body)}</p></div></div>`).join("")
+        : `<p style="color:#94a3b8;">No queued demo emails.</p>`;
+    }
+
+    renderDashboard();
+  </script>
 </body>
 </html>
