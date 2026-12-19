@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHODT Store | Black Hat Official Developing Team</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #030712;
+      --blue: #00d2ff;
+      --green: #00ff66;
+      --silver: #e2e8f0;
+      --glass: rgba(10, 18, 30, 0.58);
+      --border: rgba(0, 210, 255, 0.24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, rgba(0,210,255,0.12), transparent 45%), var(--bg);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+    }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    header {
+      position: sticky; top: 12px; z-index: 50;
+      width: min(1240px, 94%); margin: 12px auto 24px;
+      padding: 14px 22px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--green); object-fit: cover; }
+    .brand span { font-family: 'Orbitron', sans-serif; font-weight: 800; letter-spacing: 1px; }
+    .nav-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 15px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(90deg, var(--blue), var(--green)); color: #030712; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid rgba(255,255,255,0.18); }
+    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    .wrap { width: min(1240px, 94%); margin: 0 auto 60px; }
+    .banner { padding: 20px 24px; margin-bottom: 24px; border-left: 4px solid var(--green); }
+    .banner small { color: var(--blue); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+    .card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .thumb {
+      width: 100%; height: 160px; border-radius: 12px; object-fit: cover;
+      background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center; color: #94a3b8;
+    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: rgba(0,255,102,0.16); color: var(--green); }
+    .price-row { display: flex; align-items: baseline; gap: 10px; }
+    .price { font-family: 'Orbitron', sans-serif; color: var(--green); font-size: 1.15rem; }
+    .old-price { color: #94a3b8; text-decoration: line-through; font-size: 0.88rem; }
+    .panel { margin-top: 32px; padding: 24px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .inbox-item { padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
+    .modal.open { display: flex; }
+    .modal-card { width: min(500px, 100%); padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: rgba(3,7,18,0.8); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="glass">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.jpeg" alt="BHODT Logo" />
+      <span>BHODT STORE</span>
+    </a>
+    <div class="nav-group">
+      <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+      <button class="btn btn-ghost" id="inboxBtn" onclick="switchTab('inbox')">
+        <i class="fa-solid fa-inbox"></i> Inbox <span class="badge" id="unreadCount">0</span>
+      </button>
+      <button class="btn btn-ghost hidden" id="adminBtn" onclick="switchTab('admin')">
+        <i class="fa-solid fa-shield-halved"></i> Admin Panel
+      </button>
+      <button class="btn btn-primary" id="authBtn" onclick="openAuthModal()">
+        <i class="fa-solid fa-user"></i> Login / Register
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="banner glass" id="announcementBanner">
+      <small><i class="fa-solid fa-bullhorn"></i> Admin Announcement</small>
+      <p id="announcementText" style="margin-top:6px; color:#e2e8f0;">
+        Welcome to BHODT Store. Login required before buying tools. Bank slip verification alerts go to your Inbox & Email.
+      </p>
+    </section>
+
+    <section class="grid" id="catalogGrid"></section>
+
+    <!-- User Inbox -->
+    <section class="panel glass" id="inboxSection">
+      <h2 style="margin-bottom:14px;"><i class="fa-solid fa-inbox"></i> Profile Inbox</h2>
+      <div id="inboxList"><p style="color:#94a3b8;">Login to view slip approvals, rejections, and announcements.</p></div>
+    </section>
+
+    <!-- Admin Panel (Role-gated in JS + Firestore Rules) -->
+    <section class="panel glass hidden" id="adminSection">
+      <h2 style="margin-bottom:14px;"><i class="fa-solid fa-sliders"></i> BHODT Admin Panel</h2>
+      <div class="tabs">
+        <button class="btn btn-primary" onclick="showAdminSub('products')">Add / Manage Items</button>
+        <button class="btn btn-ghost" onclick="showAdminSub('orders')">Review Bank Slips</button>
+        <button class="btn btn-ghost" onclick="showAdminSub('broadcast')">Announcement & Email</button>
+      </div>
+
+      <div id="adminProductsSub">
+        <form id="addProductForm" class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom:18px;">
+          <input id="pName" placeholder="Item Name" required />
+          <input id="pPrice" type="number" step="0.01" placeholder="Price (USD / LKR)" required />
+          <input id="pDiscount" type="number" min="0" max="90" placeholder="Discount %" value="0" />
+          <input id="pImg" placeholder="Image path (e.g. assets/products/tool1.png)" required />
+          <textarea id="pAbout" placeholder="About this tool/app/bot..." rows="2" style="grid-column: 1 / -1;" required></textarea>
+          <button class="btn btn-primary" type="submit" style="grid-column: 1 / -1;">+ Add Item to Store</button>
+        </form>
+        <div id="adminProductList"></div>
+      </div>
+
+      <div id="adminOrdersSub" class="hidden"></div>
+
+      <div id="adminBroadcastSub" class="hidden">
+        <textarea id="announcementInput" rows="3" placeholder="Post store announcement..."></textarea>
+        <button class="btn btn-primary" style="margin-top:10px;" onclick="publishAnnouncement()">Update Banner & Inbox</button>
+        <hr style="margin:20px 0; border-color:rgba(255,255,255,0.1);" />
+        <h3 style="margin-bottom:10px;">Send Email to Registered Users (via Firebase Mail Queue)</h3>
+        <input id="mailSubject" placeholder="Email Subject" style="margin-bottom:10px;" />
+        <textarea id="mailBody" rows="3" placeholder="Message for registered users..."></textarea>
+        <button class="btn btn-ghost" style="margin-top:10px;" onclick="queueBroadcastEmail()">Queue Emails in Firebase</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal">
+    <div class="modal-card glass">
+      <h3>Login / Register</h3>
+      <input id="authEmail" type="email" placeholder="Email" />
+      <input id="authPassword" type="password" placeholder="Password (6+ chars)" />
+      <div class="row-2">
+        <button class="btn btn-primary" onclick="loginUser()">Login</button>
+        <button class="btn btn-ghost" onclick="registerUser()">Register</button>
+      </div>
+      <button class="btn btn-danger" onclick="closeModal('authModal')">Close</button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkoutModal">
+    <div class="modal-card glass">
+      <h3 id="checkoutTitle">Buy Item</h3>
+      <p id="checkoutPrice" style="color:var(--green); font-weight:700;"></p>
+      <label style="font-size:0.85rem; color:#cbd5e1;">Payment Method</label>
+      <select id="payMethod" onchange="togglePayUI()">
+        <option value="slip">Bank Transfer + Upload Slip</option>
+        <option value="card">Credit / Debit Card (Coming Soon)</option>
+      </select>
+      <div id="slipBox">
+        <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:8px;">
+          Pay exact amount first, then upload clear slip image.
+        </p>
+        <input id="slipFile" type="file" accept="image/*" />
+        <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="submitSlipOrder()">Submit Order & Slip</button>
+      </div>
+      <div id="cardBox" class="hidden" style="padding:16px; border-radius:12px; background:rgba(255,255,255,0.05);">
+        <strong>Credit Card Checkout — Coming Soon</strong>
+        <p style="font-size:0.85rem; color:#94a3b8; margin-top:6px;">Use Bank Transfer + Slip upload for now.</p>
+      </div>
+      <button class="btn btn-danger" onclick="closeModal('checkoutModal')">Cancel</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/store-app.js"></script>
+</body>
+</html>
