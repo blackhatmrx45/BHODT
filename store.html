@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BHODT Store | Black Hat Official Developing Team</title>
+  <title>BHODT Store (Demo) | Black Hat Official Developing Team</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -52,12 +52,12 @@
     .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
     .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
     .wrap { width: min(1260px, 94%); margin: 0 auto 70px; }
-    .banner { padding: 20px 24px; margin-bottom: 20px; border-left: 4px solid var(--green); }
-    .toolbar { padding: 16px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .banner { padding: 18px 22px; margin-bottom: 18px; border-left: 4px solid var(--green); }
+    .toolbar { padding: 15px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { padding: 7px 13px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; cursor: pointer; font-size: 0.85rem; }
     .chip.active { background: rgba(0,210,255,0.2); border-color: var(--blue); color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); gap: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
     .card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
     .card:hover { border-color: var(--green); }
     .thumb-wrap { position: relative; }
@@ -75,15 +75,9 @@
     .price { font-family: 'Orbitron', sans-serif; color: var(--green); font-size: 1.15rem; }
     .old-price { color: #94a3b8; text-decoration: line-through; font-size: 0.88rem; }
     .card-actions { display: flex; gap: 8px; }
-    .panel { margin-top: 30px; padding: 24px; }
-    .inbox-item, .admin-row {
-      padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;
-    }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
     .modal.open { display: flex; }
-    .modal-card { width: min(520px, 100%); padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-card { width: min(530px, 100%); padding: 24px; display: flex; flex-direction: column; gap: 11px; max-height: 90vh; overflow-y: auto; }
     input, textarea, select {
       width: 100%; padding: 10px 12px; border-radius: 10px;
       background: rgba(3,7,18,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.2);
@@ -101,11 +95,8 @@
     </a>
     <div class="nav-group">
       <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
-      <a class="btn btn-ghost" href="#inboxSection"><i class="fa-solid fa-inbox"></i> Inbox <span id="unreadCount" style="color:var(--green);">(0)</span></a>
-      <button class="btn btn-ghost hidden" id="adminBtn" onclick="toggleAdminPanel()">
-        <i class="fa-solid fa-shield-halved"></i> Admin Panel
-      </button>
-      <button class="btn btn-primary" id="authBtn" onclick="openModal('authModal')">
+      <a class="btn btn-ghost" href="dashboard.html"><i class="fa-solid fa-inbox"></i> Dashboard <span id="unreadBadge" style="color:var(--green);">(0)</span></a>
+      <button class="btn btn-primary" id="authBtn" onclick="openAuth()">
         <i class="fa-solid fa-user"></i> Login / Register
       </button>
     </div>
@@ -113,9 +104,9 @@
 
   <main class="wrap">
     <section class="banner glass">
-      <small style="color:var(--blue); font-weight:700;"><i class="fa-solid fa-bullhorn"></i> ADMIN ANNOUNCEMENT</small>
+      <small style="color:var(--blue); font-weight:700;"><i class="fa-solid fa-bullhorn"></i> DEMO ANNOUNCEMENT (LOCAL STORAGE)</small>
       <p id="announcementText" style="margin-top:6px;">
-        Welcome to BHODT Official Store. Login required to purchase. Upload your bank slip for verification — alerts arrive in Inbox & Email.
+        Demo Mode active: Test buying with Bank Slip upload, check Inbox alerts in Dashboard, or login as Demo Admin to manage items & slips.
       </p>
     </section>
 
@@ -132,66 +123,28 @@
     </section>
 
     <section class="grid" id="catalogGrid"></section>
-
-    <!-- User Inbox -->
-    <section class="panel glass" id="inboxSection">
-      <h2 style="margin-bottom:14px;"><i class="fa-solid fa-inbox"></i> Profile Inbox</h2>
-      <div id="inboxList"><p style="color:#94a3b8;">Login to view slip approvals, rejections, and announcements.</p></div>
-    </section>
-
-    <!-- Admin Panel -->
-    <section class="panel glass hidden" id="adminSection">
-      <h2 style="margin-bottom:14px;"><i class="fa-solid fa-sliders"></i> BHODT Admin Control Panel</h2>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
-        <button class="btn btn-primary btn-sm" onclick="showAdminSub('products')">Items & Discounts</button>
-        <button class="btn btn-ghost btn-sm" onclick="showAdminSub('orders')">Bank Slips</button>
-        <button class="btn btn-ghost btn-sm" onclick="showAdminSub('broadcast')">Announcement & Email</button>
-      </div>
-
-      <div id="adminProductsSub">
-        <form id="addProductForm" class="row-2" style="margin-bottom:16px;">
-          <input id="pName" placeholder="Item Name" required />
-          <select id="pCategory">
-            <option>Security Tools</option>
-            <option>Bots</option>
-            <option>Apps</option>
-            <option>Games</option>
-            <option>Web UI</option>
-          </select>
-          <input id="pPrice" type="number" step="0.01" placeholder="Price (USD)" required />
-          <input id="pDiscount" type="number" min="0" max="90" placeholder="Discount %" value="0" />
-          <input id="pImg" placeholder="Image path (e.g. assets/products/recon.jpg)" style="grid-column:1/-1;" required />
-          <textarea id="pAbout" placeholder="About this item..." rows="2" style="grid-column:1/-1;" required></textarea>
-          <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Add Item</button>
-        </form>
-        <div id="adminProductList"></div>
-      </div>
-
-      <div id="adminOrdersSub" class="hidden"></div>
-
-      <div id="adminBroadcastSub" class="hidden">
-        <textarea id="announcementInput" rows="3" placeholder="Update store banner announcement..."></textarea>
-        <button class="btn btn-primary" style="margin-top:10px;" onclick="publishAnnouncement()">Save Announcement</button>
-        <hr style="margin:20px 0; border-color:rgba(255,255,255,0.1);" />
-        <h3 style="margin-bottom:10px;">Email Registered Users (Firebase Mail Queue)</h3>
-        <input id="mailSubject" placeholder="Subject" style="margin-bottom:8px;" />
-        <textarea id="mailBody" rows="3" placeholder="Email message..."></textarea>
-        <button class="btn btn-ghost" style="margin-top:10px;" onclick="queueBroadcastEmail()">Queue Emails</button>
-      </div>
-    </section>
   </main>
 
   <!-- Auth Modal -->
   <div class="modal" id="authModal">
     <div class="modal-card glass">
-      <h3>Login / Register</h3>
-      <input id="authEmail" type="email" placeholder="Email" />
-      <input id="authPassword" type="password" placeholder="Password (6+ chars)" />
-      <div class="row-2">
-        <button class="btn btn-primary" onclick="loginUser()">Login</button>
-        <button class="btn btn-ghost" onclick="registerUser()">Register</button>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Demo Login / Register</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('authModal')">✕</button>
       </div>
-      <button class="btn btn-danger" onclick="closeModal('authModal')">Close</button>
+      <p style="font-size:0.84rem; color:#94a3b8;">
+        Quick demo: use <strong>admin@bhodt.lk</strong> for Admin role, or any email for User role.
+      </p>
+      <input id="authEmail" type="email" placeholder="Email (e.g. user@bhodt.lk or admin@bhodt.lk)" />
+      <input id="authPassword" type="password" placeholder="Password (demo)" />
+      <div class="row-2">
+        <button class="btn btn-primary" onclick="demoAuth('login')">Login</button>
+        <button class="btn btn-ghost" onclick="demoAuth('register')">Register</button>
+      </div>
+      <div class="row-2">
+        <button class="btn btn-ghost btn-sm" onclick="quickDemo('user@bhodt.lk', 'user')">Quick User</button>
+        <button class="btn btn-ghost btn-sm" onclick="quickDemo('admin@bhodt.lk', 'admin')">Quick Admin</button>
+      </div>
     </div>
   </div>
 
@@ -208,62 +161,287 @@
 
   <!-- Checkout Modal -->
   <div class="modal" id="checkoutModal">
-  <div class="modal-card glass" style="max-height:90vh; overflow-y:auto;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 id="checkoutTitle">Buy Item</h3>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal('checkoutModal')">✕</button>
-    </div>
-    <p id="checkoutPrice" style="color:var(--green); font-weight:700;"></p>
+    <div class="modal-card glass">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="checkoutTitle">Buy Item</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('checkoutModal')">✕</button>
+      </div>
+      <p id="checkoutPrice" style="color:var(--green); font-weight:700;"></p>
 
-    <label style="font-size:0.85rem; color:#cbd5e1;">Payment Method</label>
-    <select id="payMethod" onchange="togglePayUI()">
-      <option value="slip">Bank Transfer + Upload Slip</option>
-      <option value="card">Credit / Debit Card (Coming Soon)</option>
-    </select>
+      <select id="payMethod" onchange="togglePayUI()">
+        <option value="slip">Bank Transfer + Upload Slip</option>
+        <option value="card">Credit / Debit Card (Coming Soon)</option>
+      </select>
 
-    <div id="slipBox" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
-      <div style="padding:12px; border-radius:12px; background:rgba(0,210,255,0.08); border:1px solid rgba(0,210,255,0.28); font-size:0.84rem; line-height:1.55;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong style="color:var(--blue);"><i class="fa-solid fa-building-columns"></i> Bank Transfer Details</strong>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="copyBankDetails()">
-            <i class="fa-regular fa-copy"></i> Copy
-          </button>
+      <div id="slipBox" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="padding:12px; border-radius:12px; background:rgba(0,210,255,0.08); border:1px solid rgba(0,210,255,0.28); font-size:0.84rem; line-height:1.55;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="color:var(--blue);"><i class="fa-solid fa-building-columns"></i> Bank Transfer Details</strong>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="copyBankDetails()"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+          <div>Bank: <strong>Commercial Bank / Sampath (Demo)</strong></div>
+          <div>Name: <strong>BHODT / BLACK HAT MRX</strong></div>
+          <div>Account: <strong>0000-0000-0000</strong></div>
         </div>
-        <div>Bank: <strong>Commercial Bank / Sampath (Update)</strong></div>
-        <div>Account Name: <strong>BHODT / BLACK HAT MRX</strong></div>
-        <div>Account No: <strong id="bankAccNo">0000-0000-0000</strong></div>
-        <div>Branch: <strong>Gampaha / Sri Lanka</strong></div>
+
+        <div class="row-2">
+          <input id="slipAmount" type="number" step="0.01" placeholder="Paid Amount" />
+          <input id="slipRef" type="text" placeholder="Ref / Txn ID (Optional)" />
+        </div>
+        <input id="slipNote" type="text" placeholder="Note for Admin (Optional)" />
+
+        <label for="slipFile" style="padding:15px; border-radius:12px; border:1px dashed rgba(0,255,102,0.55); background:rgba(255,255,255,0.03); text-align:center; cursor:pointer;">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.4rem; color:var(--green); display:block; margin-bottom:5px;"></i>
+          <span id="slipFileName" style="font-size:0.85rem; color:#cbd5e1;">Choose Slip (JPG, PNG, WEBP • Max 5MB)</span>
+        </label>
+        <input id="slipFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewSlipFile()" />
+        <img id="slipPreview" class="thumb hidden" alt="Slip Preview" style="height:180px; object-fit:contain; background:#020617;" />
+        <p id="slipError" style="color:#fca5a5; font-size:0.83rem; min-height:18px;"></p>
+
+        <button class="btn btn-primary" style="width:100%;" onclick="submitDemoSlipOrder()">
+          <i class="fa-solid fa-paper-plane"></i> Submit Demo Order & Slip
+        </button>
       </div>
 
-      <div class="row-2">
-        <input id="slipAmount" type="number" step="0.01" placeholder="Paid Amount" />
-        <input id="slipRef" type="text" placeholder="Ref / Txn ID (Optional)" />
+      <div id="cardBox" class="hidden" style="padding:16px; border-radius:12px; background:rgba(255,255,255,0.05);">
+        <strong>Credit Card Checkout — Coming Soon</strong>
+        <p style="font-size:0.84rem; color:#94a3b8; margin-top:4px;">Use Bank Transfer + Slip upload in Demo Mode.</p>
       </div>
-      <input id="slipNote" type="text" placeholder="Note for Admin (Optional)" />
-
-      <label for="slipFile" id="slipDropZone" style="padding:16px; border-radius:12px; border:1px dashed rgba(0,255,102,0.55); background:rgba(255,255,255,0.03); text-align:center; cursor:pointer;">
-        <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.5rem; color:var(--green); display:block; margin-bottom:6px;"></i>
-        <span id="slipFileName" style="font-size:0.86rem; color:#cbd5e1;">Click to choose Bank Slip (JPG, PNG, WEBP • Max 5MB)</span>
-      </label>
-      <input id="slipFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewSlipFile()" />
-
-      <img id="slipPreview" class="thumb hidden" alt="Slip Preview" style="height:190px; object-fit:contain; background:#020617;" />
-
-      <p id="slipError" style="color:#fca5a5; font-size:0.83rem; min-height:18px;"></p>
-      <button id="submitSlipBtn" class="btn btn-primary" style="width:100%;" onclick="submitSlipOrder()">
-        <i class="fa-solid fa-paper-plane"></i> Submit Order & Slip
-      </button>
+      <button class="btn btn-danger" onclick="closeModal('checkoutModal')">Cancel</button>
     </div>
-
-    <div id="cardBox" class="hidden" style="padding:16px; border-radius:12px; background:rgba(255,255,255,0.05);">
-      <strong>Credit Card Checkout — Coming Soon</strong>
-      <p style="font-size:0.84rem; color:#94a3b8; margin-top:4px;">Please use Bank Transfer + Slip upload for now.</p>
-    </div>
-
-    <button class="btn btn-danger" onclick="closeModal('checkoutModal')">Cancel</button>
   </div>
-</div>
 
-  <script type="module" src="js/store-app.js"></script>
+  <script>
+    const KEYS = {
+      session: "bhodt_demo_session",
+      products: "bhodt_demo_products",
+      orders: "bhodt_demo_orders",
+      inbox: "bhodt_demo_inbox",
+      announcement: "bhodt_demo_announcement"
+    };
+
+    const STARTER_PRODUCTS = [
+      { id: "p1", name: "BHODT Recon Suite v2", category: "Security Tools", price: 25, discount: 20, img: "assets/products/recon.jpg", about: "Authorized network mapping, header audit & SSL inspection toolkit." },
+      { id: "p2", name: "AES-256 Vault Pro", category: "Security Tools", price: 18, discount: 0, img: "assets/products/vault.jpg", about: "Encrypted file locker demo for local project builds." },
+      { id: "p3", name: "WhatsApp Smart Bot Engine", category: "Bots", price: 15, discount: 10, img: "assets/products/bot.jpg", about: "Automation bot starter pack with admin command flow." },
+      { id: "p4", name: "BHODT Desktop Launcher", category: "Apps", price: 20, discount: 0, img: "assets/products/app.jpg", about: "Desktop utility launcher template for tools." },
+      { id: "p5", name: "Neon Cyber Runner 3D", category: "Games", price: 12, discount: 25, img: "assets/products/game.jpg", about: "Cyberpunk arcade game demo with UI assets." },
+      { id: "p6", name: "Glassmorphism Agency Kit", category: "Web UI", price: 14, discount: 0, img: "assets/products/webui.jpg", about: "Dark glass landing & store UI kit." }
+    ];
+
+    const readJson = (key, fallback) => {
+      try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; }
+      catch { return fallback; }
+    };
+    const writeJson = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+    if (!localStorage.getItem(KEYS.products)) writeJson(KEYS.products, STARTER_PRODUCTS);
+    if (!localStorage.getItem(KEYS.orders)) writeJson(KEYS.orders, []);
+    if (!localStorage.getItem(KEYS.inbox)) writeJson(KEYS.inbox, {});
+
+    let activeCategory = "All";
+    let selectedItem = null;
+    let slipDataUrl = "";
+
+    const calcFinal = (price, discount) => {
+      const d = Math.min(90, Math.max(0, Number(discount || 0)));
+      return Number((Number(price || 0) * (1 - d / 100)).toFixed(2));
+    };
+
+    const escapeHtml = (v = "") =>
+      String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const openModal = (id) => document.getElementById(id).classList.add("open");
+    const closeModal = (id) => document.getElementById(id).classList.remove("open");
+    const openAuth = () => openModal("authModal");
+
+    function togglePayUI() {
+      const isCard = document.getElementById("payMethod").value === "card";
+      document.getElementById("slipBox").classList.toggle("hidden", isCard);
+      document.getElementById("cardBox").classList.toggle("hidden", !isCard);
+    }
+
+    function copyBankDetails() {
+      const txt = "Bank: Commercial Bank / Sampath | Name: BHODT / BLACK HAT MRX | Acc: 0000-0000-0000";
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      alert("Demo bank details copied.");
+    }
+
+    function quickDemo(email, role) {
+      writeJson(KEYS.session, { email, role });
+      closeModal("authModal");
+      syncHeader();
+    }
+
+    function demoAuth() {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) return alert("Enter an email.");
+      const role = email.toLowerCase().includes("admin") ? "admin" : "user";
+      quickDemo(email, role);
+    }
+
+    function logoutDemo() {
+      localStorage.removeItem(KEYS.session);
+      syncHeader();
+    }
+
+    function syncHeader() {
+      const session = readJson(KEYS.session, null);
+      const authBtn = document.getElementById("authBtn");
+      const badge = document.getElementById("unreadBadge");
+
+      if (!session) {
+        authBtn.innerHTML = `<i class="fa-solid fa-user"></i> Login / Register`;
+        authBtn.onclick = openAuth;
+        badge.textContent = "(0)";
+        return;
+      }
+
+      authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> ${escapeHtml(session.role.toUpperCase())} Logout`;
+      authBtn.onclick = logoutDemo;
+
+      const inboxMap = readJson(KEYS.inbox, {});
+      const list = inboxMap[session.email] || [];
+      badge.textContent = `(${list.filter((m) => !m.read).length})`;
+    }
+
+    function renderCatalog() {
+      const products = readJson(KEYS.products, STARTER_PRODUCTS);
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = products.filter((p) => {
+        const catOk = activeCategory === "All" || p.category === activeCategory;
+        const qOk = !q || p.name.toLowerCase().includes(q) || p.about.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      document.getElementById("catalogGrid").innerHTML = filtered.map((p) => {
+        const finalPrice = calcFinal(p.price, p.discount);
+        return `
+          <article class="card glass">
+            <div>
+              <div class="thumb-wrap">
+                <img class="thumb" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" onerror="this.src='assets/logo.jpeg'" />
+                ${p.discount > 0 ? `<span class="disc-tag">-${p.discount}\% OFF</span>` : ""} </div> <span class="cat-badge">${escapeHtml(p.category)}</span> <h3>${escapeHtml(p.name)}</h3> <p style="color:#94a3b8; font-size:0.88rem; margin-top:6px;">${escapeHtml(p.about)}</p> <div class="price-row"> <span class="price">$${finalPrice}</span> ${p.discount > 0 ? `<span class="old-price">$${Number(p.price).toFixed(2)}</span>` : ""}
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-ghost btn-sm" onclick="openDetail('${p.id}')">Details</button>
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openCheckout('${p.id}')">Buy Now</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openDetail(id) {
+      const p = readJson(KEYS.products, STARTER_PRODUCTS).find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById("detailImg").src = p.img || "assets/logo.jpeg";
+      document.getElementById("detailName").textContent = p.name;
+      document.getElementById("detailAbout").textContent = p.about;
+      document.getElementById("detailPrice").textContent = `$${calcFinal(p.price, p.discount)} (${p.discount || 0}% off)`;
+      openModal("detailModal");
+    }
+
+    function openCheckout(id) {
+      const session = readJson(KEYS.session, null);
+      if (!session) return openAuth();
+      const p = readJson(KEYS.products, STARTER_PRODUCTS).find((x) => x.id === id);
+      if (!p) return;
+      const finalPrice = calcFinal(p.price, p.discount);
+      selectedItem = { ...p, finalPrice };
+      slipDataUrl = "";
+      document.getElementById("checkoutTitle").textContent = `Buy: ${p.name}`;
+      document.getElementById("checkoutPrice").textContent = `Total: $${finalPrice}`;
+      document.getElementById("payMethod").value = "slip";
+      togglePayUI();
+      document.getElementById("slipAmount").value = finalPrice;
+      document.getElementById("slipRef").value = "";
+      document.getElementById("slipNote").value = "";
+      document.getElementById("slipFile").value = "";
+      document.getElementById("slipError").textContent = "";
+      document.getElementById("slipPreview").classList.add("hidden");
+      document.getElementById("slipFileName").textContent = "Choose Slip (JPG, PNG, WEBP • Max 5MB)";
+      openModal("checkoutModal");
+    }
+
+    function previewSlipFile() {
+      const file = document.getElementById("slipFile").files[0];
+      const err = document.getElementById("slipError");
+      err.textContent = "";
+      if (!file) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        err.textContent = "Only JPG, PNG, or WEBP allowed.";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        err.textContent = "Max file size is 5MB.";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        slipDataUrl = reader.result;
+        const img = document.getElementById("slipPreview");
+        img.src = slipDataUrl;
+        img.classList.remove("hidden");
+        document.getElementById("slipFileName").textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitDemoSlipOrder() {
+      const session = readJson(KEYS.session, null);
+      if (!session || !selectedItem) return;
+      const paidAmount = Number(document.getElementById("slipAmount").value || 0);
+      const err = document.getElementById("slipError");
+      if (!slipDataUrl) return (err.textContent = "Please choose a bank slip image.");
+      if (!(paidAmount > 0)) return (err.textContent = "Enter a valid paid amount.");
+
+      const orders = readJson(KEYS.orders, []);
+      orders.unshift({
+        id: "ORD-" + Date.now().toString().slice(-6),
+        email: session.email,
+        itemName: selectedItem.name,
+        paidAmount,
+        referenceId: document.getElementById("slipRef").value.trim(),
+        note: document.getElementById("slipNote").value.trim(),
+        slipDataUrl,
+        status: "pending",
+        createdAt: new Date().toLocaleString()
+      });
+      writeJson(KEYS.orders, orders);
+
+      const inboxMap = readJson(KEYS.inbox, {});
+      inboxMap[session.email] = inboxMap[session.email] || [];
+      inboxMap[session.email].unshift({
+        id: "MSG-" + Date.now(),
+        title: "Demo Slip Submitted",
+        message: `Slip for "${selectedItem.name}" ($${paidAmount}) is pending admin review.`,
+        read: false,
+        time: new Date().toLocaleString()
+      });
+      writeJson(KEYS.inbox, inboxMap);
+
+      closeModal("checkoutModal");
+      syncHeader();
+      alert("Demo slip submitted! Check Dashboard -> Inbox & Orders.");
+    }
+
+    document.querySelectorAll("#categoryFilters .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#categoryFilters .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeCategory = chip.dataset.cat;
+        renderCatalog();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderCatalog);
+    const savedAnn = localStorage.getItem(KEYS.announcement);
+    if (savedAnn) document.getElementById("announcementText").textContent = savedAnn;
+
+    syncHeader();
+    renderCatalog();
+  </script>
 </body>
 </html>
