@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHODT Dashboard | Black Hat Official Developing Team</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #030712;
+      --blue: #00d2ff;
+      --green: #00ff66;
+      --silver: #e2e8f0;
+      --glass: rgba(10, 18, 30, 0.62);
+      --border: rgba(0, 210, 255, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0,210,255,0.14), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(0,255,102,0.11), transparent 42%),
+        var(--bg);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+    }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+    header {
+      position: sticky; top: 12px; z-index: 50;
+      width: min(1260px, 94%); margin: 12px auto 24px;
+      padding: 14px 22px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--green); object-fit: cover; }
+    .brand span { font-family: 'Orbitron', sans-serif; font-weight: 800; letter-spacing: 1px; }
+    .nav-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 15px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; transition: 0.2s;
+    }
+    .btn-primary { background: linear-gradient(90deg, var(--blue), var(--green)); color: #030712; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid rgba(255,255,255,0.18); }
+    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+    .wrap { width: min(1260px, 94%); margin: 0 auto 70px; display: flex; flex-direction: column; gap: 22px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .stat-card { padding: 20px; }
+    .stat-card small { color: #94a3b8; display: block; margin-bottom: 6px; }
+    .stat-card strong { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--green); }
+    .panel { padding: 24px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .item-row {
+      padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .unread { border-color: rgba(0,255,102,0.5); background: rgba(0,255,102,0.06); }
+    .pill { padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .pill-pending { background: rgba(250,204,21,0.18); color: #fde047; }
+    .pill-accepted { background: rgba(0,255,102,0.18); color: var(--green); }
+    .pill-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: rgba(3,7,18,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="glass">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.jpeg" alt="BHODT Logo" />
+      <span>BHODT DASHBOARD</span>
+    </a>
+    <div class="nav-group">
+      <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+      <a class="btn btn-ghost" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
+      <button class="btn btn-danger btn-sm" id="logoutBtn" onclick="logoutUser()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel glass" id="guestNotice">
+      <h2>Please Login to View Your Dashboard</h2>
+      <p style="color:#94a3b8; margin:8px 0 14px;">Sign in from the Store page to check Inbox alerts, bank slip orders, and Admin controls.</p>
+      <a class="btn btn-primary" href="store.html"><i class="fa-solid fa-user-lock"></i> Go to Store Login</a>
+    </section>
+
+    <section id="dashContent" class="hidden" style="display:flex; flex-direction:column; gap:22px;">
+      <div class="stats">
+        <div class="stat-card glass"><small>Account</small><strong id="userEmailStat" style="font-size:1rem; color:#fff;">-</strong></div>
+        <div class="stat-card glass"><small>Role</small><strong id="userRoleStat" style="font-size:1.1rem; color:var(--blue);">user</strong></div>
+        <div class="stat-card glass"><small>Unread Inbox</small><strong id="unreadStat">0</strong></div>
+        <div class="stat-card glass"><small>My Orders</small><strong id="myOrdersStat">0</strong></div>
+      </div>
+
+      <section class="panel glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2><i class="fa-solid fa-inbox"></i> Profile Inbox</h2>
+          <button class="btn btn-ghost btn-sm" onclick="markAllInboxRead()">Mark All Read</button>
+        </div>
+        <div id="inboxList"></div>
+      </section>
+
+      <section class="panel glass">
+        <h2 style="margin-bottom:14px;"><i class="fa-solid fa-receipt"></i> My Orders & Bank Slips</h2>
+        <div id="myOrdersList"></div>
+      </section>
+
+      <!-- Admin Control Section -->
+      <section class="panel glass hidden" id="adminPanel">
+        <h2 style="margin-bottom:14px;"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</h2>
+        <div class="tabs">
+          <button class="btn btn-primary btn-sm" onclick="switchAdminTab('products')">Items & Discounts</button>
+          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('orders')">Review Slips</button>
+          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('broadcast')">Announcements & Email</button>
+        </div>
+
+        <div id="adminTab-products">
+          <form id="addProductForm" class="row-2" style="margin-bottom:16px;">
+            <input id="pName" placeholder="Item Name" required />
+            <select id="pCategory">
+              <option>Security Tools</option>
+              <option>Bots</option>
+              <option>Apps</option>
+              <option>Games</option>
+              <option>Web UI</option>
+            </select>
+            <input id="pPrice" type="number" step="0.01" placeholder="Price (USD)" required />
+            <input id="pDiscount" type="number" min="0" max="90" placeholder="Discount %" value="0" />
+            <input id="pImg" placeholder="Image path (e.g. assets/products/tool.jpg)" style="grid-column:1/-1;" required />
+            <textarea id="pAbout" placeholder="About this item..." rows="2" style="grid-column:1/-1;" required></textarea>
+            <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Add Item</button>
+          </form>
+          <div id="adminProductsList"></div>
+        </div>
+
+        <div id="adminTab-orders" class="hidden"></div>
+
+        <div id="adminTab-broadcast" class="hidden">
+          <textarea id="announcementInput" rows="3" placeholder="Update store banner & send inbox alert..."></textarea>
+          <button class="btn btn-primary" style="margin-top:10px;" onclick="publishAnnouncement()">Publish Announcement</button>
+          <hr style="margin:20px 0; border-color:rgba(255,255,255,0.1);" />
+          <h3 style="margin-bottom:10px;">Email Registered Users (Firebase Mail Queue)</h3>
+          <input id="mailSubject" placeholder="Email Subject" style="margin-bottom:8px;" />
+          <textarea id="mailBody" rows="3" placeholder="Email body..."></textarea>
+          <button class="btn btn-ghost" style="margin-top:10px;" onclick="queueBroadcastEmail()">Queue Emails</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="js/dashboard-app.js"></script>
+</body>
+</html>
