@@ -30,7 +30,6 @@
       overflow-x: hidden;
     }
 
-    /* Static Page Background Image */
     .page-bg-img {
       position: fixed;
       inset: 0;
@@ -52,7 +51,6 @@
         linear-gradient(180deg, rgba(5, 8, 17, 0.76) 0%, rgba(5, 8, 17, 0.88) 100%);
     }
 
-    /* Minimal Corner Actions (No Nav Bar / No Dashboard Button) */
     .top-corner {
       position: fixed;
       top: 16px;
@@ -90,18 +88,29 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(12px);
     }
-    .btn-google {
-      background: #f8fafc;
-      color: #0f172a;
-      padding: 9px 13px;
+
+    .provider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .provider-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 12px;
       font-size: 0.82rem;
     }
+    .provider-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: rgba(0, 210, 255, 0.15);
+    }
 
-    /* 2027 Glass Auth Card with Inner BG Image */
     .auth-shell {
       position: relative;
       z-index: 5;
-      width: min(530px, 100%);
+      width: min(540px, 100%);
       border-radius: 26px;
       padding: 1.5px;
       background: linear-gradient(135deg, rgba(0, 210, 255, 0.7), rgba(255, 255, 255, 0.15), rgba(0, 255, 102, 0.65));
@@ -175,11 +184,7 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .sub {
-      color: #cbd5e1;
-      font-size: 0.83rem;
-      margin-top: 4px;
-    }
+    .sub { color: #cbd5e1; font-size: 0.83rem; margin-top: 4px; }
 
     .tabs {
       display: grid;
@@ -200,14 +205,34 @@
       color: #94a3b8;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
       font-family: inherit;
     }
-
     .tab-btn.active {
       background: linear-gradient(90deg, rgba(0, 210, 255, 0.28), rgba(0, 255, 102, 0.22));
       color: #fff;
       box-shadow: inset 0 0 0 1px rgba(0, 210, 255, 0.45);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .step-pill {
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .step-pill.active {
+      color: #030712;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      border-color: transparent;
     }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -223,44 +248,31 @@
       font-family: inherit;
       font-size: 0.9rem;
       outline: none;
-      transition: 0.2s;
     }
-
     input:focus {
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.16);
     }
 
-    .verify-box {
-      padding: 12px 14px;
+    .verify-banner {
+      padding: 14px;
       border-radius: 14px;
-      margin-bottom: 12px;
       background: rgba(0, 210, 255, 0.1);
-      border: 1px solid rgba(0, 210, 255, 0.32);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-    }
-
-    .status-msg {
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      margin-bottom: 12px;
       font-size: 0.84rem;
-      min-height: 20px;
-      margin-top: 10px;
-      text-align: center;
+      line-height: 1.5;
     }
 
+    .status-msg { font-size: 0.84rem; min-height: 20px; margin-top: 10px; text-align: center; }
     .hidden { display: none !important; }
     @media (max-width: 540px) {
-      .row-2 { grid-template-columns: 1fr; }
+      .row-2, .provider-grid { grid-template-columns: 1fr; }
       .card-content { padding: 24px 18px 20px; }
     }
   </style>
 </head>
 <body>
-  <!-- Page Background Image (No Animation) -->
   <img
     class="page-bg-img"
     src="cover.jpeg"
@@ -277,7 +289,6 @@
 
   <main class="auth-shell">
     <section class="auth-card">
-      <!-- Glass Box Background Image -->
       <img
         class="card-bg-img"
         src="cover.jpeg"
@@ -288,15 +299,10 @@
 
       <div class="card-content">
         <div class="brand-head">
-          <img
-            class="brand-logo"
-            src="logo.jpeg"
-            alt="BHODT Logo"
-            onerror="this.src='assets/logo.jpeg'"
-          />
+          <img class="brand-logo" src="logo.jpeg" alt="BHODT Logo" onerror="this.src='assets/logo.jpeg'" />
           <span class="edition-pill">BHODT • 2027 EDITION</span>
           <h1 class="title">ACCESS PORTAL</h1>
-          <p class="sub">Firebase Username Login &amp; Google Verification</p>
+          <p class="sub">Username Login &amp; Multi-Provider Verification</p>
         </div>
 
         <div class="tabs">
@@ -304,43 +310,86 @@
           <button class="tab-btn" id="tabRegister" type="button" onclick="switchTab('register')">Register</button>
         </div>
 
-        <!-- Login Form -->
+        <!-- LOGIN FORM -->
         <form id="loginForm" onsubmit="handleLogin(event)">
           <input id="loginUsername" type="text" placeholder="Username or Email" required />
           <input id="loginPassword" type="password" placeholder="Password" required />
-          <button class="btn btn-primary" id="loginSubmitBtn" style="width:100%;" type="submit">
+          <button class="btn btn-primary auth-lock" style="width:100%;" type="submit">
             <i class="fa-solid fa-shield-halved"></i> Sign In
           </button>
-          <button class="btn btn-google" id="googleSignInBtn" style="width:100%; margin-top:10px;" type="button" onclick="handleGoogleSignIn()">
-            <i class="fa-brands fa-google"></i> Continue with Google
-          </button>
+
+          <div class="provider-grid">
+            <button class="btn provider-btn auth-lock" type="button" onclick="handleProviderLogin('google')">
+              <i class="fa-brands fa-google"></i> Google
+            </button>
+            <button class="btn provider-btn auth-lock" type="button" onclick="handleProviderLogin('microsoft')">
+              <i class="fa-brands fa-microsoft"></i> Microsoft
+            </button>
+            <button class="btn provider-btn auth-lock" type="button" onclick="handleProviderLogin('github')">
+              <i class="fa-brands fa-github"></i> GitHub
+            </button>
+            <button class="btn provider-btn auth-lock" type="button" onclick="handleProviderLogin('facebook')">
+              <i class="fa-brands fa-facebook"></i> Facebook
+            </button>
+          </div>
         </form>
 
-        <!-- Register Form -->
-        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
-          <div class="row-2">
-            <input id="regFirst" type="text" placeholder="First Name" required />
-            <input id="regLast" type="text" placeholder="Last Name" required />
+        <!-- REGISTER FORM (2-STEP) -->
+        <div id="registerFlow" class="hidden">
+          <div class="stepper">
+            <div class="step-pill active" id="stepPill1">1. Account Details</div>
+            <div class="step-pill" id="stepPill2">2. Provider Verify</div>
           </div>
-          <div class="row-2">
-            <input id="regPhone" type="tel" placeholder="Phone Number (+94...)" required />
-            <input id="regUsername" type="text" placeholder="Username" required />
-          </div>
-          <input id="regEmail" type="email" placeholder="Email Address" required />
-          <input id="regPassword" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
 
-          <div class="verify-box">
-            <div>
-              <strong style="color:var(--green);"><i class="fa-brands fa-google"></i> Google Verification</strong>
-              <div id="googleVerifyState" style="color:#cbd5e1;">Required after account creation (or instant Google sign-in)</div>
+          <!-- Step 1 -->
+          <form id="registerStep1Form" onsubmit="handleRegisterNext(event)">
+            <div class="row-2">
+              <input id="regFirst" type="text" placeholder="First Name" required />
+              <input id="regLast" type="text" placeholder="Last Name" required />
             </div>
-            <button type="button" class="btn btn-google" id="verifyGoogleBtn" onclick="handleVerifyGoogle()">Verify Google</button>
-          </div>
+            <div class="row-2">
+              <input id="regPhone" type="tel" placeholder="Phone Number (+94...)" required />
+              <input id="regUsername" type="text" placeholder="Username" required />
+            </div>
+            <input id="regEmail" type="email" placeholder="Email Address" required />
+            <input id="regPassword" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
+            <button class="btn btn-primary auth-lock" style="width:100%;" type="submit">
+              Next: Verify Account <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
 
-          <button class="btn btn-primary" id="registerSubmitBtn" style="width:100%;" type="submit">
-            <i class="fa-solid fa-user-plus"></i> Create Account
-          </button>
-        </form>
+          <!-- Step 2 -->
+          <div id="registerStep2Panel" class="hidden">
+            <div class="verify-banner">
+              <strong style="color:var(--green);">Choose one provider to verify your account:</strong>
+              <div id="regSummary" style="color:#cbd5e1; margin-top:4px;"></div>
+            </div>
+
+            <div class="provider-grid">
+              <button class="btn provider-btn auth-lock" type="button" onclick="handleVerifyProvider('google')">
+                <i class="fa-brands fa-google"></i> Verify Google
+              </button>
+              <button class="btn provider-btn auth-lock" type="button" onclick="handleVerifyProvider('microsoft')">
+                <i class="fa-brands fa-microsoft"></i> Verify Microsoft
+              </button>
+              <button class="btn provider-btn auth-lock" type="button" onclick="handleVerifyProvider('github')">
+                <i class="fa-brands fa-github"></i> Verify GitHub
+              </button>
+              <button class="btn provider-btn auth-lock" type="button" onclick="handleVerifyProvider('facebook')">
+                <i class="fa-brands fa-facebook"></i> Verify Facebook
+              </button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <button class="btn btn-ghost auth-lock" type="button" style="flex:1;" onclick="backToStep1()">
+                <i class="fa-solid fa-arrow-left"></i> Back
+              </button>
+              <button class="btn btn-primary auth-lock" type="button" style="flex:1;" onclick="finishWithoutLinking()">
+                Continue to Store
+              </button>
+            </div>
+          </div>
+        </div>
 
         <p class="status-msg" id="authStatus"></p>
       </div>
@@ -351,12 +400,8 @@
     function cycleImage(img) {
       const list = JSON.parse(img.dataset.fallbacks || "[]");
       const i = Number(img.dataset.fbIdx || 0);
-      if (i < list.length) {
-        img.dataset.fbIdx = String(i + 1);
-        img.src = list[i];
-      } else {
-        img.style.display = "none";
-      }
+      if (i < list.length) { img.dataset.fbIdx = String(i + 1); img.src = list[i]; }
+      else img.style.display = "none";
     }
 
     function switchTab(tab) {
@@ -364,8 +409,16 @@
       document.getElementById("tabLogin").classList.toggle("active", isLogin);
       document.getElementById("tabRegister").classList.toggle("active", !isLogin);
       document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
-      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("registerFlow").classList.toggle("hidden", isLogin);
       setStatus("", "#cbd5e1");
+    }
+
+    function setRegisterStep(step) {
+      const s1 = step === 1;
+      document.getElementById("stepPill1").classList.toggle("active", s1);
+      document.getElementById("stepPill2").classList.toggle("active", !s1);
+      document.getElementById("registerStep1Form").classList.toggle("hidden", !s1);
+      document.getElementById("registerStep2Panel").classList.toggle("hidden", s1);
     }
 
     function setStatus(text, color = "#cbd5e1") {
@@ -377,22 +430,22 @@
 
   <script type="module">
     import {
-      auth,
+      registerStepOneAccount,
+      verifyCurrentUserWithProvider,
       loginWithUsernameOrEmail,
-      registerWithUsername,
-      signInWithGoogle,
-      verifyCurrentUserWithGoogle,
+      signInWithProvider,
       mapAuthError
     } from "./js/firebase-config.js";
 
-    let pendingGoogleVerify = false;
-
     function setBusy(busy) {
-      ["loginSubmitBtn", "googleSignInBtn", "registerSubmitBtn", "verifyGoogleBtn"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = busy;
-      });
+      document.querySelectorAll(".auth-lock").forEach((el) => { el.disabled = busy; });
     }
+
+    window.backToStep1 = () => setRegisterStep(1);
+    window.finishWithoutLinking = () => {
+      setStatus("Account saved! Redirecting to Store...", "#00ff66");
+      setTimeout(() => { window.location.href = "store.html"; }, 450);
+    };
 
     window.handleLogin = async (e) => {
       e.preventDefault();
@@ -402,10 +455,10 @@
       setStatus("Signing in...", "#00d2ff");
       try {
         const { profile } = await loginWithUsernameOrEmail(usernameOrEmail, password);
-        setStatus(`Welcome ${profile?.firstName || usernameOrEmail}! Redirecting...`, "#00ff66");
+        setStatus(`Welcome ${profile?.firstName || usernameOrEmail}!`, "#00ff66");
         setTimeout(() => {
           window.location.href = profile?.role === "admin" ? "admin.html" : "store.html";
-        }, 550);
+        }, 500);
       } catch (err) {
         setStatus(mapAuthError(err), "#fca5a5");
       } finally {
@@ -413,15 +466,15 @@
       }
     };
 
-    window.handleGoogleSignIn = async () => {
+    window.handleProviderLogin = async (providerKey) => {
       setBusy(true);
-      setStatus("Connecting with Google...", "#00d2ff");
+      setStatus(`Signing in with ${providerKey}...`, "#00d2ff");
       try {
-        const { profile } = await signInWithGoogle();
-        setStatus(`Signed in as ${profile?.username || "member"}! Redirecting...`, "#00ff66");
+        const { profile } = await signInWithProvider(providerKey);
+        setStatus(`Signed in as ${profile?.username || "member"}!`, "#00ff66");
         setTimeout(() => {
           window.location.href = profile?.role === "admin" ? "admin.html" : "store.html";
-        }, 550);
+        }, 500);
       } catch (err) {
         setStatus(mapAuthError(err), "#fca5a5");
       } finally {
@@ -429,28 +482,7 @@
       }
     };
 
-    window.handleVerifyGoogle = async () => {
-      setBusy(true);
-      try {
-        if (!auth.currentUser) {
-          pendingGoogleVerify = true;
-          document.getElementById("googleVerifyState").innerHTML =
-            `Queued: <strong style="color:#00ff66;">Will link Google right after creating account</strong>`;
-          setStatus("Create account first — Google popup will open next.", "#00d2ff");
-          return;
-        }
-        const linked = await verifyCurrentUserWithGoogle();
-        document.getElementById("googleVerifyState").innerHTML =
-          `Verified: <strong style="color:#00ff66;">${linked.email || "Google Linked"}</strong>`;
-        setStatus("Google account verified!", "#00ff66");
-      } catch (err) {
-        setStatus(mapAuthError(err), "#fca5a5");
-      } finally {
-        setBusy(false);
-      }
-    };
-
-    window.handleRegister = async (e) => {
+    window.handleRegisterNext = async (e) => {
       e.preventDefault();
       const firstName = document.getElementById("regFirst").value.trim();
       const lastName = document.getElementById("regLast").value.trim();
@@ -460,34 +492,26 @@
       const password = document.getElementById("regPassword").value;
 
       setBusy(true);
-      setStatus("Creating Firebase account...", "#00d2ff");
+      setStatus("Creating account & reserving username...", "#00d2ff");
       try {
-        await registerWithUsername({
-          firstName,
-          lastName,
-          phone,
-          username,
-          email,
-          password,
-          googleVerified: false
-        });
+        await registerStepOneAccount({ firstName, lastName, phone, username, email, password });
+        document.getElementById("regSummary").textContent = `@${username} (${email})`;
+        setRegisterStep(2);
+        setStatus("Step 1 complete! Now verify with Google, Microsoft, GitHub, or Facebook.", "#00ff66");
+      } catch (err) {
+        setStatus(mapAuthError(err), "#fca5a5");
+      } finally {
+        setBusy(false);
+      }
+    };
 
-        let googleEmail = "";
-        if (pendingGoogleVerify) {
-          setStatus("Linking Google account...", "#00d2ff");
-          const linked = await verifyCurrentUserWithGoogle();
-          googleEmail = linked.email || "";
-        }
-
-        setStatus(
-          googleEmail
-            ? `Account created & Google verified (${googleEmail})!`
-            : "Account created! Redirecting to Store...",
-          "#00ff66"
-        );
-        setTimeout(() => {
-          window.location.href = "store.html";
-        }, 700);
+    window.handleVerifyProvider = async (providerKey) => {
+      setBusy(true);
+      setStatus(`Verifying via ${providerKey}...`, "#00d2ff");
+      try {
+        const info = await verifyCurrentUserWithProvider(providerKey);
+        setStatus(`Verified with ${info.provider.toUpperCase()} (${info.email})! Redirecting...`, "#00ff66");
+        setTimeout(() => { window.location.href = "store.html"; }, 650);
       } catch (err) {
         setStatus(mapAuthError(err), "#fca5a5");
       } finally {
