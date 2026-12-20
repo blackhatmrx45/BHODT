@@ -2,6 +2,9 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import {
   getAuth,
   GoogleAuthProvider,
+  OAuthProvider,
+  GithubAuthProvider,
+  FacebookAuthProvider,
   setPersistence,
   browserLocalPersistence,
   onAuthStateChanged,
@@ -13,7 +16,7 @@ import {
   updateProfile
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 import {
-  getFirestore,
+  initializeFirestore,
   collection,
   doc,
   getDoc,
@@ -39,7 +42,6 @@ import {
   deleteObject
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-storage.js";
 
-// Replace with your real keys from Firebase Console -> Project settings -> Your apps
 export const firebaseConfig = {
   apiKey: "YOUR_API_KEY",
   authDomain: "YOUR_PROJECT.firebaseapp.com",
@@ -51,13 +53,30 @@ export const firebaseConfig = {
 
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+
+// Long polling helps avoid GitHub Pages / ISP / Shield "client is offline" drops
+export const db = initializeFirestore(app, {
+  experimentalForceLongPolling: true,
+  useFetchStreams: false
+});
+
 export const storage = getStorage(app);
 
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: "select_account" });
+export const PROVIDERS = {
+  google: (() => {
+    const p = new GoogleAuthProvider();
+    p.setCustomParameters({ prompt: "select_account" });
+    return p;
+  })(),
+  microsoft: (() => {
+    const p = new OAuthProvider("microsoft.com");
+    p.setCustomParameters({ prompt: "select_account" });
+    return p;
+  })(),
+  github: new GithubAuthProvider(),
+  facebook: new FacebookAuthProvider()
+};
 
-// Keep user session across browser reloads
 setPersistence(auth, browserLocalPersistence).catch((err) => {
   console.warn("Auth persistence warning:", err?.message || err);
 });
@@ -90,11 +109,15 @@ export function mapAuthError(err) {
     case "auth/weak-password":
       return "Password must be at least 6 characters.";
     case "auth/popup-closed-by-user":
-      return "Google verification popup was closed.";
+      return "Verification popup was closed before completing.";
+    case "auth/account-exists-with-different-credential":
+      return "An account already exists with this email using another provider.";
     case "auth/credential-already-in-use":
-      return "That Google account is already linked to another user.";
-    case "auth/too-many-requests":
-      return "Too many attempts. Please wait a moment and try again.";
+      return "That social account is already linked to another user.";
+    case "auth/unauthorized-domain":
+      return "Add your GitHub Pages domain to Firebase Authorized Domains.";
+    case "auth/operation-not-allowed":
+      return "Enable this provider in Firebase Console -> Authentication.";
     default:
       return err?.message || "Authentication error occurred.";
   }
@@ -115,7 +138,6 @@ export async function logAuthEvent({ uid = null, username = "", action = "login"
   }
 }
 
-// Lookup email from Firestore usernames/{username} for username-based login
 export async function resolveEmailByUsername(usernameOrEmail) {
   const raw = String(usernameOrEmail || "").trim();
   if (raw.includes("@")) return raw.toLowerCase();
@@ -125,16 +147,34 @@ export async function resolveEmailByUsername(usernameOrEmail) {
   return snap.exists() ? snap.data().email : null;
 }
 
-// Register user + reserve unique username atomically
-export async function registerWithUsername({
+export async function getUserProfile(uid) {
+  if (!uid) return null;
+  const snap = await getDoc(doc(db, COLLECTIONS.users, uid));
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+}
+
+export async function isCurrentUserAdmin(uid = auth.currentUser?.uid) {
+  if (!uid) return false;
+  const profile = await getUserProfile(uid);
+  return profile?.role === "admin" && profile?.status !== "blocked";
+}
+
+export function observeAuthAndProfile(callback) {
+  return onAuthStateChanged(auth, async (user) => {
+    if (!user) return callback(null, null);
+    const profile = await getUserProfile(user.uid);
+    callback(user, profile);
+  });
+}
+
+// Step 1 of Registration: create Auth user + reserve unique username + create users/{uid}
+export async function registerStepOneAccount({
   firstName,
   lastName,
   phone,
   username,
   email,
-  password,
-  googleVerified = false,
-  googleEmail = ""
+  password
 }) {
   const uname = normalizeUsername(username);
   const cleanEmail = String(email || "").trim().toLowerCase();
@@ -174,22 +214,49 @@ export async function registerWithUsername({
         phone: String(phone || "").trim(),
         username: uname,
         email: cleanEmail,
-        googleEmail: (googleEmail || (googleVerified ? cleanEmail : "")).toLowerCase(),
-        googleVerified: Boolean(googleVerified),
+        verifiedProvider: "",
+        verifiedEmail: "",
+        providerVerified: false,
         role: "user",
         status: "active",
         createdAt: serverTimestamp()
       });
     });
 
-    await logAuthEvent({ uid: user.uid, username: uname, action: "register", ok: true });
+    await logAuthEvent({ uid: user.uid, username: uname, action: "register_step1", ok: true });
     return user;
   } catch (err) {
-    // Clean up orphaned Auth account if Firestore profile/username reservation fails
     await user.delete().catch(() => {});
     await logAuthEvent({ uid: user.uid, username: uname, action: "register_rollback", ok: false, note: err.message });
     throw err;
   }
+}
+
+// Step 2 of Registration: verify & link Google / Microsoft / GitHub / Facebook
+export async function verifyCurrentUserWithProvider(providerKey) {
+  const provider = PROVIDERS[providerKey];
+  if (!provider) throw new Error("Unsupported authentication provider.");
+  const current = auth.currentUser;
+  if (!current) throw new Error("Complete Step 1 details first.");
+
+  const res = await linkWithPopup(current, provider);
+  const verifiedEmail = (res.user.email || current.email || "").toLowerCase();
+
+  await updateDoc(doc(db, COLLECTIONS.users, current.uid), {
+    verifiedProvider: providerKey,
+    verifiedEmail,
+    providerVerified: true,
+    updatedAt: serverTimestamp()
+  });
+
+  await logAuthEvent({
+    uid: current.uid,
+    username: current.email || current.uid,
+    action: `verify_${providerKey}`,
+    ok: true
+  });
+
+  return { user: res.user, provider: providerKey, email: verifiedEmail };
 }
 
 export async function loginWithUsernameOrEmail(usernameOrEmail, password) {
@@ -215,48 +282,43 @@ export async function loginWithUsernameOrEmail(usernameOrEmail, password) {
   }
 }
 
-// Verify/link Google account for currently signed-in user during registration
-export async function verifyCurrentUserWithGoogle() {
-  const current = auth.currentUser;
-  if (!current) throw new Error("Sign in first before linking Google.");
-  const res = await linkWithPopup(current, googleProvider);
-  const gEmail = (res.user.email || "").toLowerCase();
-  await updateDoc(doc(db, COLLECTIONS.users, current.uid), {
-    googleVerified: true,
-    googleEmail: gEmail
-  });
-  return res.user;
-}
+export async function signInWithProvider(providerKey) {
+  const provider = PROVIDERS[providerKey];
+  if (!provider) throw new Error("Unsupported authentication provider.");
 
-// Standalone Google Sign-In (creates profile if new)
-export async function signInWithGoogle() {
-  const res = await signInWithPopup(auth, googleProvider);
+  const res = await signInWithPopup(auth, provider);
   const user = res.user;
   const userRef = doc(db, COLLECTIONS.users, user.uid);
   const snap = await getDoc(userRef);
 
   if (!snap.exists()) {
-    const baseName = normalizeUsername((user.email || "user").split("@")[0]) || `user_${user.uid.slice(0, 6)}`;
+    const baseName =
+      normalizeUsername((user.email || user.displayName || "member").split("@")[0]) ||
+      `user_${user.uid.slice(0, 6)}`;
     const parts = (user.displayName || "BHODT Member").split(" ");
+    const cleanEmail = (user.email || "").toLowerCase();
+
     await setDoc(userRef, {
       uid: user.uid,
       firstName: parts[0] || "BHODT",
       lastName: parts.slice(1).join(" ") || "Member",
       phone: user.phoneNumber || "",
       username: baseName,
-      email: (user.email || "").toLowerCase(),
-      googleEmail: (user.email || "").toLowerCase(),
-      googleVerified: true,
+      email: cleanEmail,
+      verifiedProvider: providerKey,
+      verifiedEmail: cleanEmail,
+      providerVerified: true,
       role: "user",
       status: "active",
       createdAt: serverTimestamp()
     });
-    if (user.email) {
-      await setDoc(doc(db, COLLECTIONS.usernames, baseName), {
-        uid: user.uid,
-        email: user.email.toLowerCase(),
-        createdAt: serverTimestamp()
-      }, { merge: true });
+
+    if (cleanEmail) {
+      await setDoc(
+        doc(db, COLLECTIONS.usernames, baseName),
+        { uid: user.uid, email: cleanEmail, createdAt: serverTimestamp() },
+        { merge: true }
+      );
     }
   }
 
@@ -265,31 +327,17 @@ export async function signInWithGoogle() {
     await signOut(auth);
     throw new Error("Account is suspended by Admin.");
   }
-  await logAuthEvent({ uid: user.uid, username: profile?.username || user.email, action: "google_login", ok: true });
+
+  await logAuthEvent({
+    uid: user.uid,
+    username: profile?.username || user.email || user.uid,
+    action: `${providerKey}_login`,
+    ok: true
+  });
+
   return { user, profile };
 }
 
-export async function getUserProfile(uid) {
-  if (!uid) return null;
-  const snap = await getDoc(doc(db, COLLECTIONS.users, uid));
-  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
-}
-
-export async function isCurrentUserAdmin(uid = auth.currentUser?.uid) {
-  if (!uid) return false;
-  const profile = await getUserProfile(uid);
-  return profile?.role === "admin" && profile?.status !== "blocked";
-}
-
-export function observeAuthAndProfile(callback) {
-  return onAuthStateChanged(auth, async (user) => {
-    if (!user) return callback(null, null);
-    const profile = await getUserProfile(user.uid);
-    callback(user, profile);
-  });
-}
-
-// Storage upload with 5MB guard
 export async function uploadImageToStorage(folder, file, onProgress) {
   if (!file) throw new Error("No file selected.");
   if (!file.type.startsWith("image/")) throw new Error("Only image files are allowed.");
@@ -302,7 +350,8 @@ export async function uploadImageToStorage(folder, file, onProgress) {
   if (typeof onProgress === "function") {
     const task = uploadBytesResumable(storageRef, file);
     await new Promise((resolve, reject) => {
-      task.on("state_changed",
+      task.on(
+        "state_changed",
         (snap) => onProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
         reject,
         resolve
@@ -316,7 +365,6 @@ export async function uploadImageToStorage(folder, file, onProgress) {
   return { url, path };
 }
 
-// Inbox + Email Queue helpers (Admin)
 export async function pushInboxMessage(targetUid, { title, message }) {
   if (!targetUid) return;
   await addDoc(collection(db, COLLECTIONS.inbox, targetUid, "messages"), {
@@ -340,11 +388,11 @@ export async function enqueueEmail({ to, subject, body, meta = {} }) {
 }
 
 export async function broadcastAnnouncement({ title, body }) {
-  await setDoc(doc(db, COLLECTIONS.announcements, "current"), {
-    title,
-    body,
-    updatedAt: serverTimestamp()
-  }, { merge: true });
+  await setDoc(
+    doc(db, COLLECTIONS.announcements, "current"),
+    { title, body, updatedAt: serverTimestamp() },
+    { merge: true }
+  );
 
   const usersSnap = await getDocs(collection(db, COLLECTIONS.users));
   const batch = writeBatch(db);
