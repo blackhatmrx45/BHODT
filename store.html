@@ -2,593 +2,400 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BHODT Store | Christmas Winter Sale</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BHODT 2027 | Digital Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
-      --bg: #030712;
+      --bg: #050811;
       --blue: #00d2ff;
       --green: #00ff66;
-      --red: #ff5c77;
-      --gold: #fde047;
+      --pink: #ff2a85;
+      --gold: #fbbf24;
       --silver: #e2e8f0;
-      --glass: rgba(10, 18, 30, 0.62);
-      --border: rgba(0, 210, 255, 0.28);
+      --glass: rgba(9, 16, 28, 0.8);
+      --border: rgba(255, 255, 255, 0.14);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); scroll-behavior: smooth; }
     body {
-      background:
-        radial-gradient(circle at 12% 8%, rgba(0,210,255,0.18), transparent 42%),
-        radial-gradient(circle at 88% 15%, rgba(0,255,102,0.15), transparent 42%),
-        radial-gradient(circle at 50% 90%, rgba(255,92,119,0.09), transparent 45%),
-        var(--bg);
+      min-height: 100dvh;
+      background: var(--bg);
       color: #fff;
       font-family: 'Poppins', sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(90px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
     }
-    #xmas-snow {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 20;
+
+    .page-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.22; pointer-events: none; z-index: 0; }
+    .page-scrim {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(0, 210, 255, 0.2), transparent 45%),
+        radial-gradient(circle at 86% 20%, rgba(255, 42, 133, 0.13), transparent 42%),
+        linear-gradient(180deg, rgba(5, 8, 17, 0.8) 0%, rgba(5, 8, 17, 0.96) 100%);
     }
-    .glass {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.42);
+
+    .container { position: relative; z-index: 5; max-width: 1200px; margin: 0 auto; min-width: 0; }
+
+    /* Nav */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px 18px; border-radius: 20px; background: var(--glass);
+      border: 1px solid var(--border); backdrop-filter: blur(18px); margin-bottom: 16px;
     }
-    header {
-      position: sticky; top: 12px; z-index: 50;
-      width: min(1260px, 94%); margin: 12px auto 20px;
-      padding: 14px 22px; display: flex; flex-wrap: wrap;
-      justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
-    .brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--green); object-fit: cover; }
-    .brand span { font-family: 'Orbitron', sans-serif; font-weight: 800; letter-spacing: 1px; }
-    .nav-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; min-width: 0; }
+    .brand-logo { width: 44px; height: 44px; border-radius: 13px; object-fit: cover; border: 1.5px solid var(--green); flex-shrink: 0; }
+    .brand-name { font-family: 'Orbitron', sans-serif; font-size: clamp(0.95rem, 2vw, 1.16rem); font-weight: 800; }
+    .brand-sub { font-size: 0.72rem; color: #94a3b8; }
+    .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .btn {
-      border: none; border-radius: 10px; padding: 9px 15px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; transition: 0.2s;
+      min-height: 40px; padding: 8px 14px; border-radius: 12px; border: none;
+      font-family: inherit; font-size: 0.82rem; font-weight: 600; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+      white-space: nowrap; transition: transform 0.18s ease;
     }
     .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: linear-gradient(90deg, var(--blue), var(--green)); color: #030712; }
-    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid rgba(255,255,255,0.18); }
-    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
-    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
-    .wrap { width: min(1260px, 94%); margin: 0 auto 75px; position: relative; z-index: 25; }
-    .xmas-hero {
-      padding: 24px;
-      margin-bottom: 18px;
-      border: 1px solid rgba(0,255,102,0.38);
-      background:
-        linear-gradient(120deg, rgba(0,210,255,0.16), rgba(0,255,102,0.12), rgba(255,92,119,0.12)),
-        rgba(10, 18, 30, 0.65);
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--green)); color: #030712; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid var(--border); }
+    .btn-neon { background: rgba(0,255,102,0.14); color: var(--green); border: 1px solid rgba(0,255,102,0.4); }
+
+    /* Live Announcement */
+    .announcement {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 16px; margin-bottom: 16px;
+      background: linear-gradient(90deg, rgba(0,210,255,0.14), rgba(0,255,102,0.1));
+      border: 1px solid rgba(0,210,255,0.35); backdrop-filter: blur(12px);
     }
-    .lights { display: flex; gap: 10px; margin-bottom: 10px; }
-    .bulb { width: 10px; height: 10px; border-radius: 50%; animation: blink 1.5s infinite alternate; }
-    .bulb:nth-child(3n+1) { background: var(--blue); box-shadow: 0 0 10px var(--blue); }
-    .bulb:nth-child(3n+2) { background: var(--green); box-shadow: 0 0 10px var(--green); animation-delay: 0.4s; }
-    .bulb:nth-child(3n) { background: var(--red); box-shadow: 0 0 10px var(--red); animation-delay: 0.8s; }
-    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
-    .xmas-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.35rem, 3vw, 2.1rem);
-      background: linear-gradient(90deg, #ffffff, var(--blue), var(--green));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .announcement strong { color: var(--green); font-size: 0.88rem; }
+    .announcement span { color: #cbd5e1; font-size: 0.84rem; }
+
+    /* Toolbar */
+    .toolbar {
+      display: grid; grid-template-columns: 1.4fr 0.8fr 1fr; gap: 10px;
+      padding: 14px; border-radius: 18px; background: var(--glass);
+      border: 1px solid var(--border); backdrop-filter: blur(14px); margin-bottom: 18px;
     }
-    .offer-strip {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    .field {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      background: rgba(3,7,18,0.88); color: #fff; border: 1px solid rgba(255,255,255,0.16);
+      font-family: inherit; font-size: 0.86rem; outline: none;
     }
-    .offer-pill {
-      padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
-      background: rgba(0,255,102,0.15); color: var(--green); border: 1px solid rgba(0,255,102,0.45);
+    .field:focus { border-color: var(--blue); }
+    .promo-wrap { display: flex; gap: 8px; }
+    .promo-msg { font-size: 0.78rem; margin: -10px 0 14px 4px; min-height: 18px; }
+
+    /* Product Grid */
+    .grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
     }
-    .banner { padding: 16px 20px; margin-bottom: 18px; border-left: 4px solid var(--gold); }
-    .toolbar { padding: 15px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip { padding: 7px 13px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; cursor: pointer; font-size: 0.85rem; }
-    .chip.active { background: rgba(0,210,255,0.22); border-color: var(--blue); color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-    .card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-    .card:hover { border-color: var(--green); }
-    .thumb-wrap { position: relative; }
-    .thumb {
-      width: 100%; height: 170px; border-radius: 12px; object-fit: cover;
-      background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.22);
+    .card {
+      border-radius: 22px; overflow: hidden; background: var(--glass);
+      border: 1px solid rgba(0,210,255,0.2); backdrop-filter: blur(16px);
+      display: flex; flex-direction: column; min-width: 0;
     }
-    .disc-tag {
-      position: absolute; top: 10px; right: 10px;
-      background: linear-gradient(90deg, #ff5c77, #fde047);
-      color: #030712; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
-      box-shadow: 0 0 14px rgba(255,92,119,0.5);
+    .card-img-wrap { position: relative; aspect-ratio: 16 / 10; background: #030712; overflow: hidden; }
+    .card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tag {
+      position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; color: #030712; background: var(--green);
+      text-transform: uppercase;
     }
-    .cat-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; background: rgba(0,210,255,0.15); color: var(--blue); margin-bottom: 6px; }
-    .price-row { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
-    .price { font-family: 'Orbitron', sans-serif; color: var(--green); font-size: 1.18rem; }
-    .old-price { color: #94a3b8; text-decoration: line-through; font-size: 0.88rem; }
-    .card-actions { display: flex; gap: 8px; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
-    .modal.open { display: flex; }
-    .modal-card { width: min(540px, 100%); padding: 24px; display: flex; flex-direction: column; gap: 11px; max-height: 90vh; overflow-y: auto; }
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      background: rgba(3,7,18,0.88); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-title { font-family: 'Orbitron', sans-serif; font-size: 0.98rem; color: #fff; }
+    .card-desc { font-size: 0.83rem; color: #94a3b8; line-height: 1.5; flex: 1; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .price { font-family: 'Orbitron', sans-serif; font-size: 1.12rem; color: var(--blue); font-weight: 800; }
+    .price-old { font-size: 0.8rem; color: #64748b; text-decoration: line-through; }
+
+    /* Empty / Loading */
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 36px 16px;
+      border-radius: 20px; background: var(--glass); border: 1px dashed rgba(255,255,255,0.2);
+      color: #94a3b8;
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .promo-box { display: flex; gap: 8px; }
+
+    /* Floating Bot */
+    .bot-fab {
+      position: fixed; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 40;
+      width: 56px; height: 56px; border-radius: 18px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--blue), var(--green)); color: #030712;
+      font-size: 1.35rem; box-shadow: 0 10px 30px rgba(0,210,255,0.35);
+    }
+    .bot-panel {
+      position: fixed; right: 18px; bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px)); z-index: 40;
+      width: min(350px, calc(100vw - 28px)); max-height: 460px;
+      display: flex; flex-direction: column; border-radius: 20px; overflow: hidden;
+      background: rgba(9,16,28,0.96); border: 1px solid rgba(0,210,255,0.4); backdrop-filter: blur(20px);
+    }
+    .bot-head {
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0,210,255,0.12); border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-family: 'Orbitron', sans-serif; font-size: 0.86rem;
+    }
+    .bot-msgs { padding: 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .bubble {
+      padding: 9px 12px; border-radius: 14px; font-size: 0.82rem; line-height: 1.45; max-width: 88%;
+    }
+    .bubble.bot { background: rgba(255,255,255,0.08); color: #e2e8f0; align-self: flex-start; }
+    .bubble.user { background: linear-gradient(135deg, var(--blue), var(--green)); color: #030712; font-weight: 600; align-self: flex-end; }
+    .bot-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .bot-form input { margin: 0; }
+
     .hidden { display: none !important; }
-    @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .promo-wrap { grid-column: 1 / -1; }
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: 1fr; }
+      .nav-links { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }
+      .nav-links .btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <canvas id="xmas-snow"></canvas>
+  <img class="page-bg" src="cover.jpeg" alt="BHODT BG" onerror="this.style.display='none'" />
+  <div class="page-scrim"></div>
 
-  <header class="glass">
-    <a class="brand" href="index.html">
-      <img src="assets/logo.jpeg" alt="BHODT Logo" />
-      <span>BHODT STORE</span>
-    </a>
-    <div class="nav-group">
-      <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
-      <a class="btn btn-ghost" href="dashboard.html"><i class="fa-solid fa-inbox"></i> Dashboard <span id="unreadBadge" style="color:var(--green);">(0)</span></a>
-      <button class="btn btn-primary" id="authBtn" onclick="openAuth()">
-        <i class="fa-solid fa-user"></i> Login / Register
-      </button>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="xmas-hero glass">
-      <div class="lights" aria-hidden="true">
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+  <div class="container">
+    <nav class="nav">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="logo.jpeg" alt="BHODT" onerror="this.src='assets/logo.jpeg'" />
         <div>
-          <h1 class="xmas-title"><i class="fa-solid fa-snowflake"></i> BHODT CHRISTMAS MEGA DROP</h1>
-          <p style="color:#cbd5e1; font-size:0.92rem; margin-top:4px;">
-            Festive offers from <strong>40% up to 90% OFF</strong> on Security Tools, Bots, Apps, Games &amp; Web UI.
-          </p>
+          <div class="brand-name">BHODT STORE</div>
+          <div class="brand-sub">Tools, Packs &amp; Digital Ops</div>
         </div>
-        <span class="offer-pill" style="background:rgba(255,92,119,0.2); color:#fda4af; border-color:rgba(255,92,119,0.5);">
-          UP TO 90% OFF
-        </span>
+      </a>
+      <div class="nav-links">
+        <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+        <a class="btn btn-neon hidden" id="navDashboard" href="dashboard.html"><i class="fa-solid fa-id-card"></i> Dashboard</a>
+        <a class="btn btn-ghost hidden" id="navAdmin" href="admin.html"><i class="fa-solid fa-shield-halved"></i> Admin</a>
+        <a class="btn btn-primary" id="navLogin" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
       </div>
-      <div class="offer-strip">
-        <span class="offer-pill">40% OFF Tier</span>
-        <span class="offer-pill">60% OFF Tier</span>
-        <span class="offer-pill">75% OFF Tier</span>
-        <span class="offer-pill">90% OFF Clearance</span>
-      </div>
-    </section>
+    </nav>
 
-    <section class="banner glass">
-      <small style="color:var(--gold); font-weight:700;"><i class="fa-solid fa-bullhorn"></i> SEASONAL NOTICE</small>
-      <p id="announcementText" style="margin-top:6px;">
-        Christmas Sale is live! Apply an extra promo code at checkout, pay via bank slip, and track verification in Dashboard Inbox.
-      </p>
-    </section>
-
-    <section class="toolbar glass">
-      <div class="filters" id="categoryFilters">
-        <button class="chip active" data-cat="All">All</button>
-        <button class="chip" data-cat="Security Tools">Security Tools</button>
-        <button class="chip" data-cat="Bots">Bots</button>
-        <button class="chip" data-cat="Apps">Apps</button>
-        <button class="chip" data-cat="Games">Games</button>
-        <button class="chip" data-cat="Web UI">Web UI</button>
-      </div>
-      <input id="searchInput" placeholder="Search tools, bots, apps..." style="max-width:280px;" />
-    </section>
-
-    <section class="grid" id="catalogGrid"></section>
-  </main>
-
-  <!-- Auth Modal -->
-  <div class="modal" id="authModal">
-    <div class="modal-card glass">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>Demo Login / Register</h3>
-        <button class="btn btn-ghost btn-sm" onclick="closeModal('authModal')">✕</button>
-      </div>
-      <p style="font-size:0.84rem; color:#94a3b8;">
-        Quick demo: use <strong>admin@bhodt.lk</strong> for Admin role, or any email for User role.
-      </p>
-      <input id="authEmail" type="email" placeholder="Email" />
-      <input id="authPassword" type="password" placeholder="Password" />
-      <div class="row-2">
-        <button class="btn btn-primary" onclick="demoAuth()">Login / Register</button>
-        <button class="btn btn-ghost" onclick="quickDemo('user@bhodt.lk', 'user')">Quick User</button>
-      </div>
-      <button class="btn btn-ghost btn-sm" onclick="quickDemo('admin@bhodt.lk', 'admin')">Quick Admin</button>
+    <div class="announcement hidden" id="annBar">
+      <i class="fa-solid fa-bullhorn" style="color:var(--green);"></i>
+      <strong id="annTitle">Announcement</strong>
+      <span id="annBody"></span>
     </div>
-  </div>
 
-  <!-- Details Modal -->
-  <div class="modal" id="detailModal">
-    <div class="modal-card glass">
-      <img id="detailImg" class="thumb" src="" alt="Item Preview" />
-      <h3 id="detailName"></h3>
-      <p id="detailAbout" style="color:#cbd5e1; font-size:0.92rem;"></p>
-      <p id="detailPrice" style="color:var(--green); font-weight:700;"></p>
-      <button class="btn btn-danger" onclick="closeModal('detailModal')">Close</button>
-    </div>
-  </div>
-
-  <!-- Checkout Modal -->
-  <div class="modal" id="checkoutModal">
-    <div class="modal-card glass">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="checkoutTitle">Buy Item</h3>
-        <button class="btn btn-ghost btn-sm" onclick="closeModal('checkoutModal')">✕</button>
-      </div>
-      <p id="checkoutPrice" style="color:var(--green); font-weight:700;"></p>
-
-      <div class="promo-box">
-        <input id="promoInput" type="text" autocomplete="off" />
-        <button type="button" class="btn btn-ghost btn-sm" onclick="applyPromoCode()">Apply</button>
-      </div>
-      <p id="promoStatus" style="font-size:0.82rem; color:var(--blue); min-height:18px;"></p>
-
-      <select id="payMethod" onchange="togglePayUI()">
-        <option value="slip">Bank Transfer + Upload Slip</option>
-        <option value="card">Credit / Debit Card (Coming Soon)</option>
+    <section class="toolbar">
+      <input class="field" id="searchInput" type="search" placeholder="Search tools or packages..." oninput="renderProducts()" />
+      <select class="field" id="tagFilter" onchange="renderProducts()">
+        <option value="all">All Categories</option>
       </select>
-
-      <div id="slipBox" style="display:flex; flex-direction:column; gap:10px;">
-        <div style="padding:12px; border-radius:12px; background:rgba(0,210,255,0.08); border:1px solid rgba(0,210,255,0.28); font-size:0.84rem; line-height:1.55;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="color:var(--blue);"><i class="fa-solid fa-building-columns"></i> Bank Transfer Details</strong>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="copyBankDetails()"><i class="fa-regular fa-copy"></i> Copy</button>
-          </div>
-          <div>Bank: <strong>Commercial Bank / Sampath (Demo)</strong></div>
-          <div>Name: <strong>BHODT / BLACK HAT MRX</strong></div>
-          <div>Account: <strong>0000-0000-0000</strong></div>
-        </div>
-
-        <div class="row-2">
-          <input id="slipAmount" type="number" step="0.01" placeholder="Paid Amount" />
-          <input id="slipRef" type="text" placeholder="Ref / Txn ID (Optional)" />
-        </div>
-        <input id="slipNote" type="text" placeholder="Note for Admin (Optional)" />
-
-        <label for="slipFile" style="padding:15px; border-radius:12px; border:1px dashed rgba(0,255,102,0.55); background:rgba(255,255,255,0.03); text-align:center; cursor:pointer;">
-          <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.4rem; color:var(--green); display:block; margin-bottom:5px;"></i>
-          <span id="slipFileName" style="font-size:0.85rem; color:#cbd5e1;">Choose Slip (JPG, PNG, WEBP • Max 5MB)</span>
-        </label>
-        <input id="slipFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewSlipFile()" />
-        <img id="slipPreview" class="thumb hidden" alt="Slip Preview" style="height:180px; object-fit:contain; background:#020617;" />
-        <p id="slipError" style="color:#fca5a5; font-size:0.83rem; min-height:18px;"></p>
-
-        <button class="btn btn-primary" style="width:100%;" onclick="submitDemoSlipOrder()">
-          <i class="fa-solid fa-paper-plane"></i> Submit Demo Order &amp; Slip
-        </button>
+      <div class="promo-wrap">
+        <input class="field" id="promoInput" type="text" placeholder="Promo Code (e.g. BHODT20)" />
+        <button class="btn btn-neon" type="button" onclick="applyPromo()">Apply</button>
       </div>
+    </section>
+    <p class="promo-msg" id="promoMsg"></p>
 
-      <div id="cardBox" class="hidden" style="padding:16px; border-radius:12px; background:rgba(255,255,255,0.05);">
-        <strong>Credit Card Checkout — Coming Soon</strong>
-        <p style="font-size:0.84rem; color:#94a3b8; margin-top:4px;">Use Bank Transfer + Slip upload in Demo Mode.</p>
-      </div>
-      <button class="btn btn-danger" onclick="closeModal('checkoutModal')">Cancel</button>
-    </div>
+    <main class="grid" id="productsGrid">
+      <div class="empty">Loading live products from Firestore...</div>
+    </main>
   </div>
 
-  <script>
-    const KEYS = {
-      session: "bhodt_demo_session",
-      products: "bhodt_demo_products_xmas_v1",
-      orders: "bhodt_demo_orders",
-      inbox: "bhodt_demo_inbox",
-      announcement: "bhodt_demo_announcement"
-    };
+  <!-- Floating Chat Bot -->
+  <button class="bot-fab" type="button" aria-label="Open BHODT Bot" onclick="toggleBot()">
+    <i class="fa-solid fa-robot"></i>
+  </button>
 
-    const PROMO_CODES = {
-      BHODTXMAS40: 40,
-      BLACKHAT60: 60,
-      SNOWDROP75: 75,
-      BHODT90VIP: 90
-    };
+  <section class="bot-panel hidden" id="botPanel">
+    <div class="bot-head">
+      <span><i class="fa-solid fa-robot"></i> BHODT Assistant</span>
+      <button class="btn btn-ghost" style="min-height:28px; padding:4px 8px;" onclick="toggleBot()">✕</button>
+    </div>
+    <div class="bot-msgs" id="botMsgs">
+      <div class="bubble bot">Hi! Ask me about BHODT tools, prices, promos, or bank slip payments.</div>
+    </div>
+    <form class="bot-form" onsubmit="askBot(event)">
+      <input class="field" id="botInput" type="text" placeholder="Type your question..." required />
+      <button class="btn btn-primary" type="submit" style="min-height:38px; padding:8px 12px;"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </section>
 
-    const STARTER_PRODUCTS = [
-      { id: "x1", name: "BHODT Recon Suite v2", category: "Security Tools", price: 50, discount: 40, img: "assets/products/recon.jpg", about: "Authorized network mapping, header audit & SSL inspection toolkit." },
-      { id: "x2", name: "AES-256 Vault Pro", category: "Security Tools", price: 45, discount: 60, img: "assets/products/vault.jpg", about: "Encrypted file locker demo for sensitive project builds." },
-      { id: "x3", name: "WhatsApp Smart Bot Engine", category: "Bots", price: 40, discount: 75, img: "assets/products/bot.jpg", about: "Automation bot starter pack with admin controls & replies." },
-      { id: "x4", name: "BHODT Desktop Launcher", category: "Apps", price: 60, discount: 90, img: "assets/products/app.jpg", about: "Festive clearance drop on our desktop launcher template." },
-      { id: "x5", name: "Neon Cyber Runner 3D", category: "Games", price: 35, discount: 50, img: "assets/products/game.jpg", about: "Winter cyber arcade game demo with source UI assets." },
-      { id: "x6", name: "Glassmorphism Agency Kit", category: "Web UI", price: 30, discount: 80, img: "assets/products/webui.jpg", about: "Dark glass landing & store UI kit with neon accents." }
-    ];
+  <script type="module">
+    import {
+      db,
+      COLLECTIONS,
+      observeAuthAndProfile,
+      collection,
+      doc,
+      getDoc,
+      onSnapshot
+    } from "./js/firebase-config.js";
 
-    const readJson = (k, f) => {
-      try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; }
-      catch { return f; }
-    };
-    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    if (!localStorage.getItem(KEYS.products)) writeJson(KEYS.products, STARTER_PRODUCTS);
-    if (!localStorage.getItem(KEYS.orders)) writeJson(KEYS.orders, []);
-    if (!localStorage.getItem(KEYS.inbox)) writeJson(KEYS.inbox, {});
+    let productsCache = [];
+    let botKnowledge = [];
+    let activePromo = null; // { code, discountPercent }
 
-    let activeCategory = "All";
-    let selectedItem = null;
-    let appliedPromo = { code: "", pct: 0 };
-    let slipDataUrl = "";
-
-    const calcFinal = (price, discount) => {
-      const d = Math.min(90, Math.max(0, Number(discount || 0)));
-      return Number((Number(price || 0) * (1 - d / 100)).toFixed(2));
-    };
-
-    const escapeHtml = (v = "") =>
-      String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-    const openModal = (id) => document.getElementById(id).classList.add("open");
-    const closeModal = (id) => document.getElementById(id).classList.remove("open");
-    const openAuth = () => openModal("authModal");
-
-    function togglePayUI() {
-      const isCard = document.getElementById("payMethod").value === "card";
-      document.getElementById("slipBox").classList.toggle("hidden", isCard);
-      document.getElementById("cardBox").classList.toggle("hidden", !isCard);
+    function esc(s = "") {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    function copyBankDetails() {
-      const txt = "Bank: Commercial Bank / Sampath | Name: BHODT / BLACK HAT MRX | Acc: 0000-0000-0000";
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      alert("Demo bank details copied.");
+    function refreshTagFilter() {
+      const select = document.getElementById("tagFilter");
+      const current = select.value;
+      const tags = [...new Set(productsCache.map((p) => (p.tag || "").trim().toUpperCase()).filter(Boolean))];
+      select.innerHTML = `<option value="all">All Categories</option>` + tags.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+      if (tags.includes(current)) select.value = current;
     }
 
-    function quickDemo(email, role) {
-      writeJson(KEYS.session, { email, role });
-      closeModal("authModal");
-      syncHeader();
-    }
-
-    function demoAuth() {
-      const email = document.getElementById("authEmail").value.trim();
-      if (!email) return alert("Enter an email.");
-      quickDemo(email, email.toLowerCase().includes("admin") ? "admin" : "user");
-    }
-
-    function logoutDemo() {
-      localStorage.removeItem(KEYS.session);
-      syncHeader();
-    }
-
-    function syncHeader() {
-      const session = readJson(KEYS.session, null);
-      const authBtn = document.getElementById("authBtn");
-      const badge = document.getElementById("unreadBadge");
-      if (!session) {
-        authBtn.innerHTML = `<i class="fa-solid fa-user"></i> Login / Register`;
-        authBtn.onclick = openAuth;
-        badge.textContent = "(0)";
-        return;
-      }
-      authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> ${escapeHtml(session.role.toUpperCase())} Logout`;
-      authBtn.onclick = logoutDemo;
-      const list = (readJson(KEYS.inbox, {})[session.email]) || [];
-      badge.textContent = `(${list.filter((m) => !m.read).length})`;
-    }
-
-    function renderCatalog() {
-      const products = readJson(KEYS.products, STARTER_PRODUCTS);
+    window.renderProducts = () => {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = products.filter((p) => {
-        const catOk = activeCategory === "All" || p.category === activeCategory;
-        const qOk = !q || p.name.toLowerCase().includes(q) || p.about.toLowerCase().includes(q);
-        return catOk && qOk;
+      const tag = document.getElementById("tagFilter").value;
+      const grid = document.getElementById("productsGrid");
+
+      const list = productsCache.filter((p) => {
+        const pTag = (p.tag || "").trim().toUpperCase();
+        if (tag !== "all" && pTag !== tag) return false;
+        if (!q) return true;
+        return [p.name, p.description, p.tag].some((v) => String(v || "").toLowerCase().includes(q));
       });
 
-      document.getElementById("catalogGrid").innerHTML = filtered.map((p) => {
-        const d = Number(p.discount || 0);
-        const finalPrice = calcFinal(p.price, d);
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">No matching tools found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const basePrice = Number(p.price || 0);
+        const pct = activePromo?.discountPercent || 0;
+        const finalPrice = pct > 0 ? Math.max(0, Math.round(basePrice * (1 - pct / 100))) : basePrice;
+        const params = new URLSearchParams({
+          productId: p.id,
+          amount: String(finalPrice),
+          ...(activePromo?.code ? { promo: activePromo.code } : {})
+        });
+        const imgSrc = p.imageUrl || "cover.jpeg";
+
         return `
-          <article class="card glass">
-            <div>
-              <div class="thumb-wrap">
-                <img class="thumb" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" onerror="this.src='assets/logo.jpeg'" />
-                ${d > 0 ? `<span class="disc-tag">${d}% OFF</span>` : ""}
-              </div>
-              <span class="cat-badge">${escapeHtml(p.category)}</span>
-              <h3>${escapeHtml(p.name)}</h3>
-              <p style="color:#94a3b8; font-size:0.88rem; margin-top:6px;">${escapeHtml(p.about)}</p>
-              <div class="price-row">
-                <span class="price">$${finalPrice}</span>
-                ${d > 0 ? `<span class="old-price">$${Number(p.price).toFixed(2)}</span>` : ""}
-              </div>
+          <article class="card">
+            <div class="card-img-wrap">
+              <img class="card-img" src="${esc(imgSrc)}" alt="${esc(p.name || "Product")}" onerror="this.src='logo.jpeg'" />
+              ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
             </div>
-            <div class="card-actions">
-              <button class="btn btn-ghost btn-sm" onclick="openDetail('${p.id}')">Details</button>
-              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openCheckout('${p.id}')">Buy Now</button>
+            <div class="card-body">
+              <h2 class="card-title">${esc(p.name || p.id)}</h2>
+              <p class="card-desc">${esc(p.description || "")}</p>
+              <div class="price-row">
+                <span class="price">LKR ${finalPrice.toLocaleString()}</span>
+                ${pct > 0 ? `<span class="price-old">LKR ${basePrice.toLocaleString()}</span>` : ""}
+              </div>
+              <a class="btn btn-primary" href="dashboard.html?${params.toString()}" style="width:100%; margin-top:6px;">
+                <i class="fa-solid fa-receipt"></i> Order via Slip
+              </a>
             </div>
           </article>
         `;
       }).join("");
-    }
-
-    function openDetail(id) {
-      const p = readJson(KEYS.products, STARTER_PRODUCTS).find((x) => x.id === id);
-      if (!p) return;
-      document.getElementById("detailImg").src = p.img || "assets/logo.jpeg";
-      document.getElementById("detailName").textContent = p.name;
-      document.getElementById("detailAbout").textContent = p.about;
-      document.getElementById("detailPrice").textContent = `$${calcFinal(p.price, p.discount)} (${p.discount || 0}% off)`;
-      openModal("detailModal");
-    }
-
-    function refreshCheckoutTotal() {
-      if (!selectedItem) return;
-      const finalPrice = calcFinal(selectedItem.basePrice, appliedPromo.pct);
-      selectedItem.finalPrice = finalPrice;
-      document.getElementById("checkoutPrice").textContent = appliedPromo.pct > 0
-        ? `Total: $${finalPrice} (Extra -${appliedPromo.pct}% via ${appliedPromo.code})`
-        : `Total: $${finalPrice}`;
-      document.getElementById("slipAmount").value = finalPrice;
-    }
-
-    function applyPromoCode() {
-      const code = document.getElementById("promoInput").value.trim().toUpperCase();
-      const status = document.getElementById("promoStatus");
-      if (!code || !PROMO_CODES[code]) {
-        appliedPromo = { code: "", pct: 0 };
-        status.style.color = "#fca5a5";
-        status.textContent = "Invalid promo code.";
-        refreshCheckoutTotal();
-        return;
-      }
-      appliedPromo = { code, pct: PROMO_CODES[code] };
-      status.style.color = "var(--green)";
-      status.textContent = `Applied ${code}: extra ${appliedPromo.pct}% off.`;
-      refreshCheckoutTotal();
-    }
-
-    function openCheckout(id) {
-      const session = readJson(KEYS.session, null);
-      if (!session) return openAuth();
-      const p = readJson(KEYS.products, STARTER_PRODUCTS).find((x) => x.id === id);
-      if (!p) return;
-      const basePrice = calcFinal(p.price, p.discount);
-      selectedItem = { ...p, basePrice, finalPrice: basePrice };
-      appliedPromo = { code: "", pct: 0 };
-      slipDataUrl = "";
-
-      document.getElementById("checkoutTitle").textContent = `Buy: ${p.name}`;
-      document.getElementById("promoInput").value = "";
-      document.getElementById("promoStatus").textContent = "";
-      document.getElementById("payMethod").value = "slip";
-      togglePayUI();
-      document.getElementById("slipRef").value = "";
-      document.getElementById("slipNote").value = "";
-      document.getElementById("slipFile").value = "";
-      document.getElementById("slipError").textContent = "";
-      document.getElementById("slipPreview").classList.add("hidden");
-      document.getElementById("slipFileName").textContent = "Choose Slip (JPG, PNG, WEBP • Max 5MB)";
-      refreshCheckoutTotal();
-      openModal("checkoutModal");
-    }
-
-    function previewSlipFile() {
-      const file = document.getElementById("slipFile").files[0];
-      const err = document.getElementById("slipError");
-      err.textContent = "";
-      if (!file) return;
-      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        err.textContent = "Only JPG, PNG, or WEBP allowed.";
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        err.textContent = "Max file size is 5MB.";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        slipDataUrl = reader.result;
-        const img = document.getElementById("slipPreview");
-        img.src = slipDataUrl;
-        img.classList.remove("hidden");
-        document.getElementById("slipFileName").textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function submitDemoSlipOrder() {
-      const session = readJson(KEYS.session, null);
-      if (!session || !selectedItem) return;
-      const paidAmount = Number(document.getElementById("slipAmount").value || 0);
-      const err = document.getElementById("slipError");
-      if (!slipDataUrl) return (err.textContent = "Please choose a bank slip image.");
-      if (!(paidAmount > 0)) return (err.textContent = "Enter a valid paid amount.");
-
-      const orders = readJson(KEYS.orders, []);
-      const ordId = "ORD-" + Date.now().toString().slice(-6);
-      orders.unshift({
-        id: ordId,
-        email: session.email,
-        itemName: selectedItem.name,
-        promoCode: appliedPromo.code || null,
-        paidAmount,
-        referenceId: document.getElementById("slipRef").value.trim(),
-        note: document.getElementById("slipNote").value.trim(),
-        slipDataUrl,
-        status: "pending",
-        createdAt: new Date().toLocaleString()
-      });
-      writeJson(KEYS.orders, orders);
-
-      const inboxMap = readJson(KEYS.inbox, {});
-      inboxMap[session.email] = inboxMap[session.email] || [];
-      inboxMap[session.email].unshift({
-        id: "MSG-" + Date.now(),
-        title: "Christmas Order Slip Submitted",
-        message: `Slip for "${selectedItem.name}" ($${paidAmount}${appliedPromo.code ? `, promo ${appliedPromo.code}` : ""}) is pending review.`,
-        read: false,
-        time: new Date().toLocaleString()
-      });
-      writeJson(KEYS.inbox, inboxMap);
-
-      closeModal("checkoutModal");
-      syncHeader();
-      alert("Demo slip submitted! Check Dashboard -> Inbox & Orders.");
-    }
-
-    // Gentle Christmas snowfall
-    const snowCanvas = document.getElementById("xmas-snow");
-    const snowCtx = snowCanvas.getContext("2d");
-    const resizeSnow = () => {
-      snowCanvas.width = window.innerWidth;
-      snowCanvas.height = window.innerHeight;
     };
-    resizeSnow();
-    window.addEventListener("resize", resizeSnow);
 
-    const flakes = Array.from({ length: 70 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: Math.random() * 2.2 + 0.9,
-      vy: Math.random() * 0.65 + 0.3,
-      phase: Math.random() * Math.PI * 2,
-      a: Math.random() * 0.55 + 0.25
-    }));
-
-    (function drawSnow() {
-      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-      for (const f of flakes) {
-        f.phase += 0.014;
-        f.y += f.vy;
-        f.x += Math.sin(f.phase) * 0.45;
-        if (f.y > snowCanvas.height + 10) { f.y = -10; f.x = Math.random() * snowCanvas.width; }
-        snowCtx.fillStyle = `rgba(232,248,255,${f.a})`;
-        snowCtx.beginPath();
-        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snowCtx.fill();
+    window.applyPromo = async () => {
+      const code = document.getElementById("promoInput").value.trim().toUpperCase();
+      const msg = document.getElementById("promoMsg");
+      if (!code) {
+        activePromo = null;
+        msg.textContent = "";
+        return renderProducts();
       }
-      requestAnimationFrame(drawSnow);
-    })();
+      try {
+        const snap = await getDoc(doc(db, COLLECTIONS.promos, code));
+        if (!snap.exists() || snap.data()?.active === false) {
+          activePromo = null;
+          msg.style.color = "#fca5a5";
+          msg.textContent = `Promo "${code}" is invalid or inactive.`;
+        } else {
+          const pct = Number(snap.data().discountPercent || 0);
+          activePromo = { code, discountPercent: pct };
+          msg.style.color = "#00ff66";
+          msg.textContent = `Promo ${code} applied (${pct}% OFF)!`;
+        }
+      } catch {
+        msg.style.color = "#fca5a5";
+        msg.textContent = "Sign in first to validate promo codes.";
+      }
+      renderProducts();
+    };
 
-    document.querySelectorAll("#categoryFilters .chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll("#categoryFilters .chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        activeCategory = chip.dataset.cat;
-        renderCatalog();
+    // Bot UI
+    window.toggleBot = () => document.getElementById("botPanel").classList.toggle("hidden");
+
+    function appendBubble(text, role) {
+      const box = document.getElementById("botMsgs");
+      const div = document.createElement("div");
+      div.className = `bubble ${role}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.askBot = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("botInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      appendBubble(text, "user");
+
+      const lower = text.toLowerCase();
+      const match = botKnowledge.find((entry) => {
+        const q = String(entry.question || "").toLowerCase();
+        return q && (lower.includes(q) || q.split(/\s+/).some((w) => w.length > 2 && lower.includes(w)));
       });
+
+      const reply = match?.answer
+        || "I don't have an exact answer for that yet. Open your Dashboard to submit a slip or contact the BHODT admin.";
+      setTimeout(() => appendBubble(reply, "bot"), 180);
+    };
+
+    // Live Firestore streams
+    onSnapshot(collection(db, COLLECTIONS.products), (snap) => {
+      productsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      refreshTagFilter();
+      renderProducts();
+    }, () => {
+      document.getElementById("productsGrid").innerHTML = `<div class="empty">Unable to load products right now.</div>`;
     });
 
-    document.getElementById("searchInput").addEventListener("input", renderCatalog);
-    const savedAnn = localStorage.getItem(KEYS.announcement);
-    if (savedAnn) document.getElementById("announcementText").textContent = savedAnn;
+    onSnapshot(doc(db, COLLECTIONS.announcements, "current"), (snap) => {
+      const data = snap.data();
+      const bar = document.getElementById("annBar");
+      if (data?.title || data?.body) {
+        document.getElementById("annTitle").textContent = data.title || "Announcement";
+        document.getElementById("annBody").textContent = data.body || "";
+        bar.classList.remove("hidden");
+      } else {
+        bar.classList.add("hidden");
+      }
+    }, () => {});
 
-    syncHeader();
-    renderCatalog();
+    onSnapshot(collection(db, COLLECTIONS.botKnowledge), (snap) => {
+      botKnowledge = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }, () => {});
+
+    observeAuthAndProfile((user, profile) => {
+      const signedIn = Boolean(user);
+      const isAdmin = profile?.role === "admin" && profile?.status !== "blocked";
+      document.getElementById("navLogin").classList.toggle("hidden", signedIn);
+      document.getElementById("navDashboard").classList.toggle("hidden", !signedIn);
+      document.getElementById("navAdmin").classList.toggle("hidden", !isAdmin);
+    });
   </script>
 </body>
 </html>
