@@ -13,7 +13,6 @@
       --green: #00ff66;
       --silver: #e2e8f0;
       --card-glass: rgba(9, 16, 28, 0.76);
-      --border: rgba(0, 210, 255, 0.34);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -78,7 +77,8 @@
       transition: 0.22s ease;
       font-family: inherit;
     }
-    .btn:hover { transform: translateY(-1px); }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, var(--blue), var(--green));
       color: #030712;
@@ -93,7 +93,7 @@
     .btn-google {
       background: #f8fafc;
       color: #0f172a;
-      padding: 8px 13px;
+      padding: 9px 13px;
       font-size: 0.82rem;
     }
 
@@ -201,6 +201,7 @@
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
+      font-family: inherit;
     }
 
     .tab-btn.active {
@@ -295,25 +296,24 @@
           />
           <span class="edition-pill">BHODT • 2027 EDITION</span>
           <h1 class="title">ACCESS PORTAL</h1>
-          <p class="sub">Username Login &amp; Google-Verified Registration</p>
+          <p class="sub">Firebase Username Login &amp; Google Verification</p>
         </div>
 
         <div class="tabs">
-          <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Login</button>
-          <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Register</button>
+          <button class="tab-btn active" id="tabLogin" type="button" onclick="switchTab('login')">Login</button>
+          <button class="tab-btn" id="tabRegister" type="button" onclick="switchTab('register')">Register</button>
         </div>
 
         <!-- Login Form -->
         <form id="loginForm" onsubmit="handleLogin(event)">
-          <input id="loginUsername" type="text" placeholder="Username" required />
+          <input id="loginUsername" type="text" placeholder="Username or Email" required />
           <input id="loginPassword" type="password" placeholder="Password" required />
-          <button class="btn btn-primary" style="width:100%;" type="submit">
+          <button class="btn btn-primary" id="loginSubmitBtn" style="width:100%;" type="submit">
             <i class="fa-solid fa-shield-halved"></i> Sign In
           </button>
-          <div style="display:flex; gap:8px; margin-top:10px;">
-            <button type="button" class="btn btn-ghost" style="flex:1;" onclick="fillDemo('user','user123')">Demo User</button>
-            <button type="button" class="btn btn-ghost" style="flex:1;" onclick="fillDemo('admin','admin123')">Demo Admin</button>
-          </div>
+          <button class="btn btn-google" id="googleSignInBtn" style="width:100%; margin-top:10px;" type="button" onclick="handleGoogleSignIn()">
+            <i class="fa-brands fa-google"></i> Continue with Google
+          </button>
         </form>
 
         <!-- Register Form -->
@@ -326,17 +326,18 @@
             <input id="regPhone" type="tel" placeholder="Phone Number (+94...)" required />
             <input id="regUsername" type="text" placeholder="Username" required />
           </div>
-          <input id="regPassword" type="password" placeholder="Password" minlength="4" required />
+          <input id="regEmail" type="email" placeholder="Email Address" required />
+          <input id="regPassword" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
 
           <div class="verify-box">
             <div>
-              <strong style="color:var(--green);"><i class="fa-brands fa-google"></i> Google Verify</strong>
-              <div id="googleVerifyState" style="color:#cbd5e1;">Pending verification</div>
+              <strong style="color:var(--green);"><i class="fa-brands fa-google"></i> Google Verification</strong>
+              <div id="googleVerifyState" style="color:#cbd5e1;">Required after account creation (or instant Google sign-in)</div>
             </div>
-            <button type="button" class="btn btn-google" onclick="verifyWithGoogleDemo()">Verify Google</button>
+            <button type="button" class="btn btn-google" id="verifyGoogleBtn" onclick="handleVerifyGoogle()">Verify Google</button>
           </div>
 
-          <button class="btn btn-primary" style="width:100%;" type="submit">
+          <button class="btn btn-primary" id="registerSubmitBtn" style="width:100%;" type="submit">
             <i class="fa-solid fa-user-plus"></i> Create Account
           </button>
         </form>
@@ -347,24 +348,6 @@
   </main>
 
   <script>
-    const AUTH_KEYS = {
-      users: "bhodt_demo_users_v1",
-      logs: "bhodt_demo_auth_logs_v1",
-      session: "bhodt_demo_session"
-    };
-
-    const SEED_USERS = [
-      { id: "u-admin", firstName: "Black Hat", lastName: "MRX", phone: "+94724332896", username: "admin", passwordHash: btoa("admin123"), role: "admin", googleEmail: "admin@bhodt.lk", googleVerified: true, status: "active" },
-      { id: "u-demo", firstName: "Demo", lastName: "Member", phone: "+94703224891", username: "user", passwordHash: btoa("user123"), role: "user", googleEmail: "user@bhodt.lk", googleVerified: true, status: "active" }
-    ];
-
-    const readJson = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; } catch { return f; } };
-    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    if (!localStorage.getItem(AUTH_KEYS.users)) writeJson(AUTH_KEYS.users, SEED_USERS);
-    if (!localStorage.getItem(AUTH_KEYS.logs)) writeJson(AUTH_KEYS.logs, []);
-
-    let googleVerifiedEmail = "";
-
     function cycleImage(img) {
       const list = JSON.parse(img.dataset.fallbacks || "[]");
       const i = Number(img.dataset.fbIdx || 0);
@@ -382,96 +365,135 @@
       document.getElementById("tabRegister").classList.toggle("active", !isLogin);
       document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
       document.getElementById("registerForm").classList.toggle("hidden", isLogin);
-      document.getElementById("authStatus").textContent = "";
+      setStatus("", "#cbd5e1");
     }
 
-    function fillDemo(u, p) {
-      document.getElementById("loginUsername").value = u;
-      document.getElementById("loginPassword").value = p;
+    function setStatus(text, color = "#cbd5e1") {
+      const el = document.getElementById("authStatus");
+      el.style.color = color;
+      el.textContent = text;
+    }
+  </script>
+
+  <script type="module">
+    import {
+      auth,
+      loginWithUsernameOrEmail,
+      registerWithUsername,
+      signInWithGoogle,
+      verifyCurrentUserWithGoogle,
+      mapAuthError
+    } from "./js/firebase-config.js";
+
+    let pendingGoogleVerify = false;
+
+    function setBusy(busy) {
+      ["loginSubmitBtn", "googleSignInBtn", "registerSubmitBtn", "verifyGoogleBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = busy;
+      });
     }
 
-    function verifyWithGoogleDemo() {
-      const typedUser = (document.getElementById("regUsername").value || "member").trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
-      const email = prompt("Demo Google Verify — enter Google email:", `${typedUser || "member"}@gmail.com`);
-      if (!email || !email.includes("@")) return;
-      googleVerifiedEmail = email.trim().toLowerCase();
-      document.getElementById("googleVerifyState").innerHTML = `Verified: <strong style="color:var(--green);">${googleVerifiedEmail}</strong>`;
-    }
-
-    function logAuthEvent(username, action, ok) {
-      const logs = readJson(AUTH_KEYS.logs, []);
-      logs.unshift({ id: "LOG-" + Date.now(), username, action, ok, time: new Date().toLocaleString() });
-      writeJson(AUTH_KEYS.logs, logs.slice(0, 100));
-    }
-
-    function handleRegister(e) {
+    window.handleLogin = async (e) => {
       e.preventDefault();
-      const status = document.getElementById("authStatus");
+      const usernameOrEmail = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      setBusy(true);
+      setStatus("Signing in...", "#00d2ff");
+      try {
+        const { profile } = await loginWithUsernameOrEmail(usernameOrEmail, password);
+        setStatus(`Welcome ${profile?.firstName || usernameOrEmail}! Redirecting...`, "#00ff66");
+        setTimeout(() => {
+          window.location.href = profile?.role === "admin" ? "admin.html" : "store.html";
+        }, 550);
+      } catch (err) {
+        setStatus(mapAuthError(err), "#fca5a5");
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    window.handleGoogleSignIn = async () => {
+      setBusy(true);
+      setStatus("Connecting with Google...", "#00d2ff");
+      try {
+        const { profile } = await signInWithGoogle();
+        setStatus(`Signed in as ${profile?.username || "member"}! Redirecting...`, "#00ff66");
+        setTimeout(() => {
+          window.location.href = profile?.role === "admin" ? "admin.html" : "store.html";
+        }, 550);
+      } catch (err) {
+        setStatus(mapAuthError(err), "#fca5a5");
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    window.handleVerifyGoogle = async () => {
+      setBusy(true);
+      try {
+        if (!auth.currentUser) {
+          pendingGoogleVerify = true;
+          document.getElementById("googleVerifyState").innerHTML =
+            `Queued: <strong style="color:#00ff66;">Will link Google right after creating account</strong>`;
+          setStatus("Create account first — Google popup will open next.", "#00d2ff");
+          return;
+        }
+        const linked = await verifyCurrentUserWithGoogle();
+        document.getElementById("googleVerifyState").innerHTML =
+          `Verified: <strong style="color:#00ff66;">${linked.email || "Google Linked"}</strong>`;
+        setStatus("Google account verified!", "#00ff66");
+      } catch (err) {
+        setStatus(mapAuthError(err), "#fca5a5");
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    window.handleRegister = async (e) => {
+      e.preventDefault();
       const firstName = document.getElementById("regFirst").value.trim();
       const lastName = document.getElementById("regLast").value.trim();
       const phone = document.getElementById("regPhone").value.trim();
-      const username = document.getElementById("regUsername").value.trim().toLowerCase();
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
       const password = document.getElementById("regPassword").value;
 
-      if (!googleVerifiedEmail) {
-        status.style.color = "#fca5a5";
-        status.textContent = "Please verify with Google before registering.";
-        return;
+      setBusy(true);
+      setStatus("Creating Firebase account...", "#00d2ff");
+      try {
+        await registerWithUsername({
+          firstName,
+          lastName,
+          phone,
+          username,
+          email,
+          password,
+          googleVerified: false
+        });
+
+        let googleEmail = "";
+        if (pendingGoogleVerify) {
+          setStatus("Linking Google account...", "#00d2ff");
+          const linked = await verifyCurrentUserWithGoogle();
+          googleEmail = linked.email || "";
+        }
+
+        setStatus(
+          googleEmail
+            ? `Account created & Google verified (${googleEmail})!`
+            : "Account created! Redirecting to Store...",
+          "#00ff66"
+        );
+        setTimeout(() => {
+          window.location.href = "store.html";
+        }, 700);
+      } catch (err) {
+        setStatus(mapAuthError(err), "#fca5a5");
+      } finally {
+        setBusy(false);
       }
-
-      const users = readJson(AUTH_KEYS.users, SEED_USERS);
-      if (users.some((u) => u.username.toLowerCase() === username)) {
-        status.style.color = "#fca5a5";
-        status.textContent = "Username already exists.";
-        return;
-      }
-
-      users.unshift({
-        id: "u-" + Date.now(),
-        firstName, lastName, phone, username,
-        passwordHash: btoa(password),
-        role: "user",
-        googleEmail: googleVerifiedEmail,
-        googleVerified: true,
-        status: "active",
-        createdAt: new Date().toLocaleString()
-      });
-      writeJson(AUTH_KEYS.users, users);
-      logAuthEvent(username, "register", true);
-      writeJson(AUTH_KEYS.session, { email: googleVerifiedEmail, username, role: "user" });
-
-      status.style.color = "var(--green)";
-      status.textContent = "Registered & Google verified! Redirecting to Store...";
-      setTimeout(() => (window.location.href = "store.html"), 700);
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const status = document.getElementById("authStatus");
-      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
-      const password = document.getElementById("loginPassword").value;
-      const users = readJson(AUTH_KEYS.users, SEED_USERS);
-      const user = users.find((u) => u.username.toLowerCase() === username && u.passwordHash === btoa(password));
-
-      if (!user) {
-        logAuthEvent(username, "login_failed", false);
-        status.style.color = "#fca5a5";
-        status.textContent = "Invalid username or password.";
-        return;
-      }
-      if (user.status === "blocked") {
-        logAuthEvent(username, "login_blocked", false);
-        status.style.color = "#fca5a5";
-        status.textContent = "Account is suspended by Admin.";
-        return;
-      }
-
-      logAuthEvent(username, "login_success", true);
-      writeJson(AUTH_KEYS.session, { email: user.googleEmail || `${user.username}@bhodt.lk`, username: user.username, role: user.role });
-      status.style.color = "var(--green)";
-      status.textContent = `Welcome ${user.firstName}! Redirecting to Store...`;
-      setTimeout(() => (window.location.href = "store.html"), 600);
-    }
+    };
   </script>
 </body>
 </html>
