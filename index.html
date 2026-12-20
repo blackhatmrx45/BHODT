@@ -15,9 +15,9 @@
             --neon-blue: #00d2ff;
             --neon-green: #00ff66;
             --silver: #e2e8f0;
-            --glass-bg: rgba(10, 18, 30, 0.45);
-            --glass-border: rgba(255, 255, 255, 0.12);
-            --glass-glow: 0 8px 32px 0 rgba(0, 210, 255, 0.15);
+            --glass-bg: rgba(10, 18, 30, 0.52);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-glow: 0 8px 32px 0 rgba(0, 210, 255, 0.16);
         }
 
         * {
@@ -34,7 +34,6 @@
             overflow-x: hidden;
         }
 
-        /* Background Canvas Animation (After Home) */
         #cyber-canvas {
             position: fixed;
             top: 0;
@@ -45,7 +44,6 @@
             pointer-events: none;
         }
 
-        /* Gentle Snowfall Canvas across page */
         #snow-canvas {
             position: fixed;
             top: 0;
@@ -56,7 +54,6 @@
             pointer-events: none;
         }
 
-        /* Glassmorphism Utility */
         .glass {
             background: var(--glass-bg);
             backdrop-filter: blur(14px);
@@ -66,7 +63,6 @@
             border-radius: 16px;
         }
 
-        /* Silver Neon Glass Text */
         .silver-neon-text {
             font-family: 'Orbitron', sans-serif;
             background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 50%, #64748b 100%);
@@ -95,7 +91,6 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transition: all 0.3s ease;
         }
 
         .nav-brand {
@@ -148,7 +143,6 @@
             gap: 10px;
         }
 
-        /* Buttons */
         .btn {
             padding: 10px 20px;
             border-radius: 10px;
@@ -163,15 +157,12 @@
             text-decoration: none;
         }
 
+        .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+
         .btn-lang {
             background: rgba(255, 255, 255, 0.08);
             color: var(--silver);
             border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .btn-lang:hover {
-            border-color: var(--neon-green);
-            color: var(--neon-green);
         }
 
         .btn-primary {
@@ -186,7 +177,7 @@
         }
 
         .btn-glass {
-            background: rgba(3, 7, 18, 0.55);
+            background: rgba(3, 7, 18, 0.62);
             color: #fff;
             border: 1px solid rgba(0, 210, 255, 0.65);
             backdrop-filter: blur(10px);
@@ -194,7 +185,6 @@
 
         .btn-glass:hover {
             background: rgba(0, 210, 255, 0.25);
-            box-shadow: 0 0 20px rgba(0, 210, 255, 0.45);
         }
 
         .hamburger {
@@ -204,7 +194,7 @@
             cursor: pointer;
         }
 
-        /* Hero / Home Section (Full-bleed Cover BG) */
+        /* Split Home Section with Guaranteed BG Image Layer */
         #home {
             min-height: 100vh;
             width: 100%;
@@ -213,13 +203,19 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            padding: 130px 20px 70px;
-            background-image: url('coverbg.jpeg');
-            background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
+            padding: 120px 20px 70px;
             overflow: hidden;
+        }
+
+        .home-bg-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            z-index: 0;
+            opacity: 0.78;
         }
 
         #home::before {
@@ -227,69 +223,104 @@
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(circle at center, rgba(3, 7, 18, 0.32) 0%, rgba(3, 7, 18, 0.72) 70%, rgba(3, 7, 18, 0.96) 100%),
-                linear-gradient(180deg, rgba(3, 7, 18, 0.45) 0%, rgba(3, 7, 18, 0.15) 45%, #030712 100%);
+                linear-gradient(90deg, rgba(3, 7, 18, 0.88) 0%, rgba(3, 7, 18, 0.55) 55%, rgba(3, 7, 18, 0.85) 100%),
+                linear-gradient(180deg, rgba(3, 7, 18, 0.55) 0%, rgba(3, 7, 18, 0.2) 50%, #030712 100%);
             z-index: 1;
         }
 
-        .hero-box {
+        .hero-split {
             position: relative;
             z-index: 2;
-            max-width: 960px;
             width: 100%;
-            padding: 24px 20px;
-            background: transparent;
-            border: none;
-            box-shadow: none;
+            max-width: 1250px;
+            display: grid;
+            grid-template-columns: 1.35fr 0.85fr;
+            gap: 28px;
+            align-items: center;
         }
 
-        .hero-logo {
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            border: 3px solid var(--neon-green);
-            box-shadow: 0 0 28px var(--neon-blue), 0 0 18px var(--neon-green);
-            margin-bottom: 20px;
-            object-fit: cover;
-            animation: float 4s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
+        .hero-left {
+            padding: 36px;
+            border-left: 4px solid var(--neon-blue);
         }
 
         .hero-title {
-            font-size: clamp(2.6rem, 6vw, 4.6rem);
+            font-size: clamp(2.4rem, 5.2vw, 4.1rem);
             font-weight: 900;
-            margin-bottom: 6px;
+            line-height: 1.05;
         }
 
         .hero-subtitle {
-            font-size: clamp(1.05rem, 2.5vw, 1.65rem);
+            font-size: clamp(0.98rem, 2vw, 1.35rem);
             font-weight: 700;
-            margin-bottom: 18px;
+            margin: 8px 0 16px;
         }
 
         .hero-desc {
-            color: #f1f5f9;
-            font-size: clamp(0.98rem, 1.6vw, 1.12rem);
-            max-width: 720px;
-            margin: 0 auto 28px;
+            color: #e2e8f0;
+            font-size: 1rem;
             line-height: 1.75;
-            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+            margin-bottom: 24px;
+            max-width: 640px;
         }
 
         .hero-buttons {
             display: flex;
             flex-wrap: wrap;
-            justify-content: center;
-            gap: 15px;
+            gap: 12px;
         }
 
-        /* Common Section Styles + Subtle Snow Pocket Accents */
+        .hero-right {
+            padding: 32px 26px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 102, 0.35);
+        }
+
+        .hero-logo {
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            border: 3px solid var(--neon-green);
+            box-shadow: 0 0 28px var(--neon-blue), 0 0 16px var(--neon-green);
+            object-fit: cover;
+            animation: float 4s ease-in-out infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .metric-box {
+            padding: 12px 8px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric-box strong {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            font-size: 1.05rem;
+        }
+
+        .metric-box span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* Common Sections + Snow Pockets */
         section:not(#home) {
-            padding: 86px 20px;
+            padding: 84px 20px;
             max-width: 1250px;
             margin: 0 auto;
             position: relative;
@@ -310,12 +341,12 @@
 
         .section-header {
             text-align: center;
-            margin-bottom: 48px;
+            margin-bottom: 46px;
         }
 
         .section-header h2 {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-size: clamp(1.8rem, 3.5vw, 2.5rem);
             margin-bottom: 10px;
         }
 
@@ -325,56 +356,35 @@
             margin: 0 auto;
         }
 
-        /* About Section */
-        .about-grid {
+        .about-grid, .grid-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 24px;
         }
 
-        .about-card {
-            padding: 30px;
-            text-align: center;
+        .about-card, .card, .team-card {
+            padding: 26px;
             transition: 0.3s;
         }
 
-        .about-card:hover {
+        .about-card:hover, .card:hover, .team-card:hover {
             transform: translateY(-6px);
-            border-color: var(--neon-blue);
+            border-color: var(--neon-green);
         }
 
+        .about-card { text-align: center; }
         .about-card i {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
+            font-size: 2.4rem;
+            margin-bottom: 14px;
             background: linear-gradient(45deg, var(--neon-blue), var(--neon-green));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        /* Services & Projects Grid */
-        .grid-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-            gap: 25px;
-        }
-
-        .card {
-            padding: 25px;
-            transition: 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .card:hover {
-            transform: translateY(-8px);
-            border-color: var(--neon-green);
-            box-shadow: 0 10px 30px rgba(0, 255, 102, 0.15);
-        }
-
+        .card { display: flex; flex-direction: column; justify-content: space-between; }
         .card-img-placeholder {
             width: 100%;
-            height: 165px;
+            height: 160px;
             border-radius: 12px;
             background: linear-gradient(135deg, rgba(0, 210, 255, 0.12), rgba(0, 255, 102, 0.12));
             border: 1px dashed rgba(255, 255, 255, 0.25);
@@ -383,208 +393,127 @@
             align-items: center;
             justify-content: center;
             color: #94a3b8;
-            margin-bottom: 18px;
-            font-size: 0.85rem;
+            margin-bottom: 16px;
             gap: 8px;
         }
 
-        .card-img-placeholder i {
-            font-size: 2rem;
-            color: var(--neon-blue);
-        }
-
-        .card h3 {
-            font-size: 1.25rem;
-            margin-bottom: 8px;
-            color: #f8fafc;
-        }
-
-        .card p {
-            color: #94a3b8;
-            font-size: 0.9rem;
-            margin-bottom: 18px;
-            line-height: 1.6;
-        }
-
-        /* Store Banner */
-        .store-banner {
-            padding: 50px 30px;
+        /* Christmas Section */
+        .xmas-box {
+            padding: 46px 28px;
             text-align: center;
-            border: 1px solid rgba(0, 210, 255, 0.35);
-            box-shadow: 0 0 35px rgba(0, 210, 255, 0.12);
+            border: 1px solid rgba(0, 255, 102, 0.32);
+            background: radial-gradient(circle at top, rgba(0, 210, 255, 0.18), transparent 55%), rgba(10, 18, 30, 0.56);
         }
 
+        .lights-row { display: flex; justify-content: center; gap: 14px; margin-bottom: 16px; }
+        .bulb { width: 11px; height: 11px; border-radius: 50%; animation: blinkBulb 1.6s infinite alternate; }
+        .bulb:nth-child(odd) { background: var(--neon-blue); box-shadow: 0 0 12px var(--neon-blue); }
+        .bulb:nth-child(even) { background: var(--neon-green); box-shadow: 0 0 12px var(--neon-green); animation-delay: 0.6s; }
+        .bulb:nth-child(3n) { background: #f87171; box-shadow: 0 0 12px #f87171; animation-delay: 1.1s; }
+        @keyframes blinkBulb { 0% { opacity: 0.35; } 100% { opacity: 1; } }
+
+        .xmas-star { font-size: 2.1rem; color: #fde047; filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.8)); }
+        .xmas-tree {
+            font-size: 4.5rem;
+            display: block;
+            margin-top: -6px;
+            background: linear-gradient(180deg, var(--neon-green), #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .store-banner { padding: 48px 28px; text-align: center; border: 1px solid rgba(0, 210, 255, 0.35); }
         .store-banner i.store-icon {
-            font-size: 3.2rem;
-            margin-bottom: 16px;
+            font-size: 3rem;
+            margin-bottom: 14px;
             background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .store-banner h2 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1.7rem, 3.2vw, 2.4rem);
-            margin-bottom: 12px;
-        }
-
-        .store-banner p {
-            color: #cbd5e1;
-            max-width: 620px;
-            margin: 0 auto 26px;
-            line-height: 1.7;
-        }
-
-        /* Christmas / Winter Scene Section */
-        .xmas-box {
-            padding: 48px 28px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(0, 255, 102, 0.32);
-            background:
-                radial-gradient(circle at top, rgba(0, 210, 255, 0.18), transparent 55%),
-                rgba(10, 18, 30, 0.56);
-        }
-
-        .xmas-stage {
-            position: relative;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 18px;
-        }
-
-        .xmas-star {
-            font-size: 2.2rem;
-            color: #fde047;
-            filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.85));
-            animation: pulseStar 2s ease-in-out infinite;
-        }
-
-        @keyframes pulseStar {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            50% { transform: scale(1.16) rotate(8deg); }
-        }
-
-        .xmas-tree {
-            font-size: 4.8rem;
-            margin-top: -6px;
-            background: linear-gradient(180deg, var(--neon-green), #0ea5e9);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 22px rgba(0, 255, 102, 0.45));
-            animation: treeSway 4.5s ease-in-out infinite;
-        }
-
-        @keyframes treeSway {
-            0%, 100% { transform: rotate(-1.5deg); }
-            50% { transform: rotate(1.5deg); }
-        }
-
-        .lights-row {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .bulb {
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            animation: blinkBulb 1.6s infinite alternate;
-        }
-
-        .bulb:nth-child(odd) { background: var(--neon-blue); box-shadow: 0 0 12px var(--neon-blue); }
-        .bulb:nth-child(even) { background: var(--neon-green); box-shadow: 0 0 12px var(--neon-green); animation-delay: 0.6s; }
-        .bulb:nth-child(3n) { background: #f87171; box-shadow: 0 0 12px #f87171; animation-delay: 1.1s; }
-
-        @keyframes blinkBulb {
-            0% { opacity: 0.35; transform: scale(0.88); }
-            100% { opacity: 1; transform: scale(1.2); }
-        }
-
-        .snow-drift-bar {
-            margin: 24px auto 0;
-            max-width: 560px;
-            height: 14px;
-            border-radius: 999px;
-            background: linear-gradient(90deg, rgba(255,255,255,0.12), rgba(226,248,255,0.75), rgba(255,255,255,0.12));
-            box-shadow: 0 0 18px rgba(0, 210, 255, 0.35);
-        }
-
-        /* Team Section */
-        .team-card {
-            padding: 30px 20px;
-            text-align: center;
-            transition: 0.3s;
-        }
-
-        .team-card:hover {
-            transform: translateY(-8px);
-            border-color: var(--neon-blue);
-        }
-
+        .team-card { text-align: center; }
         .team-avatar {
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            margin: 0 auto 15px;
+            width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 14px;
             background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+            display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #030712;
+        }
+        .role-badge {
+            display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.78rem;
+            background: rgba(0, 210, 255, 0.15); color: var(--neon-blue); border: 1px solid rgba(0, 210, 255, 0.4);
+            margin: 6px 0 10px;
+        }
+
+        /* Redesigned Split Contact Hub */
+        .contact-hub {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .contact-form-panel {
+            padding: 28px;
+            border-top: 3px solid var(--neon-green);
+        }
+
+        .contact-form-panel input,
+        .contact-form-panel textarea,
+        .contact-form-panel select {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 10px;
+            background: rgba(3, 7, 18, 0.82);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            margin-bottom: 12px;
+            font-family: inherit;
+        }
+
+        .contact-list-panel {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contact-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .contact-row-left {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 2.2rem;
-            color: #030712;
-            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+            gap: 12px;
         }
 
-        .role-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            background: rgba(0, 210, 255, 0.15);
+        .contact-row-left i {
+            font-size: 1.25rem;
             color: var(--neon-blue);
-            border: 1px solid rgba(0, 210, 255, 0.4);
-            margin-bottom: 10px;
-        }
-
-        /* Contact Section */
-        .contact-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-
-        .contact-card {
-            padding: 25px;
+            width: 24px;
             text-align: center;
+        }
+
+        .contact-row a {
+            color: #e2e8f0;
             text-decoration: none;
-            color: #fff;
-            transition: 0.3s;
+            font-size: 0.9rem;
         }
 
-        .contact-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--neon-green);
-        }
+        .contact-row a:hover { color: var(--neon-green); }
 
-        .contact-card i {
-            font-size: 2rem;
-            color: var(--neon-blue);
-            margin-bottom: 10px;
-        }
-
-        /* Rich Glass Footer */
+        /* Footer */
         footer {
             margin-top: 40px;
             padding: 55px 20px 28px;
             border-top: 1px solid rgba(0, 210, 255, 0.22);
             background: rgba(3, 7, 18, 0.92);
-            backdrop-filter: blur(14px);
         }
 
         .footer-inner {
@@ -597,134 +526,40 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .footer-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
+        .footer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .footer-brand img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--neon-green); object-fit: cover; }
+        .footer-col h4 { font-family: 'Orbitron', sans-serif; font-size: 0.98rem; color: var(--neon-blue); margin-bottom: 12px; }
+        .footer-col p, .footer-col a { display: block; color: #94a3b8; text-decoration: none; font-size: 0.88rem; margin-bottom: 8px; }
+        .footer-col a:hover { color: var(--neon-green); }
+        .footer-bottom { max-width: 1250px; margin: 22px auto 0; text-align: center; color: #94a3b8; font-size: 0.86rem; }
 
-        .footer-brand img {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            border: 2px solid var(--neon-green);
-            object-fit: cover;
-        }
-
-        .footer-col h4 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.98rem;
-            color: var(--neon-blue);
-            margin-bottom: 12px;
-        }
-
-        .footer-col p, .footer-col a {
-            display: block;
-            color: #94a3b8;
-            text-decoration: none;
-            font-size: 0.88rem;
-            margin-bottom: 8px;
-            transition: 0.25s;
-        }
-
-        .footer-col a:hover {
-            color: var(--neon-green);
-            transform: translateX(3px);
-        }
-
-        .footer-bottom {
-            max-width: 1250px;
-            margin: 22px auto 0;
-            text-align: center;
-            color: #94a3b8;
-            font-size: 0.86rem;
-        }
-
-        /* Coming Soon Modal */
+        /* Modal */
         .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(8px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            padding: 20px;
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px;
         }
+        .modal-overlay.active { display: flex; }
+        .modal-box { max-width: 430px; width: 100%; padding: 36px 28px; text-align: center; border: 1px solid var(--neon-blue); }
 
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal-box {
-            max-width: 430px;
-            width: 100%;
-            padding: 40px 30px;
-            text-align: center;
-            border: 1px solid var(--neon-blue);
-            position: relative;
-        }
-
-        .modal-box i.fa-rocket {
-            font-size: 3.2rem;
-            color: var(--neon-green);
-            margin-bottom: 15px;
-            text-shadow: 0 0 20px var(--neon-green);
-        }
-
-        .modal-box h3 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.6rem;
-            margin-bottom: 10px;
-        }
-
-        .modal-box p {
-            color: #cbd5e1;
-            margin-bottom: 25px;
-            line-height: 1.6;
-        }
-
-        /* Mobile / Tablet Responsive */
-        @media (max-width: 900px) {
+        @media (max-width: 960px) {
+            .hero-split, .contact-hub { grid-template-columns: 1fr; }
             .nav-links {
-                position: fixed;
-                top: 80px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 92%;
-                background: rgba(3, 7, 18, 0.96);
-                backdrop-filter: blur(18px);
-                border: 1px solid var(--glass-border);
-                border-radius: 16px;
-                flex-direction: column;
-                padding: 25px;
-                display: none;
+                position: fixed; top: 80px; left: 50%; transform: translateX(-50%); width: 92%;
+                background: rgba(3, 7, 18, 0.96); border: 1px solid var(--glass-border);
+                border-radius: 16px; flex-direction: column; padding: 24px; display: none;
             }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .hamburger {
-                display: block;
-            }
+            .nav-links.active { display: flex; }
+            .hamburger { display: block; }
         }
     </style>
 </head>
 <body>
-
-    <!-- Animated Cyber Background Canvas -->
     <canvas id="cyber-canvas"></canvas>
-
-    <!-- Gentle Snowfall Canvas -->
     <canvas id="snow-canvas"></canvas>
 
-    <!-- Navigation -->
     <nav class="glass">
         <a href="#home" class="nav-brand">
-            <img src="logo.jpeg" alt="BHODT Logo">
+            <img src="logo.jpeg" alt="BHODT Logo" onerror="this.src='assets/logo.jpeg'">
             <span>BHODT</span>
         </a>
 
@@ -752,27 +587,49 @@
         </div>
     </nav>
 
-    <!-- Home / Hero Section -->
+    <!-- Split Home Section -->
     <section id="home">
-        <div class="hero-box">
-            <img src="logo.jpeg" alt="BHODT Official Logo" class="hero-logo">
-            <h1 class="hero-title silver-neon-text">BHODT</h1>
-            <h2 class="hero-subtitle silver-neon-text">BLACK HAT OFFICIAL DEVELOPING TEAM</h2>
-            <p class="hero-desc" 
-               data-en="Est. 2025 | Next-Generation Web, App, Game & Ethical Hacking / Cybersecurity Tool Development Team from Sri Lanka."
-               data-si="ආරම්භය 2025 | ශ්‍රී ලංකාවේ නවීන Web, App, Game සහ Ethical Hacking / Cybersecurity Tools නිර්මාණය කරන ප්‍රමුඛ කණ්ඩායම.">
-               Est. 2025 | Next-Generation Web, App, Game & Ethical Hacking / Cybersecurity Tool Development Team from Sri Lanka.
-            </p>
-            <div class="hero-buttons">
-                <a href="store.html" class="btn btn-primary">
-                    <i class="fa-solid fa-store"></i> <span data-en="Go to Store" data-si="Store එකට යන්න">Go to Store</span>
-                </a>
-                <button class="btn btn-glass" onclick="openModal('Login / Register')">
-                    <i class="fa-solid fa-right-to-bracket"></i> <span data-en="Login / Register" data-si="Login / Register">Login / Register</span>
-                </button>
-                <a href="#contact" class="btn btn-glass">
-                    <i class="fa-solid fa-paper-plane"></i> <span data-en="Contact Us" data-si="අප හා සම්බන්ධ වන්න">Contact Us</span>
-                </a>
+        <img
+            id="homeCoverLayer"
+            class="home-bg-img"
+            src="cover.jpeg"
+            alt="BHODT Cover Background"
+            data-fallbacks='["assets/cover.jpeg","coverbg.jpeg","assets/coverbg.jpeg","logo.jpeg"]'
+            onerror="cycleCoverFallback(this)"
+        >
+
+        <div class="hero-split">
+            <div class="hero-left glass">
+                <span class="role-badge" style="margin-top:0;">EST. 2025 • SRI LANKA</span>
+                <h1 class="hero-title silver-neon-text">BHODT</h1>
+                <h2 class="hero-subtitle silver-neon-text">BLACK HAT OFFICIAL DEVELOPING TEAM</h2>
+                <p class="hero-desc"
+                   data-en="Next-Generation Web, App, Game & Ethical Hacking / Cybersecurity Tool Development Team. Built for speed, precision, and digital defense."
+                   data-si="Web, App, Game සහ Ethical Hacking / Cybersecurity Tools නිර්මාණය කරන ශ්‍රී ලංකාවේ ප්‍රමුඛ කණ්ඩායම.">
+                   Next-Generation Web, App, Game &amp; Ethical Hacking / Cybersecurity Tool Development Team. Built for speed, precision, and digital defense.
+                </p>
+                <div class="hero-buttons">
+                    <a href="store.html" class="btn btn-primary">
+                        <i class="fa-solid fa-store"></i> <span data-en="Go to Store" data-si="Store එකට යන්න">Go to Store</span>
+                    </a>
+                    <button class="btn btn-glass" onclick="openModal('Login / Register')">
+                        <i class="fa-solid fa-right-to-bracket"></i> <span data-en="Login / Register" data-si="Login / Register">Login / Register</span>
+                    </button>
+                    <a href="#contact" class="btn btn-glass">
+                        <i class="fa-solid fa-paper-plane"></i> <span data-en="Contact Hub" data-si="සම්බන්ධ වන්න">Contact Hub</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-right glass">
+                <img src="logo.jpeg" alt="BHODT Official Logo" class="hero-logo" onerror="this.src='assets/logo.jpeg'">
+                <h3 class="neon-gradient-text" style="font-family:'Orbitron',sans-serif;">CORE COMMAND</h3>
+                <p style="color:#cbd5e1; font-size:0.88rem; margin-top:6px;">Founder: BLACK HAT MRX • Leader: BLACK TIGER</p>
+                <div class="hero-metrics">
+                    <div class="metric-box"><strong>4+</strong><span>Domains</span></div>
+                    <div class="metric-box"><strong>2025</strong><span>Founded</span></div>
+                    <div class="metric-box"><strong>24/7</strong><span>Support</span></div>
+                </div>
             </div>
         </div>
     </section>
@@ -789,27 +646,18 @@
         <div class="about-grid">
             <div class="about-card glass">
                 <i class="fa-solid fa-flag"></i>
-                <h3 data-en="Established 2025" data-si="2025 ආරම්භය">Established 2025</h3>
-                <p data-en="Born in Sri Lanka, uniting skilled developers and cybersecurity enthusiasts."
-                   data-si="ශ්‍රී ලංකාව තුළ දක්ෂ සංවර්ධකයින් සහ ආරක්ෂක පර්යේෂකයින් එක් කරමින් ආරම්භ කරන ලදී.">
-                   Born in Sri Lanka, uniting skilled developers and cybersecurity enthusiasts.
-                </p>
+                <h3>Established 2025</h3>
+                <p>Born in Sri Lanka, uniting skilled developers and cybersecurity enthusiasts.</p>
             </div>
             <div class="about-card glass">
                 <i class="fa-solid fa-bullseye"></i>
-                <h3 data-en="Our Mission" data-si="අපගේ අරමුණ">Our Mission</h3>
-                <p data-en="Developing and selling high-quality Web, App, Game, and Ethical Hacking tools."
-                   data-si="උසස් තත්ත්වයේ Web, App, Game සහ Ethical Hacking tools නිර්මාණය කිරීම සහ අලෙවි කිරීම.">
-                   Developing and selling high-quality Web, App, Game, and Ethical Hacking tools.
-                </p>
+                <h3>Our Mission</h3>
+                <p>Developing and selling high-quality Web, App, Game, and Ethical Hacking tools.</p>
             </div>
             <div class="about-card glass">
                 <i class="fa-solid fa-shield-halved"></i>
-                <h3 data-en="Code • Innovate • Secure" data-si="Code • Innovate • Secure">Code • Innovate • Secure</h3>
-                <p data-en="Focused on ethical cybersecurity research, automation bots, and modern UI."
-                   data-si="සදාචාරාත්මක සයිබර් ආරක්ෂණ පර්යේෂණ, automation bots සහ නවීන UI නිර්මාණය.">
-                   Focused on ethical cybersecurity research, automation bots, and modern UI.
-                </p>
+                <h3>Code • Innovate • Secure</h3>
+                <p>Focused on ethical cybersecurity research, automation bots, and modern UI.</p>
             </div>
         </div>
     </section>
@@ -818,109 +666,67 @@
     <section id="services">
         <div class="section-header">
             <h2 class="neon-gradient-text" data-en="Our Services" data-si="අපගේ සේවාවන්">Our Services</h2>
-            <p data-en="Professional development solutions tailored for modern needs."
-               data-si="නවීන අවශ්‍යතාවන්ට ගැලපෙන වෘත්තීය තාක්ෂණික සේවාවන්.">
-               Professional development solutions tailored for modern needs.
-            </p>
+            <p>Professional development solutions tailored for modern needs.</p>
         </div>
         <div class="grid-cards">
             <div class="card glass">
                 <i class="fa-solid fa-globe" style="font-size:2rem; color:var(--neon-blue); margin-bottom:12px;"></i>
-                <h3 data-en="Web Development" data-si="වෙබ් නිර්මාණය (Web Dev)">Web Development</h3>
-                <p data-en="Modern, responsive websites, glassmorphism UI, e-commerce, and portfolios."
-                   data-si="නවීන සහ responsive වෙබ් අඩවි, e-commerce සහ portfolio වෙබ් අඩවි නිර්මාණය.">
-                   Modern, responsive websites, glassmorphism UI, e-commerce, and portfolios.
-                </p>
+                <h3>Web Development</h3>
+                <p>Modern, responsive websites, glassmorphism UI, e-commerce, and portfolios.</p>
             </div>
             <div class="card glass">
                 <i class="fa-solid fa-mobile-screen-button" style="font-size:2rem; color:var(--neon-green); margin-bottom:12px;"></i>
-                <h3 data-en="App & Bot Development" data-si="App සහ Bot නිර්මාණය">App & Bot Development</h3>
-                <p data-en="Custom Android/Desktop applications and automated WhatsApp/Telegram bots."
-                   data-si="Android/Desktop ඇප් සහ ස්වයංක්‍රීය WhatsApp/Telegram බොට් නිර්මාණය.">
-                   Custom Android/Desktop applications and automated WhatsApp/Telegram bots.
-                </p>
+                <h3>App &amp; Bot Development</h3>
+                <p>Custom Android/Desktop applications and automated WhatsApp/Telegram bots.</p>
             </div>
             <div class="card glass">
                 <i class="fa-solid fa-gamepad" style="font-size:2rem; color:var(--neon-blue); margin-bottom:12px;"></i>
-                <h3 data-en="Game Development" data-si="Game නිර්මාණය">Game Development</h3>
-                <p data-en="Interactive 2D/3D gaming experiences and custom scripts."
-                   data-si="ආකර්ෂණීය 2D/3D පරිගණක හා ජංගම ක්‍රීඩා නිර්මාණය.">
-                   Interactive 2D/3D gaming experiences and custom scripts.
-                </p>
+                <h3>Game Development</h3>
+                <p>Interactive 2D/3D gaming experiences and custom scripts.</p>
             </div>
             <div class="card glass">
                 <i class="fa-solid fa-user-secret" style="font-size:2rem; color:var(--neon-green); margin-bottom:12px;"></i>
-                <h3 data-en="Ethical Hacking & Cybersecurity Tools" data-si="Ethical Hacking & Cybersecurity Tools">Ethical Hacking & Cybersecurity Tools</h3>
-                <p data-en="Authorized security testing utilities, encryption tools, and vulnerability scanners."
-                   data-si="නීත්‍යානුකූල ආරක්ෂක පරීක්ෂණ මෙවලම්, encryption tools සහ scanners.">
-                   Authorized security testing utilities, encryption tools, and vulnerability scanners.
-                </p>
+                <h3>Ethical Hacking &amp; Cybersecurity Tools</h3>
+                <p>Authorized security testing utilities, encryption tools, and vulnerability scanners.</p>
             </div>
         </div>
     </section>
 
-    <!-- Demo Projects Section -->
+    <!-- Projects Section -->
     <section id="projects">
         <div class="section-header">
             <h2 class="neon-gradient-text" data-en="Our Projects (Demo)" data-si="අපගේ ව්‍යාපෘති (Demo)">Our Projects (Demo)</h2>
-            <p data-en="Add your own screenshots inside the project image boxes."
-               data-si="ඔයාගේම project screenshots මේ image boxes වලට පහසුවෙන්ම දාගන්න පුළුවන්.">
-               Add your own screenshots inside the project image boxes.
-            </p>
+            <p>Add your own screenshots inside the project image boxes.</p>
         </div>
         <div class="grid-cards">
             <div class="card glass">
                 <div>
-                    <div class="card-img-placeholder">
-                        <i class="fa-regular fa-image"></i>
-                        <span>Project Image Placeholder</span>
-                    </div>
+                    <div class="card-img-placeholder"><i class="fa-regular fa-image"></i><span>Project Image Placeholder</span></div>
                     <h3>BHODT Cyber Shield</h3>
-                    <p data-en="Demo ethical security & file encryption desktop utility."
-                       data-si="ගොනු ආරක්ෂා කිරීම සඳහා නිර්මාණය කළ ආරක්ෂක මෙවලමක් (Demo).">
-                       Demo ethical security & file encryption desktop utility.
-                    </p>
+                    <p>Demo ethical security &amp; file encryption desktop utility.</p>
                 </div>
-                <button class="btn btn-glass" onclick="openModal('Project Details')">
-                    <i class="fa-solid fa-eye"></i> <span data-en="Preview" data-si="බලන්න">Preview</span>
-                </button>
+                <button class="btn btn-glass" onclick="openModal('Project Details')"><i class="fa-solid fa-eye"></i> Preview</button>
             </div>
             <div class="card glass">
                 <div>
-                    <div class="card-img-placeholder">
-                        <i class="fa-regular fa-image"></i>
-                        <span>Project Image Placeholder</span>
-                    </div>
+                    <div class="card-img-placeholder"><i class="fa-regular fa-image"></i><span>Project Image Placeholder</span></div>
                     <h3>BHODT Auto-Bot</h3>
-                    <p data-en="Multi-device WhatsApp & Telegram automation bot system."
-                       data-si="WhatsApp සහ Telegram සඳහා ස්වයංක්‍රීය බොට් පද්ධතිය (Demo).">
-                       Multi-device WhatsApp & Telegram automation bot system.
-                    </p>
+                    <p>Multi-device WhatsApp &amp; Telegram automation bot system.</p>
                 </div>
-                <button class="btn btn-glass" onclick="openModal('Project Details')">
-                    <i class="fa-solid fa-eye"></i> <span data-en="Preview" data-si="බලන්න">Preview</span>
-                </button>
+                <button class="btn btn-glass" onclick="openModal('Project Details')"><i class="fa-solid fa-eye"></i> Preview</button>
             </div>
             <div class="card glass">
                 <div>
-                    <div class="card-img-placeholder">
-                        <i class="fa-regular fa-image"></i>
-                        <span>Project Image Placeholder</span>
-                    </div>
+                    <div class="card-img-placeholder"><i class="fa-regular fa-image"></i><span>Project Image Placeholder</span></div>
                     <h3>Neon Cyber Web UI</h3>
-                    <p data-en="Full-stack responsive web template with glassmorphism."
-                       data-si="Glassmorphism පෙනුම සහිත නවීන වෙබ් අඩවි නිර්මාණය (Demo).">
-                       Full-stack responsive web template with glassmorphism.
-                    </p>
+                    <p>Full-stack responsive web template with glassmorphism.</p>
                 </div>
-                <button class="btn btn-glass" onclick="openModal('Project Details')">
-                    <i class="fa-solid fa-eye"></i> <span data-en="Preview" data-si="බලන්න">Preview</span>
-                </button>
+                <button class="btn btn-glass" onclick="openModal('Project Details')"><i class="fa-solid fa-eye"></i> Preview</button>
             </div>
         </div>
     </section>
 
-    <!-- Christmas / Winter Scene Section -->
+    <!-- Christmas Section -->
     <section id="christmas">
         <div class="xmas-box glass">
             <div class="lights-row" aria-hidden="true">
@@ -928,37 +734,20 @@
                 <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
                 <span class="bulb"></span><span class="bulb"></span>
             </div>
-            <div class="xmas-stage">
-                <i class="fa-solid fa-star xmas-star"></i>
-                <i class="fa-solid fa-tree xmas-tree"></i>
-            </div>
-            <h2 class="silver-neon-text" style="font-size:clamp(1.6rem, 3.2vw, 2.3rem); margin-bottom:10px;"
-                data-en="Merry Christmas & Secure 2027"
-                data-si="සුභ නත්තලක් & ආරක්ෂිත 2027ක්">
-                Merry Christmas &amp; Secure 2027
-            </h2>
-            <p style="color:#cbd5e1; max-width:640px; margin:0 auto; line-height:1.7;"
-               data-en="Warm winter wishes from BHODT (Black Hat Official Developing Team). Gentle snowfall & neon lights across our cyber showcase."
-               data-si="BHODT (Black Hat Official Developing Team) වෙතින් උණුසුම් නත්තල් සුභ පැතුම්. අපගේ cyber showcase එකට සුන්දර හිම වැටීමක්.">
-               Warm winter wishes from BHODT (Black Hat Official Developing Team). Gentle snowfall &amp; neon lights across our cyber showcase.
-            </p>
-            <div class="snow-drift-bar"></div>
+            <i class="fa-solid fa-star xmas-star"></i>
+            <i class="fa-solid fa-tree xmas-tree"></i>
+            <h2 class="silver-neon-text" style="font-size:clamp(1.6rem, 3.2vw, 2.3rem); margin-bottom:10px;">Merry Christmas &amp; Secure 2027</h2>
+            <p style="color:#cbd5e1; max-width:640px; margin:0 auto;">Warm winter wishes from BHODT with gentle snowfall across the cyber showcase.</p>
         </div>
     </section>
 
-    <!-- Store Notice Section -->
+    <!-- Store Section -->
     <section id="store">
         <div class="store-banner glass">
             <i class="fa-solid fa-store store-icon"></i>
-            <h2 class="neon-gradient-text" data-en="BHODT Official Store" data-si="BHODT නිල වෙළඳසැල">BHODT Official Store</h2>
-            <p data-en="We have a dedicated store for our tools, scripts, and digital products. Click below to open the store page."
-               data-si="අපගේ tools, scripts සහ digital නිර්මාණ සඳහා වෙනම Store එකක් තියෙනවා. Store පිටුවට යන්න පහළ button එක ඔබන්න.">
-               We have a dedicated store for our tools, scripts, and digital products. Click below to open the store page.
-            </p>
-            <a href="store.html" class="btn btn-primary">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                <span data-en="Open store.html" data-si="Store එකට යන්න (store.html)">Open store.html</span>
-            </a>
+            <h2 class="neon-gradient-text">BHODT Official Store</h2>
+            <p>Dedicated store for tools, scripts, and Christmas offers.</p>
+            <a href="store.html" class="btn btn-primary"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open store.html</a>
         </div>
     </section>
 
@@ -966,97 +755,96 @@
     <section id="team">
         <div class="section-header">
             <h2 class="neon-gradient-text" data-en="Meet Our Team" data-si="අපගේ කණ්ඩායම">Meet Our Team</h2>
-            <p data-en="The minds behind BHODT." data-si="BHODT පිටුපස සිටින දක්ෂ කණ්ඩායම.">The minds behind BHODT.</p>
+            <p>The minds behind BHODT.</p>
         </div>
         <div class="grid-cards">
             <div class="team-card glass">
                 <div class="team-avatar"><i class="fa-solid fa-crown"></i></div>
                 <h3>BLACK HAT MRX</h3>
                 <span class="role-badge">Founder</span>
-                <p data-en="Web, App, Ethical Hacking Tool Developing & Team Management"
-                   data-si="Web, App, Ethical Hacking Tool Developing සහ කණ්ඩායම් කළමනාකරණය">
-                   Web, App, Ethical Hacking Tool Developing &amp; Team Management
-                </p>
+                <p>Web, App, Ethical Hacking Tool Developing &amp; Team Management</p>
             </div>
             <div class="team-card glass">
                 <div class="team-avatar"><i class="fa-solid fa-paw"></i></div>
                 <h3>BLACK TIGER</h3>
                 <span class="role-badge">Second Leader</span>
-                <p data-en="Bots, App Developing & Team Management"
-                   data-si="Bots, App Developing සහ කණ්ඩායම් කළමනාකරණය">
-                   Bots, App Developing &amp; Team Management
-                </p>
+                <p>Bots, App Developing &amp; Team Management</p>
             </div>
             <div class="team-card glass">
                 <div class="team-avatar"><i class="fa-solid fa-laptop-code"></i></div>
                 <h3>Core Member</h3>
-                <span class="role-badge">Web & App Dev</span>
-                <p data-en="Frontend, Backend & Cross-platform Apps"
-                   data-si="Frontend, Backend සහ Mobile Apps නිර්මාණය">
-                   Frontend, Backend &amp; Cross-platform Apps
-                </p>
+                <span class="role-badge">Web &amp; App Dev</span>
+                <p>Frontend, Backend &amp; Cross-platform Apps</p>
             </div>
             <div class="team-card glass">
                 <div class="team-avatar"><i class="fa-solid fa-shield-virus"></i></div>
                 <h3>Core Member</h3>
-                <span class="role-badge">Game Dev & Security</span>
-                <p data-en="Game Development & Security Researcher"
-                   data-si="Game Development සහ Security Research">
-                   Game Development &amp; Security Researcher
-                </p>
+                <span class="role-badge">Game Dev &amp; Security</span>
+                <p>Game Development &amp; Security Researcher</p>
             </div>
         </div>
     </section>
 
-    <!-- Contact Section -->
+    <!-- Redesigned Split Contact Hub -->
     <section id="contact">
         <div class="section-header">
-            <h2 class="neon-gradient-text" data-en="Contact Us" data-si="අප හා සම්බන්ධ වන්න">Contact Us</h2>
-            <p data-en="Reach out via email, WhatsApp, or social media."
-               data-si="Email, WhatsApp හෝ Social Media හරහා අපව සම්බන්ධ කරගන්න.">
-               Reach out via email, WhatsApp, or social media.
+            <h2 class="neon-gradient-text" data-en="Contact Hub" data-si="සම්බන්ධ වීමේ මධ්‍යස්ථානය">Contact Hub</h2>
+            <p data-en="Send a direct inquiry or copy our official channels."
+               data-si="කෙලින්ම පණිවිඩයක් යවන්න හෝ අපගේ නිල contact details copy කරගන්න.">
+               Send a direct inquiry or copy our official channels.
             </p>
         </div>
-        <div class="contact-grid">
-            <a href="mailto:blackhatmrx45@gmail.com" class="contact-card glass">
-                <i class="fa-solid fa-envelope"></i>
-                <h3>Email</h3>
-                <p>blackhatmrx45@gmail.com</p>
-            </a>
-            <a href="https://wa.me/94724332896" target="_blank" rel="noopener" class="contact-card glass">
-                <i class="fa-brands fa-whatsapp"></i>
-                <h3>WhatsApp 1</h3>
-                <p>+94 72 433 2896</p>
-            </a>
-            <a href="https://wa.me/94703224891" target="_blank" rel="noopener" class="contact-card glass">
-                <i class="fa-brands fa-whatsapp"></i>
-                <h3>WhatsApp 2</h3>
-                <p>+94 70 322 4891</p>
-            </a>
-            <a href="https://github.com/blackhatmrx45" target="_blank" rel="noopener" class="contact-card glass">
-                <i class="fa-brands fa-github"></i>
-                <h3>GitHub</h3>
-                <p>@blackhatmrx45</p>
-            </a>
-            <a href="https://t.me/blackhatmrx45" target="_blank" rel="noopener" class="contact-card glass">
-                <i class="fa-brands fa-telegram"></i>
-                <h3>Telegram</h3>
-                <p>@blackhatmrx45</p>
-            </a>
-            <a href="https://www.tiktok.com/@blackhatmrx45" target="_blank" rel="noopener" class="contact-card glass">
-                <i class="fa-brands fa-tiktok"></i>
-                <h3>TikTok</h3>
-                <p>@blackhatmrx45</p>
-            </a>
+
+        <div class="contact-hub">
+            <form class="contact-form-panel glass" onsubmit="sendContactInquiry(event)">
+                <h3 style="margin-bottom:12px;"><i class="fa-solid fa-terminal" style="color:var(--neon-green);"></i> Quick Dispatch</h3>
+                <input id="cName" type="text" placeholder="Your Name / Handle" required>
+                <select id="cChannel">
+                    <option value="whatsapp1">WhatsApp (+94 72 433 2896)</option>
+                    <option value="whatsapp2">WhatsApp (+94 70 322 4891)</option>
+                    <option value="email">Email (blackhatmrx45@gmail.com)</option>
+                </select>
+                <textarea id="cMsg" rows="4" placeholder="Project, custom tool, or support message..." required></textarea>
+                <button type="submit" class="btn btn-primary" style="width:100%;">
+                    <i class="fa-solid fa-paper-plane"></i> Send Message
+                </button>
+            </form>
+
+            <div class="contact-list-panel glass">
+                <div class="contact-row">
+                    <div class="contact-row-left"><i class="fa-solid fa-envelope"></i><a href="mailto:blackhatmrx45@gmail.com">blackhatmrx45@gmail.com</a></div>
+                    <button class="btn btn-ghost btn-sm" onclick="copyValue('blackhatmrx45@gmail.com')">Copy</button>
+                </div>
+                <div class="contact-row">
+                    <div class="contact-row-left"><i class="fa-brands fa-whatsapp"></i><a href="https://wa.me/94724332896" target="_blank" rel="noopener">+94 72 433 2896</a></div>
+                    <button class="btn btn-ghost btn-sm" onclick="copyValue('+94724332896')">Copy</button>
+                </div>
+                <div class="contact-row">
+                    <div class="contact-row-left"><i class="fa-brands fa-whatsapp"></i><a href="https://wa.me/94703224891" target="_blank" rel="noopener">+94 70 322 4891</a></div>
+                    <button class="btn btn-ghost btn-sm" onclick="copyValue('+94703224891')">Copy</button>
+                </div>
+                <div class="contact-row">
+                    <div class="contact-row-left"><i class="fa-brands fa-github"></i><a href="https://github.com/blackhatmrx45" target="_blank" rel="noopener">GitHub: @blackhatmrx45</a></div>
+                    <button class="btn btn-ghost btn-sm" onclick="copyValue('@blackhatmrx45')">Copy</button>
+                </div>
+                <div class="contact-row">
+                    <div class="contact-row-left"><i class="fa-brands fa-telegram"></i><a href="https://t.me/blackhatmrx45" target="_blank" rel="noopener">Telegram: @blackhatmrx45</a></div>
+                    <button class="btn btn-ghost btn-sm" onclick="copyValue('@blackhatmrx45')">Copy</button>
+                </div>
+                <div class="contact-row">
+                    <div class="contact-row-left"><i class="fa-brands fa-tiktok"></i><a href="https://www.tiktok.com/@blackhatmrx45" target="_blank" rel="noopener">TikTok: @blackhatmrx45</a></div>
+                    <button class="btn btn-ghost btn-sm" onclick="copyValue('@blackhatmrx45')">Copy</button>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- Detailed Footer -->
+    <!-- Footer -->
     <footer>
         <div class="footer-inner">
             <div class="footer-col">
                 <div class="footer-brand">
-                    <img src="logo.jpeg" alt="BHODT Logo">
+                    <img src="logo.jpeg" alt="BHODT Logo" onerror="this.src='assets/logo.jpeg'">
                     <div>
                         <strong class="neon-gradient-text" style="font-family:'Orbitron',sans-serif;">BHODT</strong>
                         <div style="font-size:0.78rem; color:#cbd5e1;">Est. 2025 • Sri Lanka</div>
@@ -1065,7 +853,6 @@
                 <p>Black Hat Official Developing Team — Web, App, Game &amp; Ethical Hacking / Cybersecurity Tools.</p>
                 <p style="color:#cbd5e1;">Founder: BLACK HAT MRX • Leader: BLACK TIGER</p>
             </div>
-
             <div class="footer-col">
                 <h4>Navigation</h4>
                 <a href="#home">Home</a>
@@ -1075,7 +862,6 @@
                 <a href="store.html">Store</a>
                 <a href="dashboard.html">Dashboard</a>
             </div>
-
             <div class="footer-col">
                 <h4>Direct Contact</h4>
                 <a href="mailto:blackhatmrx45@gmail.com">blackhatmrx45@gmail.com</a>
@@ -1086,47 +872,56 @@
                 <a href="https://www.tiktok.com/@blackhatmrx45" target="_blank" rel="noopener">TikTok: @blackhatmrx45</a>
             </div>
         </div>
-
         <div class="footer-bottom">
             <p>&copy; 2025 - 2026 <strong class="neon-gradient-text">BHODT (BLACK HAT OFFICIAL DEVELOPING TEAM)</strong>. All Rights Reserved.</p>
-            <p style="margin-top:6px; font-size:0.8rem;">Sri Lanka • Code • Develop • Innovate • Secure</p>
         </div>
     </footer>
 
-    <!-- Coming Soon Modal -->
     <div class="modal-overlay" id="comingSoonModal" onclick="closeModalOutside(event)">
         <div class="modal-box glass">
-            <i class="fa-solid fa-rocket"></i>
+            <i class="fa-solid fa-rocket" style="font-size:3rem; color:var(--neon-green); margin-bottom:14px;"></i>
             <h3 id="modalTitle" class="silver-neon-text">COMING SOON</h3>
-            <p data-en="This feature (Login / Register) is currently under development for Phase 2. Stay tuned!"
-               data-si="මෙම පහසුකම (Login / Register) දෙවන අදියරේදී ලබා දීමට නියමිතයි. රැඳී සිටින්න!">
-               This feature (Login / Register) is currently under development for Phase 2. Stay tuned!
-            </p>
-            <button class="btn btn-primary" onclick="closeModal()">
-                <i class="fa-solid fa-check"></i> <span data-en="Got It" data-si="හරි">Got It</span>
-            </button>
+            <p style="color:#cbd5e1; margin:12px 0 22px;">This feature is currently under development for Phase 2.</p>
+            <button class="btn btn-primary" onclick="closeModal()">Got It</button>
         </div>
     </div>
 
     <script>
-        function toggleMenu() {
-            document.getElementById('navLinks').classList.toggle('active');
+        function cycleCoverFallback(img) {
+            const list = JSON.parse(img.dataset.fallbacks || "[]");
+            const idx = Number(img.dataset.fbIdx || 0);
+            if (idx < list.length) {
+                img.dataset.fbIdx = String(idx + 1);
+                img.src = list[idx];
+            } else {
+                img.style.display = "none";
+            }
         }
 
+        function copyValue(val) {
+            navigator.clipboard?.writeText(val).catch(() => {});
+            alert("Copied: " + val);
+        }
+
+        function sendContactInquiry(e) {
+            e.preventDefault();
+            const name = document.getElementById("cName").value.trim();
+            const channel = document.getElementById("cChannel").value;
+            const msg = document.getElementById("cMsg").value.trim();
+            const text = encodeURIComponent(`BHODT Inquiry from ${name}: ${msg}`);
+
+            if (channel === "whatsapp1") window.open(`https://wa.me/94724332896?text=${text}`, "_blank", "noopener");
+            else if (channel === "whatsapp2") window.open(`https://wa.me/94703224891?text=${text}`, "_blank", "noopener");
+            else window.location.href = `mailto:blackhatmrx45@gmail.com?subject=${encodeURIComponent("BHODT Inquiry from " + name)}&body=${text}`;
+        }
+
+        function toggleMenu() { document.getElementById('navLinks').classList.toggle('active'); }
         function openModal(feature) {
             document.getElementById('modalTitle').innerText = feature + " - COMING SOON";
             document.getElementById('comingSoonModal').classList.add('active');
         }
-
-        function closeModal() {
-            document.getElementById('comingSoonModal').classList.remove('active');
-        }
-
-        function closeModalOutside(e) {
-            if (e.target.id === 'comingSoonModal') {
-                closeModal();
-            }
-        }
+        function closeModal() { document.getElementById('comingSoonModal').classList.remove('active'); }
+        function closeModalOutside(e) { if (e.target.id === 'comingSoonModal') closeModal(); }
 
         let currentLang = 'en';
         function toggleLanguage() {
@@ -1137,114 +932,67 @@
             });
         }
 
-        // Animated Cyber Particle Background
         const canvas = document.getElementById('cyber-canvas');
         const ctx = canvas.getContext('2d');
-
-        // Gentle Snowfall Canvas
         const snowCanvas = document.getElementById('snow-canvas');
         const snowCtx = snowCanvas.getContext('2d');
 
         function resizeCanvases() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            snowCanvas.width = window.innerWidth;
-            snowCanvas.height = window.innerHeight;
+            canvas.width = snowCanvas.width = window.innerWidth;
+            canvas.height = snowCanvas.height = window.innerHeight;
         }
         resizeCanvases();
         window.addEventListener('resize', resizeCanvases);
 
-        let particlesArray = [];
-        const numberOfParticles = 65;
+        const particles = Array.from({ length: 60 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.75,
+            vy: (Math.random() - 0.5) * 0.75,
+            color: Math.random() > 0.5 ? '#00d2ff' : '#00ff66'
+        }));
 
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2 + 1;
-                this.speedX = (Math.random() - 0.5) * 0.8;
-                this.speedY = (Math.random() - 0.5) * 0.8;
-                this.color = Math.random() > 0.5 ? '#00d2ff' : '#00ff66';
-            }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-            }
-            draw() {
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        function initParticles() {
-            particlesArray = [];
-            for (let i = 0; i < numberOfParticles; i++) {
-                particlesArray.push(new Particle());
-            }
-        }
-
-        function animateParticles() {
+        (function drawParticles() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = 0; i < particlesArray.length; i++) {
-                particlesArray[i].update();
-                particlesArray[i].draw();
-                for (let j = i; j < particlesArray.length; j++) {
-                    const dx = particlesArray[i].x - particlesArray[j].x;
-                    const dy = particlesArray[i].y - particlesArray[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    if (distance < 130) {
-                        ctx.beginPath();
-                        ctx.strokeStyle = `rgba(0, 210, 255, ${0.15 - distance / 900})`;
-                        ctx.lineWidth = 0.7;
-                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
-                        ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
-                        ctx.stroke();
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
+                for (let j = i; j < particles.length; j++) {
+                    const d = Math.hypot(p.x - particles[j].x, p.y - particles[j].y);
+                    if (d < 125) {
+                        ctx.strokeStyle = `rgba(0,210,255,${0.14 - d / 900})`;
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
                     }
                 }
             }
-            requestAnimationFrame(animateParticles);
-        }
+            requestAnimationFrame(drawParticles);
+        })();
 
-        // Light, slow falling snow flakes
-        const snowflakes = Array.from({ length: 75 }, () => ({
+        const flakes = Array.from({ length: 70 }, () => ({
             x: Math.random() * window.innerWidth,
             y: Math.random() * window.innerHeight,
-            r: Math.random() * 2.4 + 0.9,
-            speedY: Math.random() * 0.65 + 0.35,
-            drift: Math.random() * 0.6 - 0.3,
+            r: Math.random() * 2.2 + 0.9,
+            vy: Math.random() * 0.6 + 0.3,
             phase: Math.random() * Math.PI * 2,
-            alpha: Math.random() * 0.55 + 0.25
+            a: Math.random() * 0.5 + 0.25
         }));
 
-        function animateSnow() {
+        (function drawSnow() {
             snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-            for (const f of snowflakes) {
+            for (const f of flakes) {
                 f.phase += 0.012;
-                f.y += f.speedY;
-                f.x += Math.sin(f.phase) * 0.45 + f.drift * 0.25;
-
-                if (f.y > snowCanvas.height + 10) {
-                    f.y = -10;
-                    f.x = Math.random() * snowCanvas.width;
-                }
-                if (f.x > snowCanvas.width + 10) f.x = -10;
-                if (f.x < -10) f.x = snowCanvas.width + 10;
-
-                snowCtx.fillStyle = `rgba(232, 248, 255, ${f.alpha})`;
-                snowCtx.beginPath();
-                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                snowCtx.fill();
+                f.y += f.vy;
+                f.x += Math.sin(f.phase) * 0.4;
+                if (f.y > snowCanvas.height + 10) { f.y = -10; f.x = Math.random() * snowCanvas.width; }
+                snowCtx.fillStyle = `rgba(232,248,255,${f.a})`;
+                snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill();
             }
-            requestAnimationFrame(animateSnow);
-        }
-
-        initParticles();
-        animateParticles();
-        animateSnow();
+            requestAnimationFrame(drawSnow);
+        })();
     </script>
 </body>
 </html>
