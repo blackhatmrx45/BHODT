@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHODT Admin Panel | Christmas Control Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #030712;
+      --blue: #00d2ff;
+      --green: #00ff66;
+      --red: #ff5c77;
+      --gold: #fde047;
+      --silver: #e2e8f0;
+      --glass: rgba(10, 18, 30, 0.72);
+      --border: rgba(0, 210, 255, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0,210,255,0.16), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(0,255,102,0.13), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(255,92,119,0.1), transparent 45%),
+        var(--bg);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #admin-snow {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 5;
+    }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(15px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.45);
+    }
+    .lights { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+    .bulb { width: 9px; height: 9px; border-radius: 50%; animation: blink 1.5s infinite alternate; }
+    .bulb:nth-child(3n+1) { background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+    .bulb:nth-child(3n+2) { background: var(--green); box-shadow: 0 0 10px var(--green); animation-delay: 0.4s; }
+    .bulb:nth-child(3n) { background: var(--red); box-shadow: 0 0 10px var(--red); animation-delay: 0.8s; }
+    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; text-decoration: none; transition: 0.2s; font-family: inherit; font-size: 0.86rem;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(90deg, var(--blue), var(--green)); color: #030712; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid rgba(255,255,255,0.18); }
+    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    .btn-warn { background: rgba(250,204,21,0.18); color: var(--gold); border: 1px solid rgba(250,204,21,0.4); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: rgba(3,7,18,0.88); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      font-family: inherit; font-size: 0.88rem; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--blue); }
+
+    /* Password Lock Gate */
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(3,7,18,0.92); backdrop-filter: blur(10px);
+    }
+    .lock-card { width: min(420px, 100%); padding: 34px 26px; text-align: center; border-color: rgba(0,255,102,0.4); }
+    .lock-logo { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--green); object-fit: cover; margin-bottom: 12px; box-shadow: 0 0 22px rgba(0,210,255,0.4); }
+
+    /* Main Admin Layout */
+    header {
+      position: sticky; top: 12px; z-index: 40;
+      width: min(1320px, 95%); margin: 12px auto 18px;
+      padding: 13px 20px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--green); object-fit: cover; }
+    .brand span { font-family: 'Orbitron', sans-serif; font-weight: 800; letter-spacing: 1px; }
+
+    .wrap { position: relative; z-index: 20; width: min(1320px, 95%); margin: 0 auto 70px; display: flex; flex-direction: column; gap: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .stat-card { padding: 18px; border-top: 3px solid var(--blue); }
+    .stat-card small { color: #94a3b8; display: block; margin-bottom: 4px; }
+    .stat-card strong { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; color: var(--green); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; }
+    .tab-btn { background: rgba(255,255,255,0.06); color: var(--silver); border: 1px solid rgba(255,255,255,0.14); }
+    .tab-btn.active { background: linear-gradient(90deg, var(--blue), var(--green)); color: #030712; border-color: transparent; }
+
+    .panel { padding: 24px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .item-row {
+      padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .pill { padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill-pending { background: rgba(250,204,21,0.18); color: var(--gold); }
+    .pill-accepted { background: rgba(0,255,102,0.18); color: var(--green); }
+    .pill-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .slip-thumb { width: 130px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); margin-top: 6px; cursor: pointer; }
+    .tool-thumb { width: 58px; height: 58px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(0,210,255,0.35); }
+    .checkbox-line { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 0.88rem; }
+    .checkbox-line input { width: auto; }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <canvas id="admin-snow"></canvas>
+
+  <!-- Password Lock Screen -->
+  <div id="lockScreen">
+    <form class="lock-card glass" onsubmit="unlockAdmin(event)">
+      <div class="lights"><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></div>
+      <img src="logo.jpeg" alt="BHODT Logo" class="lock-logo" onerror="this.src='assets/logo.jpeg'" />
+      <h1 style="font-family:'Orbitron',sans-serif; font-size:1.35rem; margin-bottom:4px;">BHODT ADMIN</h1>
+      <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:16px;">Christmas Winter Control Center</p>
+      <input id="adminPassInput" type="password" placeholder="Enter Admin Password" required style="margin-bottom:12px; text-align:center;" />
+      <button type="submit" class="btn btn-primary" style="width:100%;">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Panel
+      </button>
+      <p id="lockMsg" style="color:#fca5a5; font-size:0.82rem; min-height:18px; margin-top:10px;"></p>
+      <a href="index.html" class="btn btn-ghost btn-sm" style="margin-top:6px;"><i class="fa-solid fa-house"></i> Back to Home</a>
+    </form>
+  </div>
+
+  <!-- Unlocked Admin App -->
+  <div id="adminApp" class="hidden">
+    <header class="glass">
+      <a class="brand" href="index.html">
+        <img src="logo.jpeg" alt="BHODT" onerror="this.src='assets/logo.jpeg'" />
+        <span>BHODT ADMIN <small style="color:var(--green); font-size:0.68rem;">XMAS</small></span>
+      </a>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <a class="btn btn-ghost btn-sm" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+        <a class="btn btn-ghost btn-sm" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
+        <a class="btn btn-ghost btn-sm" href="dashboard.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <button class="btn btn-warn btn-sm" onclick="exportAllData()"><i class="fa-solid fa-download"></i> Backup JSON</button>
+        <button class="btn btn-danger btn-sm" onclick="lockAdmin()"><i class="fa-solid fa-lock"></i> Lock</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="lights"><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></div>
+
+      <section class="stats">
+        <div class="stat-card glass"><small>Pending Slips</small><strong id="statPending">0</strong></div>
+        <div class="stat-card glass"><small>Total Users</small><strong id="statUsers">0</strong></div>
+        <div class="stat-card glass"><small>Store Tools</small><strong id="statTools">0</strong></div>
+        <div class="stat-card glass"><small>Bot Entries</small><strong id="statBot">0</strong></div>
+        <div class="stat-card glass"><small>Email Queue</small><strong id="statEmails">0</strong></div>
+      </section>
+
+      <nav class="tabs glass">
+        <button class="btn tab-btn active" onclick="openTab('slips', this)"><i class="fa-solid fa-receipt"></i> Slips &amp; Orders</button>
+        <button class="btn tab-btn" onclick="openTab('users', this)"><i class="fa-solid fa-users"></i> Users &amp; Logs</button>
+        <button class="btn tab-btn" onclick="openTab('tools', this)"><i class="fa-solid fa-screwdriver-wrench"></i> Tools &amp; Discounts</button>
+        <button class="btn tab-btn" onclick="openTab('bot', this)"><i class="fa-solid fa-robot"></i> Chat Bot Data</button>
+        <button class="btn tab-btn" onclick="openTab('comms', this)"><i class="fa-solid fa-bullhorn"></i> Inbox &amp; Email</button>
+        <button class="btn tab-btn" onclick="openTab('promos', this)"><i class="fa-solid fa-ticket"></i> Promo Codes</button>
+      </nav>
+
+      <!-- TAB 1: Slips & Orders -->
+      <section class="panel glass" id="tab-slips">
+        <h2 style="margin-bottom:14px;"><i class="fa-solid fa-receipt" style="color:var(--blue);"></i> Bank Slip Verification</h2>
+        <div id="slipsContainer"></div>
+      </section>
+
+      <!-- TAB 2: Users & Login Logs -->
+      <section class="panel glass hidden" id="tab-users">
+        <h2 style="margin-bottom:12px;"><i class="fa-solid fa-user-plus" style="color:var(--green);"></i> Register New User</h2>
+        <form class="row-3" onsubmit="adminAddUser(event)" style="margin-bottom:20px;">
+          <input id="uFirst" placeholder="First Name" required />
+          <input id="uLast" placeholder="Last Name" required />
+          <input id="uPhone" placeholder="Phone (+94...)" required />
+          <input id="uUser" placeholder="Username" required />
+          <input id="uEmail" type="email" placeholder="Google Email" required />
+          <input id="uPass" type="password" placeholder="Password" required />
+          <select id="uRole"><option value="user">user</option><option value="admin">admin</option></select>
+          <button type="submit" class="btn btn-primary" style="grid-column: span 2;">+ Add User</button>
+        </form>
+
+        <h3 style="margin-bottom:10px;">Registered Users</h3>
+        <div id="usersContainer" style="margin-bottom:20px;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3>Login / Register Logs</h3>
+          <button class="btn btn-danger btn-sm" onclick="clearLogs()"><i class="fa-solid fa-trash"></i> Clear All Logs</button>
+        </div>
+        <div id="logsContainer"></div>
+      </section>
+
+      <!-- TAB 3: Tools & Discounts -->
+      <section class="panel glass hidden" id="tab-tools">
+        <h2 style="margin-bottom:12px;"><i class="fa-solid fa-box-open" style="color:var(--blue);"></i> Add / Manage Tools</h2>
+        <form onsubmit="saveTool(event)" style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+          <div class="row-3">
+            <input id="tName" placeholder="Tool Name" required />
+            <select id="tCategory">
+              <option>Security Tools</option><option>Bots</option><option>Apps</option><option>Games</option><option>Web UI</option>
+            </select>
+            <input id="tPrice" type="number" step="0.01" placeholder="Price (USD)" required />
+          </div>
+          <div class="row-2" style="align-items:center;">
+            <label class="checkbox-line">
+              <input id="tHasDiscount" type="checkbox" checked onchange="toggleDiscountInput()" />
+              Discount තියෙනවද? (Apply Discount)
+            </label>
+            <input id="tDiscount" type="number" min="0" max="95" value="40" placeholder="Discount %" />
+          </div>
+          <div class="row-2">
+            <input id="tImgUrl" placeholder="Image path/URL (e.g. logo.jpeg or https://...)" />
+            <input id="tImgFile" type="file" accept="image/*" />
+          </div>
+          <textarea id="tAbout" rows="2" placeholder="About this tool (features, requirements)..." required></textarea>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Tool to Store</button>
+        </form>
+        <div id="toolsContainer"></div>
+      </section>
+
+      <!-- TAB 4: Chat Bot Data -->
+      <section class="panel glass hidden" id="tab-bot">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2><i class="fa-solid fa-robot" style="color:var(--green);"></i> Chat Bot Knowledge Editor</h2>
+          <button class="btn btn-ghost btn-sm" onclick="restoreDefaultBot()">Restore Defaults</button>
+        </div>
+        <form onsubmit="saveBotEntry(event)" style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+          <input id="botEditId" type="hidden" />
+          <div class="row-2">
+            <input id="botTopic" placeholder="Topic (e.g. Delivery Time)" required />
+            <input id="botKeywords" placeholder="Keywords (comma separated: delivery,time,when)" required />
+          </div>
+          <textarea id="botAnswer" rows="3" placeholder="Bot reply message..." required></textarea>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary" id="botSaveBtn">+ Save Knowledge</button>
+            <button type="button" class="btn btn-ghost hidden" id="botCancelBtn" onclick="cancelBotEdit()">Cancel Edit</button>
+          </div>
+        </form>
+        <div id="botContainer"></div>
+      </section>
+
+      <!-- TAB 5: Inbox Announcement & Email -->
+      <section class="panel glass hidden" id="tab-comms">
+        <h2 style="margin-bottom:12px;"><i class="fa-solid fa-envelope-open-text" style="color:var(--blue);"></i> Inbox Announcement + Email Alert</h2>
+        <form onsubmit="sendBroadcast(event)" style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+          <input id="bTitle" placeholder="Announcement / Email Subject" required />
+          <textarea id="bBody" rows="3" placeholder="Message to push to all user inboxes and email queue..." required></textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Send to Inbox + Queue Email</button>
+            <button type="button" class="btn btn-ghost" onclick="openMailtoAll()"><i class="fa-solid fa-at"></i> Open in Email App (mailto)</button>
+          </div>
+        </form>
+        <h3 style="margin-bottom:10px;">Email Notification Queue Log</h3>
+        <div id="emailsContainer"></div>
+        <hr style="margin:22px 0; border-color:rgba(255,255,255,0.1);" />
+        <button class="btn btn-danger btn-sm" onclick="resetDemoData()"><i class="fa-solid fa-triangle-exclamation"></i> Reset All Demo Data</button>
+      </section>
+
+      <!-- TAB 6: Promo Codes -->
+      <section class="panel glass hidden" id="tab-promos">
+        <h2 style="margin-bottom:12px;"><i class="fa-solid fa-ticket" style="color:var(--gold);"></i> Promo Codes Manager</h2>
+        <form class="row-3" onsubmit="addPromo(event)" style="margin-bottom:18px;">
+          <input id="promoCode" placeholder="CODE (e.g. XMAS2027)" required />
+          <input id="promoPct" type="number" min="1" max="95" placeholder="Discount %" required />
+          <button type="submit" class="btn btn-primary">+ Add Promo</button>
+        </form>
+        <div id="promosContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const ADMIN_PIN = "2254883";
+    const KEYS = {
+      unlocked: "bhodt_admin_unlocked",
+      orders: "bhodt_demo_orders",
+      users: "bhodt_demo_users_v1",
+      logs: "bhodt_demo_auth_logs_v1",
+      products: "bhodt_demo_products_xmas_v1",
+      botKb: "bhodt_demo_bot_kb_v1",
+      inbox: "bhodt_demo_inbox",
+      announcement: "bhodt_demo_announcement",
+      mailQueue: "bhodt_demo_mail_queue",
+      promos: "bhodt_demo_promos_v1"
+    };
+
+    const DEFAULT_BOT_KB = [
+      { id: "kb-offers", topic: "Christmas Offers & Promos", keywords: ["offer", "promo", "discount", "sale", "xmas"], answer: "Christmas Sale 40%–90% OFF. Promo codes: BHODTXMAS40, BLACKHAT60, SNOWDROP75, BHODT90VIP." },
+      { id: "kb-pay", topic: "Bank Slip & Checkout", keywords: ["pay", "bank", "slip", "checkout"], answer: "Upload your bank slip in Store. Admin verifies and updates your Profile Inbox." },
+      { id: "kb-team", topic: "Team & Founder", keywords: ["team", "founder", "mrx", "tiger", "bhodt"], answer: "Founder: BLACK HAT MRX • Second Leader: BLACK TIGER (Est. 2025, Sri Lanka)." }
+    ];
+
+    const DEFAULT_PROMOS = [
+      { code: "BHODTXMAS40", pct: 40 },
+      { code: "BLACKHAT60", pct: 60 },
+      { code: "SNOWDROP75", pct: 75 },
+      { code: "BHODT90VIP", pct: 90 }
+    ];
+
+    const readJson = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; } catch { return f; } };
+    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const esc = (v = "") => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+    if (!localStorage.getItem(KEYS.botKb)) writeJson(KEYS.botKb, DEFAULT_BOT_KB);
+    if (!localStorage.getItem(KEYS.promos)) writeJson(KEYS.promos, DEFAULT_PROMOS);
+
+    // Lock / Unlock
+    function unlockAdmin(e) {
+      e.preventDefault();
+      if (document.getElementById("adminPassInput").value === ADMIN_PIN) {
+        sessionStorage.setItem(KEYS.unlocked, "1");
+        showApp();
+      } else {
+        document.getElementById("lockMsg").textContent = "Wrong password. Access denied.";
+      }
+    }
+    function lockAdmin() {
+      sessionStorage.removeItem(KEYS.unlocked);
+      location.reload();
+    }
+    function showApp() {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("adminApp").classList.remove("hidden");
+      renderAll();
+    }
+    if (sessionStorage.getItem(KEYS.unlocked) === "1") showApp();
+
+    function openTab(name, btn) {
+      document.querySelectorAll("[id^='tab-']").forEach((el) => el.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function pushInbox(email, title, message) {
+      const map = readJson(KEYS.inbox, {});
+      map[email] = map[email] || [];
+      map[email].unshift({ id: "MSG-" + Date.now(), title, message, read: false, time: new Date().toLocaleString() });
+      writeJson(KEYS.inbox, map);
+    }
+
+    function queueEmail(to, subject, body) {
+      const q = readJson(KEYS.mailQueue, []);
+      q.unshift({ to, subject, body, time: new Date().toLocaleString() });
+      writeJson(KEYS.mailQueue, q);
+    }
+
+    // Slips
+    function reviewOrder(id, status) {
+      const orders = readJson(KEYS.orders, []);
+      const o = orders.find((x) => x.id === id);
+      if (!o) return;
+      o.status = status;
+      writeJson(KEYS.orders, orders);
+      const msg = `Your bank slip for "${o.itemName}" (${o.id}) was ${status.toUpperCase()}.`;
+      pushInbox(o.email, `Order ${status.toUpperCase()}`, msg);
+      queueEmail(o.email, `BHODT Order ${status.toUpperCase()}`, msg);
+      renderAll();
+    }
+
+    // Users & Logs
+    function adminAddUser(e) {
+      e.preventDefault();
+      const users = readJson(KEYS.users, []);
+      const username = document.getElementById("uUser").value.trim().toLowerCase();
+      if (users.some((u) => u.username === username)) return alert("Username already exists.");
+      users.unshift({
+        id: "u-" + Date.now(),
+        firstName: document.getElementById("uFirst").value.trim(),
+        lastName: document.getElementById("uLast").value.trim(),
+        phone: document.getElementById("uPhone").value.trim(),
+        username,
+        googleEmail: document.getElementById("uEmail").value.trim().toLowerCase(),
+        passwordHash: btoa(document.getElementById("uPass").value),
+        role: document.getElementById("uRole").value,
+        googleVerified: true,
+        status: "active",
+        createdAt: new Date().toLocaleString()
+      });
+      writeJson(KEYS.users, users);
+      const logs = readJson(KEYS.logs, []);
+      logs.unshift({ id: "LOG-" + Date.now(), username, action: "admin_register", ok: true, time: new Date().toLocaleString() });
+      writeJson(KEYS.logs, logs);
+      e.target.reset();
+      renderAll();
+    }
+
+    function updateUser(id, field, val) {
+      const users = readJson(KEYS.users, []);
+      const u = users.find((x) => x.id === id);
+      if (u) { u[field] = val; writeJson(KEYS.users, users); }
+    }
+    function deleteUser(id) {
+      if (!confirm("Delete this user?")) return;
+      writeJson(KEYS.users, readJson(KEYS.users, []).filter((u) => u.id !== id));
+      renderAll();
+    }
+    function clearLogs() {
+      if (!confirm("Remove all login/register logs?")) return;
+      writeJson(KEYS.logs, []);
+      renderAll();
+    }
+
+    // Tools
+    function toggleDiscountInput() {
+      const on = document.getElementById("tHasDiscount").checked;
+      document.getElementById("tDiscount").disabled = !on;
+      if (!on) document.getElementById("tDiscount").value = 0;
+    }
+
+    function saveTool(e) {
+      e.preventDefault();
+      const file = document.getElementById("tImgFile").files[0];
+      const urlVal = document.getElementById("tImgUrl").value.trim();
+      const pushTool = (img) => {
+        const hasD = document.getElementById("tHasDiscount").checked;
+        const pct = hasD ? Math.min(95, Math.max(0, Number(document.getElementById("tDiscount").value || 0))) : 0;
+        const tools = readJson(KEYS.products, []);
+        tools.unshift({
+          id: "p-" + Date.now(),
+          name: document.getElementById("tName").value.trim(),
+          category: document.getElementById("tCategory").value,
+          price: Number(document.getElementById("tPrice").value),
+          hasDiscount: hasD && pct > 0,
+          discount: pct,
+          img: img || "logo.jpeg",
+          about: document.getElementById("tAbout").value.trim()
+        });
+        writeJson(KEYS.products, tools);
+        e.target.reset();
+        toggleDiscountInput();
+        renderAll();
+      };
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => pushTool(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        pushTool(urlVal);
+      }
+    }
+
+    function updateToolDiscount(id, val) {
+      const tools = readJson(KEYS.products, []);
+      const t = tools.find((x) => x.id === id);
+      if (!t) return;
+      const pct = Math.min(95, Math.max(0, Number(val || 0)));
+      t.discount = pct; t.hasDiscount = pct > 0;
+      writeJson(KEYS.products, tools);
+      renderAll();
+    }
+    function deleteTool(id) {
+      writeJson(KEYS.products, readJson(KEYS.products, []).filter((t) => t.id !== id));
+      renderAll();
+    }
+
+    // Chat Bot KB
+    function saveBotEntry(e) {
+      e.preventDefault();
+      const id = document.getElementById("botEditId").value;
+      const topic = document.getElementById("botTopic").value.trim();
+      const keywords = document.getElementById("botKeywords").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+      const answer = document.getElementById("botAnswer").value.trim();
+      const kb = readJson(KEYS.botKb, DEFAULT_BOT_KB);
+      if (id) {
+        const t = kb.find((x) => x.id === id);
+        if (t) { t.topic = topic; t.keywords = keywords; t.answer = answer; }
+      } else {
+        kb.unshift({ id: "kb-" + Date.now(), topic, keywords, answer });
+      }
+      writeJson(KEYS.botKb, kb);
+      cancelBotEdit();
+      renderAll();
+    }
+    function editBotEntry(id) {
+      const t = readJson(KEYS.botKb, DEFAULT_BOT_KB).find((x) => x.id === id);
+      if (!t) return;
+      document.getElementById("botEditId").value = t.id;
+      document.getElementById("botTopic").value = t.topic;
+      document.getElementById("botKeywords").value = (t.keywords || []).join(", ");
+      document.getElementById("botAnswer").value = t.answer;
+      document.getElementById("botSaveBtn").textContent = "Update Knowledge";
+      document.getElementById("botCancelBtn").classList.remove("hidden");
+    }
+    function cancelBotEdit() {
+      document.getElementById("botEditId").value = "";
+      document.getElementById("botTopic").value = "";
+      document.getElementById("botKeywords").value = "";
+      document.getElementById("botAnswer").value = "";
+      document.getElementById("botSaveBtn").textContent = "+ Save Knowledge";
+      document.getElementById("botCancelBtn").classList.add("hidden");
+    }
+    function deleteBotEntry(id) {
+      writeJson(KEYS.botKb, readJson(KEYS.botKb, DEFAULT_BOT_KB).filter((x) => x.id !== id));
+      renderAll();
+    }
+    function restoreDefaultBot() {
+      writeJson(KEYS.botKb, DEFAULT_BOT_KB);
+      renderAll();
+    }
+
+    // Inbox Announcement & Email
+    function sendBroadcast(e) {
+      e.preventDefault();
+      const title = document.getElementById("bTitle").value.trim();
+      const body = document.getElementById("bBody").value.trim();
+      localStorage.setItem(KEYS.announcement, `${title}: ${body}`);
+      const emails = new Set([
+        ...readJson(KEYS.users, []).map((u) => u.googleEmail).filter(Boolean),
+        ...readJson(KEYS.orders, []).map((o) => o.email).filter(Boolean),
+        "user@bhodt.lk"
+      ]);
+      emails.forEach((em) => { pushInbox(em, title, body); queueEmail(em, title, body); });
+      e.target.reset();
+      alert("Announcement pushed to all inboxes & queued for email!");
+      renderAll();
+    }
+    function openMailtoAll() {
+      const title = document.getElementById("bTitle").value.trim() || "BHODT Announcement";
+      const body = document.getElementById("bBody").value.trim();
+      const bcc = readJson(KEYS.users, []).map((u) => u.googleEmail).filter(Boolean).join(",");
+      window.location.href = `mailto:?bcc=${encodeURIComponent(bcc)}&subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    }
+
+    // Promos
+    function addPromo(e) {
+      e.preventDefault();
+      const code = document.getElementById("promoCode").value.trim().toUpperCase();
+      const pct = Math.min(95, Math.max(1, Number(document.getElementById("promoPct").value)));
+      const promos = readJson(KEYS.promos, DEFAULT_PROMOS).filter((p) => p.code !== code);
+      promos.unshift({ code, pct });
+      writeJson(KEYS.promos, promos);
+      e.target.reset();
+      renderAll();
+    }
+    function deletePromo(code) {
+      writeJson(KEYS.promos, readJson(KEYS.promos, DEFAULT_PROMOS).filter((p) => p.code !== code));
+      renderAll();
+    }
+
+    // Backup / Reset
+    function exportAllData() {
+      const payload = {};
+      Object.values(KEYS).forEach((k) => { payload[k] = localStorage.getItem(k); });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `bhodt-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+    function resetDemoData() {
+      if (!confirm("Reset orders, tools, logs, emails, and inbox data?")) return;
+      [KEYS.orders, KEYS.products, KEYS.logs, KEYS.inbox, KEYS.mailQueue, KEYS.announcement].forEach((k) => localStorage.removeItem(k));
+      renderAll();
+    }
+
+    function renderAll() {
+      const orders = readJson(KEYS.orders, []);
+      const users = readJson(KEYS.users, []);
+      const logs = readJson(KEYS.logs, []);
+      const tools = readJson(KEYS.products, []);
+      const kb = readJson(KEYS.botKb, DEFAULT_BOT_KB);
+      const emails = readJson(KEYS.mailQueue, []);
+      const promos = readJson(KEYS.promos, DEFAULT_PROMOS);
+
+      document.getElementById("statPending").textContent = String(orders.filter((o) => o.status === "pending").length);
+      document.getElementById("statUsers").textContent = String(users.length);
+      document.getElementById("statTools").textContent = String(tools.length);
+      document.getElementById("statBot").textContent = String(kb.length);
+      document.getElementById("statEmails").textContent = String(emails.length);
+
+      document.getElementById("slipsContainer").innerHTML = orders.length
+        ? orders.map((o) => `
+          <div class="item-row">
+            <div>
+              <strong>${esc(o.email)}</strong> — ${esc(o.itemName)} ($${Number(o.paidAmount || 0).toFixed(2)})
+              <span class="pill pill-${o.status || "pending"}" style="margin-left:6px;">${esc(o.status || "pending")}</span>
+              ${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" onclick="window.open('${o.slipDataUrl}','_blank')" alt="Slip" />` : ""}
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="reviewOrder('${o.id}','accepted')">Accept</button>
+              <button class="btn btn-danger btn-sm" onclick="reviewOrder('${o.id}','rejected')">Reject</button>
+            </div>
+          </div>`).join("")
+        : `<p style="color:#94a3b8;">No bank slips submitted yet.</p>`;
+
+      document.getElementById("usersContainer").innerHTML = users.length
+        ? users.map((u) => `
+          <div class="item-row">
+            <div style="font-size:0.86rem;">
+              <strong>@${esc(u.username)}</strong> — ${esc(u.firstName)} ${esc(u.lastName)}
+              <br><small style="color:#94a3b8;">${esc(u.phone)} • ${esc(u.googleEmail)}</small>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select style="width:90px;" onchange="updateUser('${u.id}','role',this.value)">
+                <option value="user" ${u.role==="user"?"selected":""}>user</option>
+                <option value="admin" ${u.role==="admin"?"selected":""}>admin</option>
+              </select>
+              <select style="width:98px;" onchange="updateUser('${u.id}','status',this.value)">
+                <option value="active" ${u.status==="active"?"selected":""}>active</option>
+                <option value="blocked" ${u.status==="blocked"?"selected":""}>blocked</option>
+              </select>
+              <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Remove</button>
+            </div>
+          </div>`).join("")
+        : `<p style="color:#94a3b8;">No users registered yet.</p>`;
+
+      document.getElementById("logsContainer").innerHTML = logs.length
+        ? logs.slice(0, 40).map((l) => `
+          <div class="item-row">
+            <span style="font-size:0.84rem;"><strong>@${esc(l.username)}</strong> — ${esc(l.action)} (${l.ok ? "OK" : "FAIL"})</span>
+            <small style="color:#94a3b8;">${esc(l.time)}</small>
+          </div>`).join("")
+        : `<p style="color:#94a3b8;">No login/register logs.</p>`;
+
+      document.getElementById("toolsContainer").innerHTML = tools.length
+        ? tools.map((t) => {
+          const finalPrice = (Number(t.price) * (1 - Number(t.discount || 0) / 100)).toFixed(2);
+          return `
+          <div class="item-row">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img class="tool-thumb" src="${esc(t.img || "logo.jpeg")}" onerror="this.src='logo.jpeg'" alt="${esc(t.name)}" />
+              <div>
+                <strong>${esc(t.name)}</strong> <small style="color:var(--blue);">(${esc(t.category)})</small>
+                <div style="font-size:0.83rem; color:#cbd5e1;">Price: $${Number(t.price).toFixed(2)} ${t.discount>0?`→ <strong style="color:var(--green);">$${finalPrice} (${t.discount}% OFF)</strong>`:"(No Discount)"}</div>
+                <small style="color:#94a3b8;">${esc(t.about || "")}</small>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" min="0" max="95" value="${Number(t.discount || 0)}" style="width:72px;" onchange="updateToolDiscount('${t.id}', this.value)" title="Discount %" />
+              <button class="btn btn-danger btn-sm" onclick="deleteTool('${t.id}')">Remove</button>
+            </div>
+          </div>`;
+        }).join("")
+        : `<p style="color:#94a3b8;">No custom tools added yet.</p>`;
+
+      document.getElementById("botContainer").innerHTML = kb.map((k) => `
+        <div class="item-row">
+          <div style="max-width:74%;">
+            <strong>${esc(k.topic)}</strong>
+            <br><small style="color:var(--blue);">Keywords: ${esc((k.keywords || []).join(", "))}</small>
+            <p style="color:#cbd5e1; font-size:0.84rem; margin-top:4px;">${esc(k.answer)}</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="editBotEntry('${k.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteBotEntry('${k.id}')">Remove</button>
+          </div>
+        </div>`).join("");
+
+      document.getElementById("emailsContainer").innerHTML = emails.length
+        ? emails.map((m) => `
+          <div class="item-row">
+            <div><strong>${esc(m.subject)}</strong> → <small style="color:var(--blue);">${esc(m.to)}</small><p style="color:#cbd5e1; font-size:0.83rem;">${esc(m.body)}</p></div>
+            <small style="color:#94a3b8;">${esc(m.time)}</small>
+          </div>`).join("")
+        : `<p style="color:#94a3b8;">Email queue is empty.</p>`;
+
+      document.getElementById("promosContainer").innerHTML = promos.map((p) => `
+        <div class="item-row">
+          <div><strong style="color:var(--gold);">${esc(p.code)}</strong> — ${p.pct}% OFF</div>
+          <button class="btn btn-danger btn-sm" onclick="deletePromo('${esc(p.code)}')">Remove</button>
+        </div>`).join("");
+    }
+
+    // Christmas Snowfall
+    const canvas = document.getElementById("admin-snow");
+    const ctx = canvas.getContext("2d");
+    const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    resize(); addEventListener("resize", resize);
+    const flakes = Array.from({ length: 65 }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: Math.random() * 2 + 0.9, vy: Math.random() * 0.55 + 0.25, phase: Math.random() * 6
+    }));
+    (function snowLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        f.phase += 0.012; f.y += f.vy; f.x += Math.sin(f.phase) * 0.4;
+        if (f.y > canvas.height + 10) { f.y = -10; f.x = Math.random() * canvas.width; }
+        ctx.fillStyle = "rgba(232,248,255,0.6)";
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(snowLoop);
+    })();
+  </script>
+</body>
+</html>
