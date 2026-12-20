@@ -1,4 +1,5 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-analytics.js";
 import {
   getAuth,
   GoogleAuthProvider,
@@ -39,20 +40,29 @@ import {
   deleteObject
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-storage.js";
 
-// Replace with your Firebase Web App config
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDOx824wgzmU7OgDk7rfCGkUeHnnzPVIko",
+  authDomain: "bhodt-platform.firebaseapp.com",
+  projectId: "bhodt-platform",
+  storageBucket: "bhodt-platform.firebasestorage.app",
+  messagingSenderId: "1081573246070",
+  appId: "1:1081573246070:web:0a299d5e144464aac2cb57",
+  measurementId: "G-9E0VN16ERE"
 };
 
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+
+export let analytics = null;
+if (typeof window !== "undefined") {
+  isAnalyticsSupported()
+    .then((ok) => {
+      if (ok) analytics = getAnalytics(app);
+    })
+    .catch(() => {});
+}
 
 export const PROVIDERS = {
   google: (() => {
