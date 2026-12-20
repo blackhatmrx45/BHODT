@@ -269,7 +269,7 @@
           <img class="brand-logo" src="logo.jpeg" alt="BHODT Logo" onerror="this.src='assets/logo.jpeg'" />
           <span class="edition-pill">BHODT • 2027 EDITION</span>
           <h1 class="title">ACCESS PORTAL</h1>
-          <p class="sub">Firebase Email/Password &amp; Google Sign-In (Synced to Admin Logs)</p>
+          <p class="sub">Direct Firebase Auth • Logs Synced to Admin Board</p>
         </div>
 
         <div class="cfg-warn" id="cfgWarning"></div>
@@ -281,12 +281,12 @@
 
         <!-- LOGIN FORM -->
         <form id="loginForm" onsubmit="handleLogin(event)">
-          <input id="loginInput" type="text" placeholder="Username or Email" required />
+          <input id="loginEmail" type="email" placeholder="Email Address" required />
           <input id="loginPassword" type="password" placeholder="Password" required />
           <button class="btn btn-primary auth-lock" style="width:100%;" type="submit">
             <i class="fa-solid fa-shield-halved"></i> Sign In
           </button>
-          <button class="btn btn-google auth-lock" style="width:100%;" type="button" onclick="handleGoogleAuth('login')">
+          <button class="btn btn-google auth-lock" style="width:100%;" type="button" onclick="handleGoogle('login')">
             <i class="fa-brands fa-google"></i> Continue with Google
           </button>
         </form>
@@ -299,14 +299,14 @@
           </div>
           <div class="row-2">
             <input id="regPhone" type="tel" placeholder="Phone Number (+94...)" required />
-            <input id="regUsername" type="text" placeholder="Username (min 3 chars)" required />
+            <input id="regUsername" type="text" placeholder="Username" required />
           </div>
           <input id="regEmail" type="email" placeholder="Email Address" required />
           <input id="regPassword" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
           <button class="btn btn-primary auth-lock" style="width:100%;" type="submit">
             <i class="fa-solid fa-user-plus"></i> Create Account
           </button>
-          <button class="btn btn-google auth-lock" style="width:100%;" type="button" onclick="handleGoogleAuth('register')">
+          <button class="btn btn-google auth-lock" style="width:100%;" type="button" onclick="handleGoogle('register')">
             <i class="fa-brands fa-google"></i> Register with Google
           </button>
         </form>
@@ -343,18 +343,17 @@
   <script type="module">
     import {
       getConfigIssues,
-      registerStepOneAccount,
-      loginWithUsernameOrEmail,
-      signInWithProvider,
-      logAuthEvent,
-      mapAuthError
+      loginAccount,
+      registerAccount,
+      signInWithGoogle,
+      logAuthEvent
     } from "./js/firebase-config.js";
 
     const issues = getConfigIssues();
     if (issues.length) {
       const warn = document.getElementById("cfgWarning");
       warn.style.display = "block";
-      warn.textContent = `Firebase keys missing (${issues.join(", ")}) in js/firebase-config.js.`;
+      warn.textContent = `Set Firebase config keys (${issues.join(", ")}) in js/firebase-config.js.`;
     }
 
     function setBusy(busy) {
@@ -363,26 +362,19 @@
 
     window.handleLogin = async (e) => {
       e.preventDefault();
-      const loginInput = document.getElementById("loginInput").value.trim();
+      const email = document.getElementById("loginEmail").value.trim();
       const password = document.getElementById("loginPassword").value;
       setBusy(true);
       setStatus("Signing in...", "#00d2ff");
       try {
-        const { user, profile } = await loginWithUsernameOrEmail(loginInput, password);
-        await logAuthEvent({
-          uid: user.uid,
-          username: profile?.username || loginInput,
-          action: "login_success",
-          ok: true,
-          note: "email_password"
-        });
-        setStatus(`Welcome ${profile?.firstName || loginInput}!`, "#00ff66");
+        const { profile } = await loginAccount(email, password);
+        setStatus(`Welcome ${profile?.firstName || email}!`, "#00ff66");
         setTimeout(() => {
           window.location.href = profile?.role === "admin" ? "admin.html" : "store.html";
         }, 450);
       } catch (err) {
-        console.error("LOGIN_ERR:", err);
-        setStatus(`${mapAuthError(err)} (${err?.code || "error"})`, "#fca5a5");
+        await logAuthEvent({ email, action: "login_failed", ok: false, note: err?.code || err?.message || "" });
+        setStatus(`${err?.message || "Login failed."} (${err?.code || "error"})`, "#fca5a5");
       } finally {
         setBusy(false);
       }
@@ -396,54 +388,31 @@
       const username = document.getElementById("regUsername").value.trim();
       const email = document.getElementById("regEmail").value.trim();
       const password = document.getElementById("regPassword").value;
-
       setBusy(true);
-      setStatus("Creating account & syncing to Admin Board...", "#00d2ff");
+      setStatus("Creating account...", "#00d2ff");
       try {
-        const { user, firestoreSynced } = await registerStepOneAccount({
-          firstName, lastName, phone, username, email, password
-        });
-        await logAuthEvent({
-          uid: user.uid,
-          username,
-          action: "register",
-          ok: true,
-          note: `${email} | ${phone}`
-        });
-        setStatus(
-          firestoreSynced
-            ? "Registered! Redirecting to Store..."
-            : "Account created; profile queued for sync. Redirecting...",
-          "#00ff66"
-        );
-        setTimeout(() => { window.location.href = "store.html"; }, 600);
+        await registerAccount({ firstName, lastName, phone, username, email, password });
+        setStatus("Account created! Redirecting to Store...", "#00ff66");
+        setTimeout(() => { window.location.href = "store.html"; }, 500);
       } catch (err) {
-        console.error("REGISTER_ERR:", err);
-        setStatus(`${mapAuthError(err)} (${err?.code || "error"})`, "#fca5a5");
+        await logAuthEvent({ email, username, action: "register_failed", ok: false, note: err?.code || err?.message || "" });
+        setStatus(`${err?.message || "Registration failed."} (${err?.code || "error"})`, "#fca5a5");
       } finally {
         setBusy(false);
       }
     };
 
-    window.handleGoogleAuth = async (mode) => {
+    window.handleGoogle = async (mode) => {
       setBusy(true);
       setStatus(mode === "register" ? "Registering with Google..." : "Signing in with Google...", "#00d2ff");
       try {
-        const { user, profile } = await signInWithProvider("google");
-        await logAuthEvent({
-          uid: user.uid,
-          username: profile?.username || user.email || user.uid,
-          action: mode === "register" ? "google_register" : "google_login",
-          ok: true,
-          note: user.email || ""
-        });
-        setStatus(`Verified as ${profile?.username || user.email || "member"}!`, "#00ff66");
+        const { profile } = await signInWithGoogle(mode);
+        setStatus(`Signed in as ${profile?.email || "member"}!`, "#00ff66");
         setTimeout(() => {
           window.location.href = profile?.role === "admin" ? "admin.html" : "store.html";
         }, 450);
       } catch (err) {
-        console.error("GOOGLE_AUTH_ERR:", err);
-        setStatus(`${mapAuthError(err)} (${err?.code || "error"})`, "#fca5a5");
+        setStatus(`${err?.message || "Google sign-in failed."} (${err?.code || "error"})`, "#fca5a5");
       } finally {
         setBusy(false);
       }
