@@ -46,6 +46,23 @@
 
     .container { position: relative; z-index: 5; max-width: 1200px; margin: 0 auto; min-width: 0; }
 
+    /* Countdown Top Bar */
+    .countdown-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 18px; border-radius: 18px; margin-bottom: 14px;
+      background: linear-gradient(90deg, rgba(0, 210, 255, 0.16), rgba(255, 42, 133, 0.14), rgba(0, 255, 102, 0.14));
+      border: 1px solid rgba(0, 210, 255, 0.42); backdrop-filter: blur(16px);
+    }
+    .cd-label { font-size: 0.84rem; font-weight: 600; color: #e2e8f0; }
+    .cd-label strong { color: var(--green); }
+    .cd-clock { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cd-box {
+      min-width: 62px; padding: 6px 10px; border-radius: 12px; text-align: center;
+      background: rgba(3, 7, 18, 0.85); border: 1px solid rgba(0, 210, 255, 0.35);
+    }
+    .cd-box strong { display: block; font-family: 'Orbitron', sans-serif; font-size: 0.95rem; color: var(--blue); }
+    .cd-box span { font-size: 0.66rem; color: #94a3b8; text-transform: uppercase; }
+
     /* Nav */
     .nav {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -68,6 +85,7 @@
     .btn-primary { background: linear-gradient(135deg, var(--blue), var(--green)); color: #030712; }
     .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid var(--border); }
     .btn-neon { background: rgba(0,255,102,0.14); color: var(--green); border: 1px solid rgba(0,255,102,0.4); }
+    .btn-warn { background: rgba(251,191,36,0.18); color: var(--gold); border: 1px solid rgba(251,191,36,0.45); }
 
     /* Live Announcement */
     .announcement {
@@ -78,6 +96,15 @@
     }
     .announcement strong { color: var(--green); font-size: 0.88rem; }
     .announcement span { color: #cbd5e1; font-size: 0.84rem; }
+
+    /* Store Lock Card for Users before Dec 25 */
+    .lock-card {
+      text-align: center; padding: 38px 20px; border-radius: 24px; margin-bottom: 18px;
+      background: var(--glass); border: 1px solid rgba(0, 210, 255, 0.35); backdrop-filter: blur(18px);
+    }
+    .lock-card i { font-size: 2.2rem; color: var(--blue); margin-bottom: 12px; }
+    .lock-card h2 { font-family: 'Orbitron', sans-serif; font-size: clamp(1.15rem, 3vw, 1.65rem); margin-bottom: 8px; }
+    .lock-card p { color: #94a3b8; max-width: 560px; margin: 0 auto 18px; font-size: 0.9rem; }
 
     /* Toolbar */
     .toolbar {
@@ -117,7 +144,6 @@
     .price { font-family: 'Orbitron', sans-serif; font-size: 1.12rem; color: var(--blue); font-weight: 800; }
     .price-old { font-size: 0.8rem; color: #64748b; text-decoration: line-through; }
 
-    /* Empty / Loading */
     .empty {
       grid-column: 1 / -1; text-align: center; padding: 36px 16px;
       border-radius: 20px; background: var(--glass); border: 1px dashed rgba(255,255,255,0.2);
@@ -163,6 +189,7 @@
       .toolbar { grid-template-columns: 1fr; }
       .nav-links { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }
       .nav-links .btn { width: 100%; }
+      .cd-box { min-width: 54px; padding: 5px 7px; }
     }
   </style>
 </head>
@@ -171,6 +198,23 @@
   <div class="page-scrim"></div>
 
   <div class="container">
+    <!-- Countdown Top Banner (Visible to all; Admin can close/bypass lock) -->
+    <div class="countdown-bar" id="countdownBar">
+      <div class="cd-label">
+        <i class="fa-solid fa-hourglass-half" style="color:var(--blue);"></i>
+        Store Grand Opening: <strong>Dec 25, 2026</strong> (Ends 2026.12.24 11:59 PM)
+      </div>
+      <div class="cd-clock">
+        <div class="cd-box"><strong id="cdDays">00</strong><span>Days</span></div>
+        <div class="cd-box"><strong id="cdHours">00</strong><span>Hrs</span></div>
+        <div class="cd-box"><strong id="cdMins">00</strong><span>Min</span></div>
+        <div class="cd-box"><strong id="cdSecs">00</strong><span>Sec</span></div>
+        <button class="btn btn-warn hidden" id="adminBypassBtn" type="button" onclick="toggleAdminBypass()">
+          <i class="fa-solid fa-unlock"></i> Enter Store
+        </button>
+      </div>
+    </div>
+
     <nav class="nav">
       <a class="brand" href="index.html">
         <img class="brand-logo" src="logo.jpeg" alt="BHODT" onerror="this.src='assets/logo.jpeg'" />
@@ -193,21 +237,34 @@
       <span id="annBody"></span>
     </div>
 
-    <section class="toolbar">
-      <input class="field" id="searchInput" type="search" placeholder="Search tools or packages..." oninput="renderProducts()" />
-      <select class="field" id="tagFilter" onchange="renderProducts()">
-        <option value="all">All Categories</option>
-      </select>
-      <div class="promo-wrap">
-        <input class="field" id="promoInput" type="text" placeholder="Promo Code (e.g. BHODT20)" />
-        <button class="btn btn-neon" type="button" onclick="applyPromo()">Apply</button>
-      </div>
+    <!-- User Lock Screen (Before 2026.12.24 11:59 PM) -->
+    <section class="lock-card hidden" id="storeLockCard">
+      <i class="fa-solid fa-lock"></i>
+      <h2>STORE OPENS ON DECEMBER 25</h2>
+      <p>
+        Members can preview the countdown here. The BHODT Store opens automatically after
+        <strong>2026.12.24 11:59 PM</strong>.
+      </p>
+      <a class="btn btn-primary" href="dashboard.html"><i class="fa-solid fa-id-card"></i> Go to Dashboard</a>
     </section>
-    <p class="promo-msg" id="promoMsg"></p>
 
-    <main class="grid" id="productsGrid">
-      <div class="empty">Loading live products from Firestore...</div>
-    </main>
+    <div id="storeContent">
+      <section class="toolbar">
+        <input class="field" id="searchInput" type="search" placeholder="Search tools or packages..." oninput="renderProducts()" />
+        <select class="field" id="tagFilter" onchange="renderProducts()">
+          <option value="all">All Categories</option>
+        </select>
+        <div class="promo-wrap">
+          <input class="field" id="promoInput" type="text" placeholder="Promo Code (e.g. BHODT20)" />
+          <button class="btn btn-neon" type="button" onclick="applyPromo()">Apply</button>
+        </div>
+      </section>
+      <p class="promo-msg" id="promoMsg"></p>
+
+      <main class="grid" id="productsGrid">
+        <div class="empty">Loading live products from Firestore...</div>
+      </main>
+    </div>
   </div>
 
   <!-- Floating Chat Bot -->
@@ -240,13 +297,68 @@
       onSnapshot
     } from "./js/firebase-config.js";
 
+    // Target: 2026-12-24 23:59:59 Sri Lanka (+05:30)
+    const OPENING_DEADLINE = new Date("2026-12-24T23:59:59+05:30").getTime();
+
     let productsCache = [];
     let botKnowledge = [];
-    let activePromo = null; // { code, discountPercent }
+    let activePromo = null;
+    let isAdminUser = false;
+    let adminBypassClosed = false;
 
     function esc(s = "") {
       return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
+
+    function applyStoreGate() {
+      const countdownActive = Date.now() < OPENING_DEADLINE;
+      const lockCard = document.getElementById("storeLockCard");
+      const storeContent = document.getElementById("storeContent");
+      const cdBar = document.getElementById("countdownBar");
+      const bypassBtn = document.getElementById("adminBypassBtn");
+
+      cdBar.classList.toggle("hidden", !countdownActive && !adminBypassClosed);
+      bypassBtn.classList.toggle("hidden", !(isAdminUser && countdownActive));
+
+      if (!countdownActive) {
+        lockCard.classList.add("hidden");
+        storeContent.classList.remove("hidden");
+        return;
+      }
+
+      if (isAdminUser && adminBypassClosed) {
+        cdBar.classList.add("hidden");
+        lockCard.classList.add("hidden");
+        storeContent.classList.remove("hidden");
+      } else {
+        lockCard.classList.remove("hidden");
+        storeContent.classList.add("hidden");
+      }
+    }
+
+    window.toggleAdminBypass = () => {
+      if (!isAdminUser) return;
+      adminBypassClosed = true;
+      applyStoreGate();
+    };
+
+    function tickCountdown() {
+      const diff = Math.max(0, OPENING_DEADLINE - Date.now());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById("cdDays").textContent = String(days).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+
+      applyStoreGate();
+    }
+
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
 
     function refreshTagFilter() {
       const select = document.getElementById("tagFilter");
@@ -333,7 +445,6 @@
       renderProducts();
     };
 
-    // Bot UI
     window.toggleBot = () => document.getElementById("botPanel").classList.toggle("hidden");
 
     function appendBubble(text, role) {
@@ -364,7 +475,6 @@
       setTimeout(() => appendBubble(reply, "bot"), 180);
     };
 
-    // Live Firestore streams
     onSnapshot(collection(db, COLLECTIONS.products), (snap) => {
       productsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       refreshTagFilter();
@@ -391,10 +501,11 @@
 
     observeAuthAndProfile((user, profile) => {
       const signedIn = Boolean(user);
-      const isAdmin = profile?.role === "admin" && profile?.status !== "blocked";
+      isAdminUser = profile?.role === "admin" && profile?.status !== "blocked";
       document.getElementById("navLogin").classList.toggle("hidden", signedIn);
       document.getElementById("navDashboard").classList.toggle("hidden", !signedIn);
-      document.getElementById("navAdmin").classList.toggle("hidden", !isAdmin);
+      document.getElementById("navAdmin").classList.toggle("hidden", !isAdminUser);
+      applyStoreGate();
     });
   </script>
 </body>
