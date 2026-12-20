@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BHODT Dashboard (Demo) | Black Hat Official Developing Team</title>
+  <title>BHODT Dashboard | Christmas Winter Edition</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -11,30 +11,42 @@
       --bg: #030712;
       --blue: #00d2ff;
       --green: #00ff66;
+      --red: #ff5c77;
+      --gold: #fde047;
       --silver: #e2e8f0;
-      --glass: rgba(10, 18, 30, 0.62);
-      --border: rgba(0, 210, 255, 0.25);
+      --glass: rgba(10, 18, 30, 0.64);
+      --border: rgba(0, 210, 255, 0.28);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background:
-        radial-gradient(circle at 12% 10%, rgba(0,210,255,0.14), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(0,255,102,0.11), transparent 42%),
+        radial-gradient(circle at 12% 10%, rgba(0,210,255,0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(0,255,102,0.14), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(255,92,119,0.09), transparent 45%),
         var(--bg);
       color: #fff;
       font-family: 'Poppins', sans-serif;
       min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #dash-snow {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
     }
     .glass {
       background: var(--glass);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.42);
     }
     header {
       position: sticky; top: 12px; z-index: 50;
-      width: min(1260px, 94%); margin: 12px auto 24px;
+      width: min(1260px, 94%); margin: 12px auto 20px;
       padding: 14px 22px; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 12px;
     }
@@ -46,15 +58,27 @@
       border: none; border-radius: 10px; padding: 9px 15px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; transition: 0.2s;
     }
+    .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: linear-gradient(90deg, var(--blue), var(--green)); color: #030712; }
     .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid rgba(255,255,255,0.18); }
     .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
     .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
-    .wrap { width: min(1260px, 94%); margin: 0 auto 70px; display: flex; flex-direction: column; gap: 22px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
-    .stat-card { padding: 20px; }
+    .wrap { width: min(1260px, 94%); margin: 0 auto 95px; display: flex; flex-direction: column; gap: 22px; position: relative; z-index: 20; }
+    .xmas-banner {
+      padding: 20px 24px;
+      border: 1px solid rgba(0,255,102,0.38);
+      background: linear-gradient(120deg, rgba(0,210,255,0.16), rgba(0,255,102,0.12), rgba(255,92,119,0.12)), rgba(10,18,30,0.65);
+    }
+    .lights { display: flex; gap: 10px; margin-bottom: 10px; }
+    .bulb { width: 10px; height: 10px; border-radius: 50%; animation: blink 1.5s infinite alternate; }
+    .bulb:nth-child(3n+1) { background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+    .bulb:nth-child(3n+2) { background: var(--green); box-shadow: 0 0 10px var(--green); animation-delay: 0.4s; }
+    .bulb:nth-child(3n) { background: var(--red); box-shadow: 0 0 10px var(--red); animation-delay: 0.8s; }
+    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .stat-card { padding: 20px; border-top: 3px solid var(--blue); }
     .stat-card small { color: #94a3b8; display: block; margin-bottom: 6px; }
-    .stat-card strong { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--green); }
+    .stat-card strong { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; color: var(--green); }
     .panel { padding: 24px; }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .item-row {
@@ -70,22 +94,58 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     input, textarea, select {
       width: 100%; padding: 10px 12px; border-radius: 10px;
-      background: rgba(3,7,18,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(3,7,18,0.86); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      font-family: inherit;
     }
     .slip-thumb { width: 120px; height: 78px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); margin-top: 6px; }
+
+    /* Chat Bot UI */
+    .bot-fab {
+      position: fixed; right: 22px; bottom: 22px; z-index: 90;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      color: #030712; border: none; font-size: 1.45rem; cursor: pointer;
+      box-shadow: 0 0 24px rgba(0,210,255,0.55);
+    }
+    .bot-drawer {
+      position: fixed; right: 22px; bottom: 92px; z-index: 95;
+      width: min(390px, 92vw); max-height: 74vh;
+      display: none; flex-direction: column; overflow: hidden;
+      border: 1px solid rgba(0,255,102,0.45);
+    }
+    .bot-drawer.open { display: flex; }
+    .bot-head {
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0,210,255,0.12); border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .bot-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .bot-chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; cursor: pointer;
+      background: rgba(255,255,255,0.07); color: var(--silver); border: 1px solid rgba(255,255,255,0.15);
+    }
+    .bot-messages {
+      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex: 1;
+    }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.85rem; line-height: 1.5; max-width: 88%; white-space: pre-line; }
+    .msg-bot { background: rgba(0,210,255,0.14); border: 1px solid rgba(0,210,255,0.3); align-self: flex-start; }
+    .msg-user { background: rgba(0,255,102,0.16); border: 1px solid rgba(0,255,102,0.35); align-self: flex-end; }
+    .bot-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.1); }
     .hidden { display: none !important; }
     @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+  <canvas id="dash-snow"></canvas>
+
   <header class="glass">
     <a class="brand" href="index.html">
-      <img src="assets/logo.jpeg" alt="BHODT Logo" />
+      <img src="assets/logo.jpeg" alt="BHODT Logo" onerror="this.src='logo.jpeg'" />
       <span>BHODT DASHBOARD</span>
     </a>
     <div class="nav-group">
       <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
       <a class="btn btn-ghost" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
+      <button class="btn btn-ghost btn-sm" onclick="toggleBot()"><i class="fa-solid fa-robot"></i> Bot</button>
       <button class="btn btn-danger btn-sm" onclick="logoutDemo()">
         <i class="fa-solid fa-right-from-bracket"></i> Logout
       </button>
@@ -93,9 +153,30 @@
   </header>
 
   <main class="wrap">
+    <section class="xmas-banner glass">
+      <div class="lights" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <h1 style="font-family:'Orbitron',sans-serif; font-size:clamp(1.25rem, 2.8vw, 1.9rem);">
+            <i class="fa-solid fa-snowflake" style="color:var(--blue);"></i> WINTER COMMAND DASHBOARD
+          </h1>
+          <p style="color:#cbd5e1; font-size:0.88rem; margin-top:4px;">
+            Track inbox alerts, bank slip orders, Christmas promo rules, or ask the BHODT Assistant Bot.
+          </p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="toggleBot()">
+          <i class="fa-solid fa-comments"></i> Ask BHODT Bot
+        </button>
+      </div>
+    </section>
+
     <section class="panel glass" id="guestNotice">
       <h2>Demo Session Not Found</h2>
-      <p style="color:#94a3b8; margin:8px 0 14px;">Login from the Store page (or use quick demo buttons below) to test Inbox, Orders & Admin Panel.</p>
+      <p style="color:#94a3b8; margin:8px 0 14px;">Login from the Store page or use quick demo buttons below. You can still chat with the Bot.</p>
       <div style="display:flex; flex-wrap:wrap; gap:10px;">
         <button class="btn btn-primary" onclick="quickLogin('user@bhodt.lk', 'user')">Demo User Login</button>
         <button class="btn btn-ghost" onclick="quickLogin('admin@bhodt.lk', 'admin')">Demo Admin Login</button>
@@ -105,7 +186,7 @@
 
     <section id="dashContent" class="hidden" style="display:flex; flex-direction:column; gap:22px;">
       <div class="stats">
-        <div class="stat-card glass"><small>Account</small><strong id="userEmailStat" style="font-size:1rem; color:#fff;">-</strong></div>
+        <div class="stat-card glass"><small>Account</small><strong id="userEmailStat" style="font-size:0.98rem; color:#fff;">-</strong></div>
         <div class="stat-card glass"><small>Role</small><strong id="userRoleStat" style="font-size:1.1rem; color:var(--blue);">user</strong></div>
         <div class="stat-card glass"><small>Unread Inbox</small><strong id="unreadStat">0</strong></div>
         <div class="stat-card glass"><small>My Orders</small><strong id="myOrdersStat">0</strong></div>
@@ -120,7 +201,7 @@
       </section>
 
       <section class="panel glass">
-        <h2 style="margin-bottom:14px;"><i class="fa-solid fa-receipt"></i> My Orders & Bank Slips</h2>
+        <h2 style="margin-bottom:14px;"><i class="fa-solid fa-receipt"></i> My Orders &amp; Bank Slips</h2>
         <div id="myOrdersList"></div>
       </section>
 
@@ -131,9 +212,10 @@
           <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
         </div>
         <div class="tabs">
-          <button class="btn btn-primary btn-sm" onclick="switchAdminTab('products')">Items & Discounts</button>
+          <button class="btn btn-primary btn-sm" onclick="switchAdminTab('products')">Items &amp; Discounts</button>
           <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('orders')">Review Slips</button>
-          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('broadcast')">Announcement & Email Log</button>
+          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('botkb')">Bot Knowledge (UI)</button>
+          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('broadcast')">Announcement &amp; Email Log</button>
         </div>
 
         <div id="adminTab-products">
@@ -147,7 +229,7 @@
               <option>Web UI</option>
             </select>
             <input id="pPrice" type="number" step="0.01" placeholder="Price (USD)" required />
-            <input id="pDiscount" type="number" min="0" max="90" placeholder="Discount %" value="0" />
+            <input id="pDiscount" type="number" min="0" max="90" placeholder="Discount % (40-90)" value="40" />
             <input id="pImg" placeholder="Image path (e.g. assets/products/tool.jpg)" style="grid-column:1/-1;" required />
             <textarea id="pAbout" placeholder="About this item..." rows="2" style="grid-column:1/-1;" required></textarea>
             <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Add Demo Item</button>
@@ -157,8 +239,23 @@
 
         <div id="adminTab-orders" class="hidden"></div>
 
+        <!-- Editable Bot Knowledge UI -->
+        <div id="adminTab-botkb" class="hidden">
+          <p style="color:#94a3b8; font-size:0.86rem; margin-bottom:12px;">
+            Add or edit what the BHODT Assistant Bot answers. Changes save immediately to browser storage.
+          </p>
+          <form id="addKbForm" class="row-2" style="margin-bottom:14px;">
+            <input id="kbTopic" placeholder="Topic / Title (e.g. Refund Policy)" required />
+            <input id="kbKeywords" placeholder="Keywords (comma separated, e.g. refund, return)" required />
+            <textarea id="kbAnswer" rows="2" placeholder="Bot reply text..." style="grid-column:1/-1;" required></textarea>
+            <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Save Bot Knowledge Entry</button>
+          </form>
+          <div id="adminBotKbList"></div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="resetBotKb()">Restore Default Bot Knowledge</button>
+        </div>
+
         <div id="adminTab-broadcast" class="hidden">
-          <textarea id="announcementInput" rows="3" placeholder="Update store banner & inbox notice..."></textarea>
+          <textarea id="announcementInput" rows="3" placeholder="Update store banner &amp; inbox notice..."></textarea>
           <button class="btn btn-primary" style="margin-top:10px;" onclick="publishDemoAnnouncement()">Publish Announcement</button>
           <hr style="margin:20px 0; border-color:rgba(255,255,255,0.1);" />
           <h3 style="margin-bottom:10px;">Demo Email Queue Log (Backend Pending)</h3>
@@ -171,38 +268,67 @@
     </section>
   </main>
 
+  <!-- Floating BHODT Assistant Chat Bot -->
+  <button class="bot-fab" onclick="toggleBot()" title="Ask BHODT Assistant">
+    <i class="fa-solid fa-robot"></i>
+  </button>
+
+  <aside class="bot-drawer glass" id="botDrawer">
+    <div class="bot-head">
+      <div>
+        <strong style="font-family:'Orbitron',sans-serif; font-size:0.88rem; color:var(--green);">BHODT ASSISTANT</strong>
+        <div style="font-size:0.72rem; color:#cbd5e1;">Ask anything about BHODT</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleBot()">✕</button>
+    </div>
+    <div class="bot-chips">
+      <button class="bot-chip" onclick="askBot('offers & promos')">Offers</button>
+      <button class="bot-chip" onclick="askBot('bank slip payment')">Payment</button>
+      <button class="bot-chip" onclick="askBot('team & founder')">Team</button>
+      <button class="bot-chip" onclick="askBot('contact whatsapp email')">Contact</button>
+      <button class="bot-chip" onclick="askBot('my orders & inbox')">Orders</button>
+    </div>
+    <div class="bot-messages" id="botMessages"></div>
+    <form class="bot-form" onsubmit="handleBotSubmit(event)">
+      <input id="botInput" placeholder="Ask about offers, team, slips..." autocomplete="off" />
+      <button class="btn btn-primary btn-sm" type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </aside>
+
   <script>
     const KEYS = {
       session: "bhodt_demo_session",
-      products: "bhodt_demo_products",
+      products: "bhodt_demo_products_xmas_v1",
       orders: "bhodt_demo_orders",
       inbox: "bhodt_demo_inbox",
       announcement: "bhodt_demo_announcement",
-      mailQueue: "bhodt_demo_mail_queue"
+      mailQueue: "bhodt_demo_mail_queue",
+      botKb: "bhodt_demo_bot_kb_v1"
     };
+
+    const DEFAULT_BOT_KB = [
+      { id: "kb-offers", topic: "Christmas Offers & Promos", keywords: ["offer", "offers", "promo", "discount", "sale", "40", "90", "xmas"], answer: "Christmas Sale is 40%–90% OFF. Extra promo codes: BHODTXMAS40 (40%), BLACKHAT60 (60%), SNOWDROP75 (75%), BHODT90VIP (90%)." },
+      { id: "kb-pay", topic: "Bank Slip & Checkout", keywords: ["pay", "payment", "bank", "slip", "card", "checkout"], answer: "Select Bank Transfer + Upload Slip in Store, copy demo bank details, upload JPG/PNG/WEBP (max 5MB), and wait for Admin review in Inbox. Card is Coming Soon." },
+      { id: "kb-team", topic: "Team & Leadership", keywords: ["team", "founder", "leader", "who", "bhodt", "mrx", "tiger"], answer: "BHODT (Est. 2025, Sri Lanka) is led by Founder BLACK HAT MRX and Second Leader BLACK TIGER, building Web, App, Game & Ethical Hacking tools." },
+      { id: "kb-contact", topic: "Contact Channels", keywords: ["contact", "whatsapp", "email", "github", "telegram", "tiktok"], answer: "Email: blackhatmrx45@gmail.com | WhatsApp: +94 72 433 2896 / +94 70 322 4891 | Handles: @blackhatmrx45." },
+      { id: "kb-admin", topic: "Admin Panel Controls", keywords: ["admin", "edit", "manage", "knowledge", "bot"], answer: "Demo Admins can add/delete items, set discounts, review bank slips, publish announcements, and edit Bot Knowledge directly from the UI." }
+    ];
 
     const readJson = (k, f) => {
       try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; }
       catch { return f; }
     };
     const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    if (!localStorage.getItem(KEYS.botKb)) writeJson(KEYS.botKb, DEFAULT_BOT_KB);
+
     const escapeHtml = (v = "") =>
       String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
     const pillClass = (s) => (s === "accepted" ? "pill-accepted" : s === "rejected" ? "pill-rejected" : "pill-pending");
 
-    function quickLogin(email, role) {
-      writeJson(KEYS.session, { email, role });
-      renderDashboard();
-    }
-
-    function logoutDemo() {
-      localStorage.removeItem(KEYS.session);
-      renderDashboard();
-    }
-
+    function quickLogin(email, role) { writeJson(KEYS.session, { email, role }); renderDashboard(); }
+    function logoutDemo() { localStorage.removeItem(KEYS.session); renderDashboard(); }
     function switchAdminTab(tab) {
-      ["products", "orders", "broadcast"].forEach((t) => {
+      ["products", "orders", "botkb", "broadcast"].forEach((t) => {
         document.getElementById(`adminTab-${t}`).classList.toggle("hidden", t !== tab);
       });
     }
@@ -210,10 +336,7 @@
     function pushInbox(email, title, message) {
       const inboxMap = readJson(KEYS.inbox, {});
       inboxMap[email] = inboxMap[email] || [];
-      inboxMap[email].unshift({
-        id: "MSG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-        title, message, read: false, time: new Date().toLocaleString()
-      });
+      inboxMap[email].unshift({ id: "MSG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), title, message, read: false, time: new Date().toLocaleString() });
       writeJson(KEYS.inbox, inboxMap);
     }
 
@@ -245,15 +368,14 @@
 
     function updateDiscount(id, val) {
       const products = readJson(KEYS.products, []);
-      const target = products.find((p) => p.id === id);
-      if (!target) return;
-      target.discount = Math.min(90, Math.max(0, Number(val || 0)));
+      const t = products.find((p) => p.id === id);
+      if (!t) return;
+      t.discount = Math.min(90, Math.max(0, Number(val || 0)));
       writeJson(KEYS.products, products);
     }
 
     function deleteProduct(id) {
-      const products = readJson(KEYS.products, []).filter((p) => p.id !== id);
-      writeJson(KEYS.products, products);
+      writeJson(KEYS.products, readJson(KEYS.products, []).filter((p) => p.id !== id));
       renderDashboard();
     }
 
@@ -263,16 +385,39 @@
       if (!order) return;
       order.status = status;
       writeJson(KEYS.orders, orders);
-
       const msg = status === "accepted"
         ? `Demo alert: Slip for "${order.itemName}" (${order.id}) was ACCEPTED.`
         : `Demo alert: Slip for "${order.itemName}" (${order.id}) was REJECTED.`;
-
       pushInbox(order.email, status === "accepted" ? "Slip Accepted" : "Slip Rejected", msg);
-
       const queue = readJson(KEYS.mailQueue, []);
       queue.unshift({ to: order.email, subject: `BHODT Demo: Slip ${status.toUpperCase()}`, body: msg, time: new Date().toLocaleString() });
       writeJson(KEYS.mailQueue, queue);
+      renderDashboard();
+    }
+
+    // Bot KB CRUD
+    document.getElementById("addKbForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const kb = readJson(KEYS.botKb, DEFAULT_BOT_KB);
+      const keywords = document.getElementById("kbKeywords").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+      kb.unshift({
+        id: "kb-" + Date.now(),
+        topic: document.getElementById("kbTopic").value.trim(),
+        keywords,
+        answer: document.getElementById("kbAnswer").value.trim()
+      });
+      writeJson(KEYS.botKb, kb);
+      e.target.reset();
+      renderDashboard();
+    });
+
+    function deleteKbEntry(id) {
+      writeJson(KEYS.botKb, readJson(KEYS.botKb, DEFAULT_BOT_KB).filter((x) => x.id !== id));
+      renderDashboard();
+    }
+
+    function resetBotKb() {
+      writeJson(KEYS.botKb, DEFAULT_BOT_KB);
       renderDashboard();
     }
 
@@ -281,11 +426,7 @@
       if (!text) return;
       localStorage.setItem(KEYS.announcement, text);
       const inboxMap = readJson(KEYS.inbox, {});
-      const emails = new Set([
-        ...Object.keys(inboxMap),
-        ...readJson(KEYS.orders, []).map((o) => o.email),
-        "user@bhodt.lk"
-      ]);
+      const emails = new Set([...Object.keys(inboxMap), ...readJson(KEYS.orders, []).map((o) => o.email), "user@bhodt.lk"]);
       emails.forEach((em) => pushInbox(em, "Admin Announcement", text));
       alert("Demo announcement saved & pushed to inboxes.");
       renderDashboard();
@@ -307,6 +448,70 @@
       renderDashboard();
     }
 
+    // Chat Bot Engine
+    function toggleBot() {
+      const drawer = document.getElementById("botDrawer");
+      drawer.classList.toggle("open");
+      if (drawer.classList.contains("open") && !document.getElementById("botMessages").children.length) {
+        appendBotMsg("bot", "Merry Christmas! Ask me about BHODT offers, promo codes, bank slips, orders, team, or contact info.");
+      }
+    }
+
+    function appendBotMsg(sender, text) {
+      const box = document.getElementById("botMessages");
+      const div = document.createElement("div");
+      div.className = `msg ${sender === "user" ? "msg-user" : "msg-bot"}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateBotReply(query) {
+      const q = query.toLowerCase();
+      const session = readJson(KEYS.session, null);
+      const orders = readJson(KEYS.orders, []);
+      const inbox = session ? (readJson(KEYS.inbox, {})[session.email] || []) : [];
+
+      if (q.includes("order") || q.includes("inbox") || q.includes("status")) {
+        if (!session) return "Login first to check your personal orders & inbox counts.";
+        const myOrders = orders.filter((o) => o.email === session.email);
+        const unread = inbox.filter((m) => !m.read).length;
+        return `Account: ${session.email} | Orders: ${myOrders.length} | Unread Inbox: ${unread}.`;
+      }
+
+      const kb = readJson(KEYS.botKb, DEFAULT_BOT_KB);
+      let best = null;
+      let bestScore = 0;
+      for (const entry of kb) {
+        let score = 0;
+        for (const kw of (entry.keywords || [])) {
+          if (q.includes(kw.toLowerCase())) score += 2;
+        }
+        if (q.includes((entry.topic || "").toLowerCase())) score += 3;
+        if (score > bestScore) { bestScore = score; best = entry; }
+      }
+      if (best && bestScore > 0) return `${best.topic}: ${best.answer}`;
+
+      const ann = localStorage.getItem(KEYS.announcement);
+      return ann
+        ? `Current Notice: ${ann}\nTip: Admins can add custom answers under Bot Knowledge (UI).`
+        : "I didn't find an exact match. Try asking about offers, promo codes, bank slips, team, orders, or contact.";
+    }
+
+    function askBot(text) {
+      appendBotMsg("user", text);
+      appendBotMsg("bot", generateBotReply(text));
+    }
+
+    function handleBotSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("botInput");
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = "";
+      askBot(val);
+    }
+
     function renderDashboard() {
       const session = readJson(KEYS.session, null);
       if (!session) {
@@ -323,32 +528,14 @@
       const inbox = (readJson(KEYS.inbox, {})[session.email]) || [];
       document.getElementById("unreadStat").textContent = String(inbox.filter((m) => !m.read).length);
       document.getElementById("inboxList").innerHTML = inbox.length
-        ? inbox.map((m) => `
-            <div class="item-row ${m.read ? "" : "unread"}">
-              <div>
-                <strong>${escapeHtml(m.title)}</strong>
-                <p style="color:#cbd5e1; font-size:0.88rem; margin-top:4px;">${escapeHtml(m.message)}</p>
-                <small style="color:#64748b;">${escapeHtml(m.time || "")}</small>
-              </div>
-              <span class="pill ${m.read ? "pill-accepted" : "pill-pending"}">${m.read ? "Read" : "New"}</span>
-            </div>
-          `).join("")
+        ? inbox.map((m) => `<div class="item-row ${m.read ? "" : "unread"}"><div><strong>${escapeHtml(m.title)}</strong><p style="color:#cbd5e1; font-size:0.88rem; margin-top:4px;">${escapeHtml(m.message)}</p><small style="color:#64748b;">${escapeHtml(m.time || "")}</small></div><span class="pill ${m.read ? "pill-accepted" : "pill-pending"}">${m.read ? "Read" : "New"}</span></div>`).join("")
         : `<p style="color:#94a3b8;">No inbox alerts yet.</p>`;
 
       const orders = readJson(KEYS.orders, []);
       const myOrders = orders.filter((o) => o.email === session.email);
       document.getElementById("myOrdersStat").textContent = String(myOrders.length);
       document.getElementById("myOrdersList").innerHTML = myOrders.length
-        ? myOrders.map((o) => `
-            <div class="item-row">
-              <div>
-                <strong>${escapeHtml(o.itemName)}</strong> (${escapeHtml(o.id)}) — $${Number(o.paidAmount).toFixed(2)}
-                ${o.referenceId ? `<br><small style="color:#94a3b8;">Ref: ${escapeHtml(o.referenceId)}</small>` : ""}
-                ${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" alt="Slip" />` : ""}
-              </div>
-              <span class="pill ${pillClass(o.status)}">${escapeHtml(o.status)}</span>
-            </div>
-          `).join("")
+        ? myOrders.map((o) => `<div class="item-row"><div><strong>${escapeHtml(o.itemName)}</strong> (${escapeHtml(o.id)}) — $${Number(o.paidAmount).toFixed(2)}${o.promoCode ? ` • Promo: ${escapeHtml(o.promoCode)}` : ""}${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" alt="Slip" />` : ""}</div><span class="pill ${pillClass(o.status)}">${escapeHtml(o.status)}</span></div>`).join("")
         : `<p style="color:#94a3b8;">No orders yet.</p>`;
 
       const isAdmin = session.role === "admin";
@@ -356,37 +543,41 @@
       if (!isAdmin) return;
 
       const products = readJson(KEYS.products, []);
-      document.getElementById("adminProductsList").innerHTML = products.map((p) => `
-        <div class="item-row">
-          <div><strong>${escapeHtml(p.name)}</strong> — $${Number(p.price).toFixed(2)}</div>
-          <div style="display:flex; gap:8px;">
-            <input type="number" min="0" max="90" value="${Number(p.discount || 0)}" style="width:80px;" onchange="updateDiscount('${p.id}', this.value)" />
-            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Remove</button>
-          </div>
-        </div>
-      `).join("");
+      document.getElementById("adminProductsList").innerHTML = products.map((p) => `<div class="item-row"><div><strong>${escapeHtml(p.name)}</strong> — $${Number(p.price).toFixed(2)}</div><div style="display:flex; gap:8px;"><input type="number" min="0" max="90" value="${Number(p.discount || 0)}" style="width:80px;" onchange="updateDiscount('${p.id}', this.value)" /><button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Remove</button></div></div>`).join("");
 
       document.getElementById("adminTab-orders").innerHTML = orders.length
-        ? orders.map((o) => `
-            <div class="item-row">
-              <div style="font-size:0.88rem;">
-                <strong>${escapeHtml(o.email)}</strong> — ${escapeHtml(o.itemName)} ($${Number(o.paidAmount).toFixed(2)})
-                <span class="pill ${pillClass(o.status)}" style="margin-left:6px;">${escapeHtml(o.status)}</span>
-                ${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" alt="Slip" />` : ""}
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button class="btn btn-primary btn-sm" onclick="reviewDemoOrder('${o.id}','accepted')">Accept</button>
-                <button class="btn btn-danger btn-sm" onclick="reviewDemoOrder('${o.id}','rejected')">Reject</button>
-              </div>
-            </div>
-          `).join("")
+        ? orders.map((o) => `<div class="item-row"><div style="font-size:0.88rem;"><strong>${escapeHtml(o.email)}</strong> — ${escapeHtml(o.itemName)} ($${Number(o.paidAmount).toFixed(2)})<span class="pill ${pillClass(o.status)}" style="margin-left:6px;">${escapeHtml(o.status)}</span>${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" alt="Slip" />` : ""}</div><div style="display:flex; gap:8px;"><button class="btn btn-primary btn-sm" onclick="reviewDemoOrder('${o.id}','accepted')">Accept</button><button class="btn btn-danger btn-sm" onclick="reviewDemoOrder('${o.id}','rejected')">Reject</button></div></div>`).join("")
         : `<p style="color:#94a3b8;">No submitted slips yet.</p>`;
+
+      const kb = readJson(KEYS.botKb, DEFAULT_BOT_KB);
+      document.getElementById("adminBotKbList").innerHTML = kb.map((k) => `<div class="item-row"><div style="max-width:76%;"><strong>${escapeHtml(k.topic)}</strong><br><small style="color:var(--blue);">Keywords: ${escapeHtml((k.keywords || []).join(", "))}</small><p style="color:#cbd5e1; font-size:0.85rem; margin-top:4px;">${escapeHtml(k.answer)}</p></div><button class="btn btn-danger btn-sm" onclick="deleteKbEntry('${k.id}')">Delete</button></div>`).join("");
 
       const queue = readJson(KEYS.mailQueue, []);
       document.getElementById("emailQueueLog").innerHTML = queue.length
         ? queue.map((q) => `<div class="item-row"><div><strong>${escapeHtml(q.subject)}</strong> → ${escapeHtml(q.to)}<p style="color:#94a3b8; font-size:0.85rem;">${escapeHtml(q.body)}</p></div></div>`).join("")
         : `<p style="color:#94a3b8;">No queued demo emails.</p>`;
     }
+
+    // Gentle Christmas snowfall
+    const snowCanvas = document.getElementById("dash-snow");
+    const snowCtx = snowCanvas.getContext("2d");
+    const resizeSnow = () => { snowCanvas.width = window.innerWidth; snowCanvas.height = window.innerHeight; };
+    resizeSnow();
+    window.addEventListener("resize", resizeSnow);
+    const flakes = Array.from({ length: 65 }, () => ({
+      x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+      r: Math.random() * 2.1 + 0.9, vy: Math.random() * 0.6 + 0.3, phase: Math.random() * Math.PI * 2, a: Math.random() * 0.5 + 0.25
+    }));
+    (function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of flakes) {
+        f.phase += 0.012; f.y += f.vy; f.x += Math.sin(f.phase) * 0.4;
+        if (f.y > snowCanvas.height + 10) { f.y = -10; f.x = Math.random() * snowCanvas.width; }
+        snowCtx.fillStyle = `rgba(232,248,255,${f.a})`;
+        snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill();
+      }
+      requestAnimationFrame(drawSnow);
+    })();
 
     renderDashboard();
   </script>
