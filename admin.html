@@ -1,1 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHODT 2027 | Admin Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #050811;
+      --blue: #00d2ff;
+      --green: #00ff66;
+      --silver: #e2e8f0;
+      --glass: rgba(9, 16, 28, 0.8);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      padding: 22px 16px 52px;
+      overflow-x: hidden;
+    }
+    .page-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.22; pointer-events: none; z-index: 0; }
+    .page-scrim {
+      position: fixed; inset: 0; z-index: 1;
+      background: radial-gradient(circle at 80% 10%, rgba(0, 210, 255, 0.18), transparent 45%),
+                  linear-gradient(180deg, rgba(5, 8, 17, 0.82) 0%, rgba(5, 8, 17, 0.96) 100%);
+    }
+    .wrap { position: relative; z-index: 5; max-width: 1220px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 20px; border-radius: 20px; background: var(--glass);
+      border: 1px solid rgba(0, 210, 255, 0.25); backdrop-filter: blur(16px); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--green); }
+    .brand-title { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; }
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 13px; font-weight: 600; font-size: 0.82rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--green)); color: #030712; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid rgba(255,255,255,0.16); }
+    .btn-ok { background: rgba(0, 255, 102, 0.18); color: var(--green); border: 1px solid rgba(0, 255, 102, 0.4); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.38); }
 
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat { padding: 16px; border-radius: 18px; background: var(--glass); border: 1px solid rgba(255,255,255,0.12); }
+    .stat-num { font-family: 'Orbitron', sans-serif; font-size: 1.35rem; color: var(--green); }
+    .muted { color: #94a3b8; font-size: 0.81rem; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab { padding: 9px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(9,16,28,0.7); color: #cbd5e1; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .tab.active { background: linear-gradient(90deg, rgba(0,210,255,0.28), rgba(0,255,102,0.22)); color: #fff; border-color: var(--blue); }
+
+    .panel { border-radius: 22px; padding: 20px; background: var(--glass); border: 1px solid rgba(0,210,255,0.22); backdrop-filter: blur(18px); margin-bottom: 18px; }
+    .panel-title { font-family: 'Orbitron', sans-serif; font-size: 0.98rem; color: var(--blue); margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .row-card {
+      padding: 14px; border-radius: 15px; background: rgba(3, 7, 18, 0.78);
+      border: 1px solid rgba(255,255,255,0.11); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    .row-meta { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; border: 1px solid var(--blue); }
+    .pill { font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(0,210,255,0.15); color: var(--blue); text-transform: uppercase; }
+    .pill.approved, .pill.active { background: rgba(0,255,102,0.18); color: var(--green); }
+    .pill.rejected, .pill.blocked { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+    input, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 12px; margin-bottom: 10px;
+      background: rgba(3,7,18,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.16); font-family: inherit; font-size: 0.88rem;
+    }
+    .msg { font-size: 0.84rem; min-height: 20px; margin-top: 8px; }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <img class="page-bg" src="cover.jpeg" alt="BHODT BG" onerror="this.style.display='none'" />
+  <div class="page-scrim"></div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="logo.jpeg" alt="BHODT" onerror="this.src='assets/logo.jpeg'" />
+        <div>
+          <div class="brand-title">BHODT ADMIN BOARD</div>
+          <div class="muted" id="adminStatus">Checking admin role...</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+        <a class="btn btn-ghost" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
+        <a class="btn btn-ghost" href="dashboard.html"><i class="fa-solid fa-id-card"></i> Dashboard</a>
+        <button class="btn btn-danger" id="logoutBtn" type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </header>
+
+    <div id="adminWorkspace" class="hidden">
+      <section class="stats">
+        <div class="stat"><div class="muted">Pending Slips</div><div class="stat-num" id="statPending">0</div></div>
+        <div class="stat"><div class="muted">Approved Orders</div><div class="stat-num" id="statApproved">0</div></div>
+        <div class="stat"><div class="muted">Registered Users</div><div class="stat-num" id="statUsers">0</div></div>
+        <div class="stat"><div class="muted">Auth / Activity Logs</div><div class="stat-num" id="statLogs">0</div></div>
+      </section>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="orders" onclick="switchPanel('orders')">Orders &amp; Slips</button>
+        <button class="tab" data-tab="users" onclick="switchPanel('users')">Users &amp; Roles</button>
+        <button class="tab" data-tab="logs" onclick="switchPanel('logs')">Auth Logs</button>
+        <button class="tab" data-tab="content" onclick="switchPanel('content')">Products, Promos, Bot &amp; Broadcast</button>
+      </div>
+
+      <!-- ORDERS -->
+      <section class="panel" id="panel-orders">
+        <h2 class="panel-title"><i class="fa-solid fa-receipt"></i> Orders &amp; Bank Slips</h2>
+        <div class="stack" id="ordersBox"><p class="muted">Loading orders...</p></div>
+      </section>
+
+      <!-- USERS -->
+      <section class="panel hidden" id="panel-users">
+        <h2 class="panel-title"><i class="fa-solid fa-users"></i> Members &amp; Account IDs</h2>
+        <div class="stack" id="usersBox"><p class="muted">Loading users...</p></div>
+      </section>
+
+      <!-- LOGS -->
+      <section class="panel hidden" id="panel-logs">
+        <h2 class="panel-title"><i class="fa-solid fa-terminal"></i> Real-Time Auth &amp; Activity Logs</h2>
+        <div class="stack" id="logsBox"><p class="muted">Loading logs...</p></div>
+      </section>
+
+      <!-- CONTENT -->
+      <section class="panel hidden" id="panel-content">
+        <div class="grid-2">
+          <div>
+            <h2 class="panel-title"><i class="fa-solid fa-box-open"></i> Add / Update Product</h2>
+            <form onsubmit="saveProduct(event)">
+              <input id="prodName" type="text" placeholder="Tool / Package Name" required />
+              <input id="prodPrice" type="number" min="0" placeholder="Price (LKR)" required />
+              <input id="prodDesc" type="text" placeholder="Short description" required />
+              <input id="prodImg" type="file" accept="image/jpeg,image/png,image/webp" />
+              <button class="btn btn-primary" type="submit" style="width:100%;">Save Product</button>
+            </form>
+            <div class="stack" id="productsBox" style="margin-top:12px; max-height:220px;"></div>
+          </div>
+
+          <div>
+            <h2 class="panel-title"><i class="fa-solid fa-bullhorn"></i> Broadcast Announcement</h2>
+            <form onsubmit="sendBroadcast(event)">
+              <input id="annTitle" type="text" placeholder="Announcement Title" required />
+              <textarea id="annBody" rows="3" placeholder="Message for all users (Inbox + Mail Queue)" required></textarea>
+              <button class="btn btn-primary" type="submit" style="width:100%;">Broadcast to All Users</button>
+            </form>
+
+            <h2 class="panel-title" style="margin-top:18px;"><i class="fa-solid fa-ticket"></i> Promo Code</h2>
+            <form onsubmit="savePromo(event)" style="display:flex; gap:8px;">
+              <input id="promoCode" type="text" placeholder="CODE (e.g. BHODT20)" style="margin-bottom:0;" required />
+              <input id="promoPct" type="number" min="1" max="100" placeholder="%" style="max-width:95px; margin-bottom:0;" required />
+              <button class="btn btn-ok" type="submit">Save</button>
+            </form>
+
+            <h2 class="panel-title" style="margin-top:18px;"><i class="fa-solid fa-robot"></i> Chat Bot Knowledge</h2>
+            <form onsubmit="saveBotEntry(event)">
+              <input id="botQ" type="text" placeholder="Question / keyword" required />
+              <input id="botA" type="text" placeholder="Bot reply" required />
+              <button class="btn btn-ghost" type="submit" style="width:100%;">Add Bot Entry</button>
+            </form>
+          </div>
+        </div>
+        <p class="msg" id="contentMsg"></p>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      COLLECTIONS,
+      observeAuthAndProfile,
+      uploadImageToStorage,
+      pushInboxMessage,
+      enqueueEmail,
+      broadcastAnnouncement,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      signOut
+    } from "./js/firebase-config.js";
+
+    const unsubs = [];
+    let usersMap = new Map();
+
+    function esc(s = "") {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function setContentMsg(text, color = "#cbd5e1") {
+      const el = document.getElementById("contentMsg");
+      el.style.color = color;
+      el.textContent = text;
+    }
+
+    window.switchPanel = (name) => {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+      ["orders", "users", "logs", "content"].forEach((k) => {
+        document.getElementById(`panel-${k}`).classList.toggle("hidden", k !== name);
+      });
+    };
+
+    function startStreams() {
+      unsubs.push(onSnapshot(query(collection(db, COLLECTIONS.orders), orderBy("createdAt", "desc")), (snap) => {
+        let pending = 0, approved = 0;
+        const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        rows.forEach((r) => {
+          if (r.status === "pending") pending++;
+          if (r.status === "approved") approved++;
+        });
+        document.getElementById("statPending").textContent = String(pending);
+        document.getElementById("statApproved").textContent = String(approved);
+
+        const box = document.getElementById("ordersBox");
+        if (!rows.length) return (box.innerHTML = `<p class="muted">No orders yet.</p>`);
+        box.innerHTML = rows.map((o) => {
+          const st = String(o.status || "pending").toLowerCase();
+          return `
+            <div class="row-card">
+              <div>
+                <strong>${esc(o.orderId || o.id)}</strong> <span class="pill ${esc(st)}">${esc(st)}</span>
+                <div class="muted">${esc(o.productName || o.productId || "-")} • LKR ${Number(o.amount || 0)}</div>
+                <div class="muted">Account ID: <strong>${esc(o.memberId || "-")}</strong> • ${esc(o.email || "")}</div>
+                ${o.slipUrl ? `<a href="${esc(o.slipUrl)}" target="_blank" rel="noopener" style="color:var(--blue); font-size:0.8rem;">Open Bank Slip</a>` : ""}
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button class="btn btn-ok" onclick="decideOrder('${o.id}', 'approved')"><i class="fa-solid fa-check"></i> Approve</button>
+                <button class="btn btn-danger" onclick="decideOrder('${o.id}', 'rejected')"><i class="fa-solid fa-xmark"></i> Reject</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }));
+
+      unsubs.push(onSnapshot(collection(db, COLLECTIONS.users), (snap) => {
+        usersMap = new Map();
+        const rows = snap.docs.map((d) => {
+          const data = { id: d.id, ...d.data() };
+          usersMap.set(d.id, data);
+          return data;
+        });
+        document.getElementById("statUsers").textContent = String(rows.length);
+        const box = document.getElementById("usersBox");
+        box.innerHTML = rows.map((u) => {
+          const st = String(u.status || "active").toLowerCase();
+          return `
+            <div class="row-card">
+              <div class="row-meta">
+                <img class="avatar" src="${esc(u.photoURL || "logo.jpeg")}" alt="avatar" onerror="this.src='logo.jpeg'" />
+                <div>
+                  <strong>${esc(u.firstName || "")} ${esc(u.lastName || "")}</strong>
+                  <span class="pill ${esc(st)}">${esc(u.role || "user")} • ${esc(st)}</span>
+                  <div class="muted">ID: <strong>${esc(u.memberId || "-")}</strong> • ${esc(u.email || "")}</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button class="btn btn-ghost" onclick="toggleRole('${u.id}', '${u.role === "admin" ? "user" : "admin"}')">
+                  Make ${u.role === "admin" ? "User" : "Admin"}
+                </button>
+                <button class="btn btn-danger" onclick="toggleBlock('${u.id}', '${st === "blocked" ? "active" : "blocked"}')">
+                  ${st === "blocked" ? "Unblock" : "Block"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, COLLECTIONS.authLogs), orderBy("createdAt", "desc")), (snap) => {
+        document.getElementById("statLogs").textContent = String(snap.size);
+        const box = document.getElementById("logsBox");
+        if (snap.empty) return (box.innerHTML = `<p class="muted">No auth logs yet.</p>`);
+        box.innerHTML = snap.docs.slice(0, 80).map((d) => {
+          const l = d.data();
+          const memberId = l.uid ? (usersMap.get(l.uid)?.memberId || "") : "";
+          return `
+            <div class="row-card">
+              <div>
+                <strong>${esc(l.action || "event")}</strong> <span class="pill">${esc(l.provider || "password")}</span>
+                <div class="muted">${esc(l.email || "")} ${memberId ? `• ID: ${esc(memberId)}` : ""}</div>
+                ${l.note ? `<div class="muted">${esc(l.note)}</div>` : ""}
+              </div>
+              <span class="pill ${l.ok ? "approved" : "rejected"}">${l.ok ? "OK" : "FAIL"}</span>
+            </div>
+          `;
+        }).join("");
+      }));
+
+      unsubs.push(onSnapshot(collection(db, COLLECTIONS.products), (snap) => {
+        const box = document.getElementById("productsBox");
+        if (snap.empty) return (box.innerHTML = `<p class="muted">No products yet.</p>`);
+        box.innerHTML = snap.docs.map((d) => {
+          const p = d.data();
+          return `
+            <div class="row-card">
+              <div><strong>${esc(p.name || d.id)}</strong> <span class="muted">LKR ${Number(p.price || 0)}</span></div>
+              <button class="btn btn-danger" onclick="deleteProduct('${d.id}')">Delete</button>
+            </div>
+          `;
+        }).join("");
+      }));
+    }
+
+    window.decideOrder = async (orderIdDoc, nextStatus) => {
+      const refDoc = doc(db, COLLECTIONS.orders, orderIdDoc);
+      await updateDoc(refDoc, { status: nextStatus, reviewedAt: serverTimestamp() });
+      const snap = await (await import("./js/firebase-config.js")).getDoc(refDoc);
+      const o = snap.data();
+      if (o?.uid) {
+        const title = nextStatus === "approved" ? "Payment Approved" : "Payment Rejected";
+        const body = `Order ${o.orderId || orderIdDoc} (Account ID: ${o.memberId || "-"}) was ${nextStatus}.`;
+        await pushInboxMessage(o.uid, { title, message: body });
+        if (o.email) await enqueueEmail({ to: o.email, subject: title, body, meta: { orderId: o.orderId || orderIdDoc } });
+      }
+    };
+
+    window.toggleRole = (uid, role) => updateDoc(doc(db, COLLECTIONS.users, uid), { role });
+    window.toggleBlock = (uid, status) => updateDoc(doc(db, COLLECTIONS.users, uid), { status });
+
+    window.saveProduct = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value || 0);
+      const desc = document.getElementById("prodDesc").value.trim();
+      const file = document.getElementById("prodImg").files?.[0];
+      setContentMsg("Saving product...", "#00d2ff");
+      try {
+        let imageUrl = "";
+        if (file) imageUrl = (await uploadImageToStorage("products", file)).url;
+        await addDoc(collection(db, COLLECTIONS.products), { name, price, description: desc, imageUrl, createdAt: serverTimestamp() });
+        e.target.reset();
+        setContentMsg("Product saved!", "#00ff66");
+      } catch (err) {
+        setContentMsg(err?.message || "Failed to save product.", "#fca5a5");
+      }
+    };
+
+    window.deleteProduct = (id) => deleteDoc(doc(db, COLLECTIONS.products, id));
+
+    window.sendBroadcast = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("annTitle").value.trim();
+      const body = document.getElementById("annBody").value.trim();
+      setContentMsg("Broadcasting...", "#00d2ff");
+      try {
+        await broadcastAnnouncement({ title, body });
+        e.target.reset();
+        setContentMsg("Broadcast sent to Inbox & Mail Queue!", "#00ff66");
+      } catch (err) {
+        setContentMsg(err?.message || "Broadcast failed.", "#fca5a5");
+      }
+    };
+
+    window.savePromo = async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("promoCode").value.trim().toUpperCase();
+      const discountPercent = Number(document.getElementById("promoPct").value || 0);
+      await setDoc(doc(db, COLLECTIONS.promos, code), { code, discountPercent, active: true, updatedAt: serverTimestamp() });
+      e.target.reset();
+      setContentMsg(`Promo ${code} saved!`, "#00ff66");
+    };
+
+    window.saveBotEntry = async (e) => {
+      e.preventDefault();
+      const question = document.getElementById("botQ").value.trim();
+      const answer = document.getElementById("botA").value.trim();
+      await addDoc(collection(db, COLLECTIONS.botKnowledge), { question, answer, createdAt: serverTimestamp() });
+      e.target.reset();
+      setContentMsg("Bot knowledge added!", "#00ff66");
+    };
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      unsubs.forEach((fn) => fn());
+      await signOut(auth).catch(() => {});
+      window.location.href = "login.html";
+    });
+
+    observeAuthAndProfile((user, profile) => {
+      if (!user) return (window.location.href = "login.html");
+      if (profile?.role !== "admin" || profile?.status === "blocked") {
+        document.getElementById("adminStatus").textContent = "Admin access denied. Redirecting...";
+        return setTimeout(() => (window.location.href = "dashboard.html"), 700);
+      }
+      document.getElementById("adminStatus").textContent = `Admin: ${profile.email || user.email}`;
+      document.getElementById("adminWorkspace").classList.remove("hidden");
+      if (!unsubs.length) startStreams();
+    });
+  </script>
+</body>
+</html>
