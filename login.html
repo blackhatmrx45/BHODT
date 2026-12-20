@@ -3,470 +3,346 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In | BHODT 2027</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
+  <title>BHODT 2027 | Login & Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
-      --bg: #05070c;
-      --surface: rgba(14, 19, 30, 0.78);
-      --surface-strong: rgba(19, 26, 40, 0.92);
-      --border: rgba(255, 255, 255, 0.1);
-      --border-focus: rgba(0, 210, 255, 0.65);
+      --bg: #050811;
       --blue: #00d2ff;
       --green: #00ff66;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --danger: #f87171;
+      --silver: #e2e8f0;
+      --card-glass: rgba(9, 16, 28, 0.76);
+      --border: rgba(0, 210, 255, 0.34);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(0, 210, 255, 0.1), transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(0, 255, 102, 0.08), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
+      background-color: var(--bg);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
       overflow-x: hidden;
     }
 
-    /* Static Logo Watermark Background (No Animation) */
-    .bg-logo-mark {
+    /* Static Page Background Image */
+    .page-bg-img {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      filter: saturate(1.15) contrast(1.06);
+    }
+
+    .page-bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(0, 210, 255, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(0, 255, 102, 0.16), transparent 48%),
+        linear-gradient(180deg, rgba(5, 8, 17, 0.76) 0%, rgba(5, 8, 17, 0.88) 100%);
+    }
+
+    /* Minimal Corner Actions (No Nav Bar / No Dashboard Button) */
+    .top-corner {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
       display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
-      z-index: 0;
+      gap: 7px;
+      text-decoration: none;
+      transition: 0.22s ease;
+      font-family: inherit;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      color: #030712;
+      box-shadow: 0 8px 24px rgba(0, 210, 255, 0.28);
+    }
+    .btn-ghost {
+      background: rgba(9, 16, 28, 0.78);
+      color: var(--silver);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+    }
+    .btn-google {
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 8px 13px;
+      font-size: 0.82rem;
     }
 
-    .bg-logo-mark img {
-      width: min(620px, 82vw);
-      height: min(620px, 82vw);
-      object-fit: cover;
-      border-radius: 50%;
-      opacity: 0.07;
-      filter: saturate(0.85) contrast(1.1);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    /* 2027 Clean Spatial Shell */
+    /* 2027 Glass Auth Card with Inner BG Image */
     .auth-shell {
       position: relative;
-      z-index: 2;
-      width: min(920px, 100%);
-      display: grid;
-      grid-template-columns: 0.92fr 1.08fr;
-      background: var(--surface);
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
-      border: 1px solid var(--border);
-      border-radius: 28px;
+      z-index: 5;
+      width: min(530px, 100%);
+      border-radius: 26px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.7), rgba(255, 255, 255, 0.15), rgba(0, 255, 102, 0.65));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .auth-card {
+      position: relative;
       overflow: hidden;
-      box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-radius: 25px;
+      background: var(--card-glass);
+      backdrop-filter: blur(18px);
     }
 
-    /* Left Brand Panel */
-    .brand-panel {
-      padding: 40px 34px;
-      background: linear-gradient(160deg, rgba(0, 210, 255, 0.08) 0%, rgba(5, 7, 12, 0.65) 100%);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 28px;
-    }
-
-    .brand-logo-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-logo-wrap img {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
+    .card-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border: 1px solid rgba(0, 255, 102, 0.45);
-      box-shadow: 0 0 24px rgba(0, 210, 255, 0.25);
+      object-position: center;
+      opacity: 0.28;
+      z-index: 0;
+      pointer-events: none;
     }
 
-    .brand-logo-wrap h2 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.25rem;
-      letter-spacing: 1.2px;
+    .card-content {
+      position: relative;
+      z-index: 1;
+      padding: 30px 26px 26px;
+      background: linear-gradient(180deg, rgba(6, 11, 22, 0.72) 0%, rgba(9, 16, 28, 0.88) 100%);
     }
 
-    .brand-logo-wrap span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .brand-copy h1 {
-      font-size: clamp(1.65rem, 2.8vw, 2.15rem);
-      font-weight: 700;
-      line-height: 1.2;
-      margin-bottom: 12px;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-copy p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.65;
-    }
-
-    .feature-pills {
+    .brand-head {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-
-    .pill-item {
-      display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+      margin-bottom: 18px;
     }
 
-    .pill-item i {
+    .brand-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 2px solid var(--green);
+      box-shadow: 0 0 24px rgba(0, 210, 255, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .edition-pill {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
       color: var(--green);
-      font-size: 0.95rem;
-    }
-
-    .quick-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .mini-link {
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-decoration: none;
-      padding: 7px 12px;
+      background: rgba(0, 255, 102, 0.1);
+      border: 1px solid rgba(0, 255, 102, 0.35);
+      padding: 3px 11px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      transition: 0.2s;
+      margin-bottom: 8px;
+      font-weight: 700;
     }
 
-    .mini-link:hover {
-      color: #fff;
-      border-color: var(--blue);
-      background: rgba(0, 210, 255, 0.1);
+    .title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #ffffff, var(--blue), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    /* Right Form Panel */
-    .form-panel {
-      padding: 38px 36px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+    .sub {
+      color: #cbd5e1;
+      font-size: 0.83rem;
+      margin-top: 4px;
     }
 
-    .segmented {
+    .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      padding: 4px;
-      background: rgba(3, 6, 12, 0.85);
-      border: 1px solid var(--border);
+      gap: 6px;
+      padding: 5px;
       border-radius: 14px;
-      margin-bottom: 24px;
+      background: rgba(3, 7, 18, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
     }
 
-    .seg-btn {
-      padding: 10px;
-      border: none;
+    .tab-btn {
+      padding: 9px;
       border-radius: 10px;
+      border: none;
       background: transparent;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.88rem;
+      color: #94a3b8;
+      font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
     }
 
-    .seg-btn.active {
-      background: linear-gradient(90deg, rgba(0, 210, 255, 0.22), rgba(0, 255, 102, 0.18));
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(0, 210, 255, 0.28), rgba(0, 255, 102, 0.22));
       color: #fff;
-      border: 1px solid rgba(0, 210, 255, 0.35);
+      box-shadow: inset 0 0 0 1px rgba(0, 210, 255, 0.45);
     }
 
-    .field-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-
-    .field input {
+    input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 12px 13px;
       border-radius: 12px;
-      background: var(--surface-strong);
-      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      background: rgba(3, 7, 18, 0.78);
       color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: inherit;
       font-size: 0.9rem;
       outline: none;
       transition: 0.2s;
-      font-family: inherit;
     }
 
-    .field input:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.16);
     }
 
-    .btn-submit {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, var(--blue), var(--green));
-      color: #030712;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: 0.2s;
-    }
-
-    .btn-submit:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.06);
-    }
-
-    .demo-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .btn-ghost {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: #e2e8f0;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-ghost:hover {
-      border-color: rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .verify-card {
+    .verify-box {
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(0, 210, 255, 0.28);
-      background: rgba(0, 210, 255, 0.06);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      background: rgba(0, 210, 255, 0.1);
+      border: 1px solid rgba(0, 210, 255, 0.32);
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      font-size: 0.82rem;
-    }
-
-    .btn-google {
-      padding: 8px 13px;
-      border: none;
-      border-radius: 10px;
-      background: #fff;
-      color: #0f172a;
-      font-weight: 600;
-      font-size: 0.8rem;
-      cursor: pointer;
-      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      white-space: nowrap;
+      gap: 8px;
+      font-size: 0.82rem;
     }
 
     .status-msg {
-      margin-top: 12px;
       font-size: 0.84rem;
-      text-align: center;
       min-height: 20px;
+      margin-top: 10px;
+      text-align: center;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    @media (max-width: 780px) {
-      .auth-shell {
-        grid-template-columns: 1fr;
-      }
-      .brand-panel {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        padding: 28px 24px;
-      }
-      .form-panel {
-        padding: 28px 22px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .field-grid {
-        grid-template-columns: 1fr;
-      }
+    .hidden { display: none !important; }
+    @media (max-width: 540px) {
+      .row-2 { grid-template-columns: 1fr; }
+      .card-content { padding: 24px 18px 20px; }
     }
   </style>
 </head>
 <body>
-  <!-- Static Logo Background (No Animation) -->
-  <div class="bg-logo-mark" aria-hidden="true">
-    <img src="logo.jpeg" alt="" onerror="this.src='assets/logo.jpeg'" />
+  <!-- Page Background Image (No Animation) -->
+  <img
+    class="page-bg-img"
+    src="cover.jpeg"
+    alt="BHODT Background"
+    data-fallbacks='["assets/cover.jpeg","coverbg.jpeg","assets/coverbg.jpeg","logo.jpeg"]'
+    onerror="cycleImage(this)"
+  />
+  <div class="page-bg-scrim"></div>
+
+  <div class="top-corner">
+    <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+    <a class="btn btn-ghost" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
   </div>
 
   <main class="auth-shell">
-    <!-- Left Info Column -->
-    <section class="brand-panel">
-      <div>
-        <div class="brand-logo-wrap">
-          <img src="logo.jpeg" alt="BHODT Logo" onerror="this.src='assets/logo.jpeg'" />
-          <div>
-            <h2>BHODT</h2>
-            <span>Black Hat Official Developing Team</span>
-          </div>
+    <section class="auth-card">
+      <!-- Glass Box Background Image -->
+      <img
+        class="card-bg-img"
+        src="cover.jpeg"
+        alt="BHODT Card Cover"
+        data-fallbacks='["assets/cover.jpeg","coverbg.jpeg","assets/coverbg.jpeg","logo.jpeg"]'
+        onerror="cycleImage(this)"
+      />
+
+      <div class="card-content">
+        <div class="brand-head">
+          <img
+            class="brand-logo"
+            src="logo.jpeg"
+            alt="BHODT Logo"
+            onerror="this.src='assets/logo.jpeg'"
+          />
+          <span class="edition-pill">BHODT • 2027 EDITION</span>
+          <h1 class="title">ACCESS PORTAL</h1>
+          <p class="sub">Username Login &amp; Google-Verified Registration</p>
         </div>
 
-        <div class="brand-copy" style="margin-top: 28px;">
-          <h1>Clean Access to Your Workspace</h1>
-          <p>Sign in with your username to manage orders, inbox alerts, tools, and dashboard controls.</p>
-        </div>
-      </div>
-
-      <div class="feature-pills">
-        <div class="pill-item"><i class="fa-solid fa-shield-halved"></i><span>Role-based User &amp; Admin Access</span></div>
-        <div class="pill-item"><i class="fa-brands fa-google"></i><span>Google Account Verification Flow</span></div>
-        <div class="pill-item"><i class="fa-solid fa-bolt"></i><span>Direct Sync with Store &amp; Dashboard</span></div>
-      </div>
-
-      <div class="quick-links">
-        <a class="mini-link" href="index.html"><i class="fa-solid fa-arrow-left"></i> Home</a>
-        <a class="mini-link" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
-        <a class="mini-link" href="dashboard.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
-      </div>
-    </section>
-
-    <!-- Right Auth Form Column -->
-    <section class="form-panel">
-      <div class="segmented">
-        <button type="button" class="seg-btn active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
-        <button type="button" class="seg-btn" id="tabRegister" onclick="switchTab('register')">Create Account</button>
-      </div>
-
-      <!-- Login Form -->
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="field">
-          <label for="loginUsername">Username</label>
-          <input id="loginUsername" type="text" placeholder="Enter your username" autocomplete="username" required />
-        </div>
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+        <div class="tabs">
+          <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Login</button>
+          <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Register</button>
         </div>
 
-        <button class="btn-submit" type="submit">
-          <i class="fa-solid fa-right-to-bracket"></i> Sign In
-        </button>
-
-        <div class="demo-row">
-          <button type="button" class="btn-ghost" onclick="fillDemo('user','user123')">Fill Demo User</button>
-          <button type="button" class="btn-ghost" onclick="fillDemo('admin','admin123')">Fill Demo Admin</button>
-        </div>
-      </form>
-
-      <!-- Register Form -->
-      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
-        <div class="field-grid">
-          <div class="field">
-            <label for="regFirst">First Name</label>
-            <input id="regFirst" type="text" placeholder="First name" required />
-          </div>
-          <div class="field">
-            <label for="regLast">Last Name</label>
-            <input id="regLast" type="text" placeholder="Last name" required />
-          </div>
-        </div>
-
-        <div class="field-grid">
-          <div class="field">
-            <label for="regPhone">Phone Number</label>
-            <input id="regPhone" type="tel" placeholder="+94 7X XXX XXXX" required />
-          </div>
-          <div class="field">
-            <label for="regUsername">Username</label>
-            <input id="regUsername" type="text" placeholder="Choose username" required />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="regPassword">Password</label>
-          <input id="regPassword" type="password" placeholder="Minimum 4 characters" minlength="4" required />
-        </div>
-
-        <div class="verify-card">
-          <div>
-            <strong style="color:var(--text);"><i class="fa-brands fa-google"></i> Google Verify</strong>
-            <div id="googleVerifyState" style="color:var(--muted); margin-top:2px;">Not verified yet</div>
-          </div>
-          <button type="button" class="btn-google" onclick="verifyWithGoogleDemo()">
-            Verify
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <input id="loginUsername" type="text" placeholder="Username" required />
+          <input id="loginPassword" type="password" placeholder="Password" required />
+          <button class="btn btn-primary" style="width:100%;" type="submit">
+            <i class="fa-solid fa-shield-halved"></i> Sign In
           </button>
-        </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-ghost" style="flex:1;" onclick="fillDemo('user','user123')">Demo User</button>
+            <button type="button" class="btn btn-ghost" style="flex:1;" onclick="fillDemo('admin','admin123')">Demo Admin</button>
+          </div>
+        </form>
 
-        <button class="btn-submit" type="submit">
-          <i class="fa-solid fa-user-plus"></i> Create Account
-        </button>
-      </form>
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+          <div class="row-2">
+            <input id="regFirst" type="text" placeholder="First Name" required />
+            <input id="regLast" type="text" placeholder="Last Name" required />
+          </div>
+          <div class="row-2">
+            <input id="regPhone" type="tel" placeholder="Phone Number (+94...)" required />
+            <input id="regUsername" type="text" placeholder="Username" required />
+          </div>
+          <input id="regPassword" type="password" placeholder="Password" minlength="4" required />
 
-      <p class="status-msg" id="authStatus"></p>
+          <div class="verify-box">
+            <div>
+              <strong style="color:var(--green);"><i class="fa-brands fa-google"></i> Google Verify</strong>
+              <div id="googleVerifyState" style="color:#cbd5e1;">Pending verification</div>
+            </div>
+            <button type="button" class="btn btn-google" onclick="verifyWithGoogleDemo()">Verify Google</button>
+          </div>
+
+          <button class="btn btn-primary" style="width:100%;" type="submit">
+            <i class="fa-solid fa-user-plus"></i> Create Account
+          </button>
+        </form>
+
+        <p class="status-msg" id="authStatus"></p>
+      </div>
     </section>
   </main>
 
@@ -482,16 +358,23 @@
       { id: "u-demo", firstName: "Demo", lastName: "Member", phone: "+94703224891", username: "user", passwordHash: btoa("user123"), role: "user", googleEmail: "user@bhodt.lk", googleVerified: true, status: "active" }
     ];
 
-    const readJson = (k, f) => {
-      try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; }
-      catch { return f; }
-    };
+    const readJson = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; } catch { return f; } };
     const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-
     if (!localStorage.getItem(AUTH_KEYS.users)) writeJson(AUTH_KEYS.users, SEED_USERS);
     if (!localStorage.getItem(AUTH_KEYS.logs)) writeJson(AUTH_KEYS.logs, []);
 
     let googleVerifiedEmail = "";
+
+    function cycleImage(img) {
+      const list = JSON.parse(img.dataset.fallbacks || "[]");
+      const i = Number(img.dataset.fbIdx || 0);
+      if (i < list.length) {
+        img.dataset.fbIdx = String(i + 1);
+        img.src = list[i];
+      } else {
+        img.style.display = "none";
+      }
+    }
 
     function switchTab(tab) {
       const isLogin = tab === "login";
@@ -502,21 +385,17 @@
       document.getElementById("authStatus").textContent = "";
     }
 
-    function fillDemo(username, password) {
-      document.getElementById("loginUsername").value = username;
-      document.getElementById("loginPassword").value = password;
+    function fillDemo(u, p) {
+      document.getElementById("loginUsername").value = u;
+      document.getElementById("loginPassword").value = p;
     }
 
     function verifyWithGoogleDemo() {
-      const typedUser = (document.getElementById("regUsername").value || "member")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9._]/g, "");
+      const typedUser = (document.getElementById("regUsername").value || "member").trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
       const email = prompt("Demo Google Verify — enter Google email:", `${typedUser || "member"}@gmail.com`);
       if (!email || !email.includes("@")) return;
       googleVerifiedEmail = email.trim().toLowerCase();
-      document.getElementById("googleVerifyState").innerHTML =
-        `Verified: <strong style="color:var(--green);">${googleVerifiedEmail}</strong>`;
+      document.getElementById("googleVerifyState").innerHTML = `Verified: <strong style="color:var(--green);">${googleVerifiedEmail}</strong>`;
     }
 
     function logAuthEvent(username, action, ok) {
@@ -535,24 +414,21 @@
       const password = document.getElementById("regPassword").value;
 
       if (!googleVerifiedEmail) {
-        status.style.color = "var(--danger)";
-        status.textContent = "Please verify with Google before creating your account.";
+        status.style.color = "#fca5a5";
+        status.textContent = "Please verify with Google before registering.";
         return;
       }
 
       const users = readJson(AUTH_KEYS.users, SEED_USERS);
       if (users.some((u) => u.username.toLowerCase() === username)) {
-        status.style.color = "var(--danger)";
+        status.style.color = "#fca5a5";
         status.textContent = "Username already exists.";
         return;
       }
 
       users.unshift({
         id: "u-" + Date.now(),
-        firstName,
-        lastName,
-        phone,
-        username,
+        firstName, lastName, phone, username,
         passwordHash: btoa(password),
         role: "user",
         googleEmail: googleVerifiedEmail,
@@ -560,14 +436,13 @@
         status: "active",
         createdAt: new Date().toLocaleString()
       });
-
       writeJson(AUTH_KEYS.users, users);
       logAuthEvent(username, "register", true);
       writeJson(AUTH_KEYS.session, { email: googleVerifiedEmail, username, role: "user" });
 
       status.style.color = "var(--green)";
-      status.textContent = "Account created! Redirecting to Dashboard...";
-      setTimeout(() => (window.location.href = "dashboard.html"), 700);
+      status.textContent = "Registered & Google verified! Redirecting to Store...";
+      setTimeout(() => (window.location.href = "store.html"), 700);
     }
 
     function handleLogin(e) {
@@ -576,34 +451,26 @@
       const username = document.getElementById("loginUsername").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
       const users = readJson(AUTH_KEYS.users, SEED_USERS);
-      const user = users.find(
-        (u) => u.username.toLowerCase() === username && u.passwordHash === btoa(password)
-      );
+      const user = users.find((u) => u.username.toLowerCase() === username && u.passwordHash === btoa(password));
 
       if (!user) {
         logAuthEvent(username, "login_failed", false);
-        status.style.color = "var(--danger)";
+        status.style.color = "#fca5a5";
         status.textContent = "Invalid username or password.";
         return;
       }
-
       if (user.status === "blocked") {
         logAuthEvent(username, "login_blocked", false);
-        status.style.color = "var(--danger)";
+        status.style.color = "#fca5a5";
         status.textContent = "Account is suspended by Admin.";
         return;
       }
 
       logAuthEvent(username, "login_success", true);
-      writeJson(AUTH_KEYS.session, {
-        email: user.googleEmail || `${user.username}@bhodt.lk`,
-        username: user.username,
-        role: user.role
-      });
-
+      writeJson(AUTH_KEYS.session, { email: user.googleEmail || `${user.username}@bhodt.lk`, username: user.username, role: user.role });
       status.style.color = "var(--green)";
-      status.textContent = `Welcome ${user.firstName}! Opening Dashboard...`;
-      setTimeout(() => (window.location.href = "dashboard.html"), 600);
+      status.textContent = `Welcome ${user.firstName}! Redirecting to Store...`;
+      setTimeout(() => (window.location.href = "store.html"), 600);
     }
   </script>
 </body>
