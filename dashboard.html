@@ -3,583 +3,501 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BHODT Dashboard | Christmas Winter Edition</title>
+  <title>BHODT 2027 | Member Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
-      --bg: #030712;
+      --bg: #050811;
       --blue: #00d2ff;
       --green: #00ff66;
-      --red: #ff5c77;
-      --gold: #fde047;
       --silver: #e2e8f0;
-      --glass: rgba(10, 18, 30, 0.64);
-      --border: rgba(0, 210, 255, 0.28);
+      --glass: rgba(9, 16, 28, 0.78);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background:
-        radial-gradient(circle at 12% 10%, rgba(0,210,255,0.16), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(0,255,102,0.14), transparent 42%),
-        radial-gradient(circle at 50% 92%, rgba(255,92,119,0.09), transparent 45%),
-        var(--bg);
+      min-height: 100vh;
+      background: var(--bg);
       color: #fff;
       font-family: 'Poppins', sans-serif;
-      min-height: 100vh;
+      padding: 24px 16px 48px;
       overflow-x: hidden;
     }
-    #dash-snow {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 15;
+    .page-bg {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0; opacity: 0.25; pointer-events: none;
     }
-    .glass {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.42);
+    .page-scrim {
+      position: fixed; inset: 0; z-index: 1;
+      background: radial-gradient(circle at 18% 12%, rgba(0, 210, 255, 0.2), transparent 45%),
+                  linear-gradient(180deg, rgba(5, 8, 17, 0.78) 0%, rgba(5, 8, 17, 0.95) 100%);
     }
-    header {
-      position: sticky; top: 12px; z-index: 50;
-      width: min(1260px, 94%); margin: 12px auto 20px;
-      padding: 14px 22px; display: flex; flex-wrap: wrap;
-      justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
-    .brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--green); object-fit: cover; }
-    .brand span { font-family: 'Orbitron', sans-serif; font-weight: 800; letter-spacing: 1px; }
-    .nav-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .btn {
-      border: none; border-radius: 10px; padding: 9px 15px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; transition: 0.2s;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: linear-gradient(90deg, var(--blue), var(--green)); color: #030712; }
-    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid rgba(255,255,255,0.18); }
-    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
-    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
-    .wrap { width: min(1260px, 94%); margin: 0 auto 95px; display: flex; flex-direction: column; gap: 22px; position: relative; z-index: 20; }
-    .xmas-banner {
-      padding: 20px 24px;
-      border: 1px solid rgba(0,255,102,0.38);
-      background: linear-gradient(120deg, rgba(0,210,255,0.16), rgba(0,255,102,0.12), rgba(255,92,119,0.12)), rgba(10,18,30,0.65);
-    }
-    .lights { display: flex; gap: 10px; margin-bottom: 10px; }
-    .bulb { width: 10px; height: 10px; border-radius: 50%; animation: blink 1.5s infinite alternate; }
-    .bulb:nth-child(3n+1) { background: var(--blue); box-shadow: 0 0 10px var(--blue); }
-    .bulb:nth-child(3n+2) { background: var(--green); box-shadow: 0 0 10px var(--green); animation-delay: 0.4s; }
-    .bulb:nth-child(3n) { background: var(--red); box-shadow: 0 0 10px var(--red); animation-delay: 0.8s; }
-    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .stat-card { padding: 20px; border-top: 3px solid var(--blue); }
-    .stat-card small { color: #94a3b8; display: block; margin-bottom: 6px; }
-    .stat-card strong { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; color: var(--green); }
-    .panel { padding: 24px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .item-row {
-      padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;
+    .wrap { position: relative; z-index: 5; max-width: 1120px; margin: 0 auto; }
+    .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 20px; border-radius: 20px; background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(16px); margin-bottom: 20px;
     }
-    .unread { border-color: rgba(0,255,102,0.5); background: rgba(0,255,102,0.06); }
-    .pill { padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
-    .pill-pending { background: rgba(250,204,21,0.18); color: #fde047; }
-    .pill-accepted { background: rgba(0,255,102,0.18); color: var(--green); }
-    .pill-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      background: rgba(3,7,18,0.86); color: #fff; border: 1px solid rgba(255,255,255,0.2);
-      font-family: inherit;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--green); }
+    .brand-title { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 0.84rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+      font-family: inherit; transition: 0.2s;
     }
-    .slip-thumb { width: 120px; height: 78px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); margin-top: 6px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--green)); color: #030712; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--silver); border: 1px solid rgba(255, 255, 255, 0.16); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
 
-    /* Chat Bot UI */
-    .bot-fab {
-      position: fixed; right: 22px; bottom: 22px; z-index: 90;
-      width: 58px; height: 58px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--blue), var(--green));
-      color: #030712; border: none; font-size: 1.45rem; cursor: pointer;
-      box-shadow: 0 0 24px rgba(0,210,255,0.55);
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .card {
+      border-radius: 22px; padding: 22px; background: var(--glass);
+      border: 1px solid rgba(0, 210, 255, 0.22); backdrop-filter: blur(18px);
     }
-    .bot-drawer {
-      position: fixed; right: 22px; bottom: 92px; z-index: 95;
-      width: min(390px, 92vw); max-height: 74vh;
-      display: none; flex-direction: column; overflow: hidden;
-      border: 1px solid rgba(0,255,102,0.45);
+    .card-title { font-family: 'Orbitron', sans-serif; font-size: 0.98rem; margin-bottom: 14px; color: var(--blue); }
+
+    .profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .avatar-wrap { position: relative; width: 88px; height: 88px; }
+    .avatar-img {
+      width: 88px; height: 88px; border-radius: 24px; object-fit: cover;
+      border: 2px solid var(--green); box-shadow: 0 0 22px rgba(0, 210, 255, 0.35);
     }
-    .bot-drawer.open { display: flex; }
-    .bot-head {
-      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
-      background: rgba(0,210,255,0.12); border-bottom: 1px solid rgba(255,255,255,0.1);
+    .id-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; color: var(--green);
+      background: rgba(0, 255, 102, 0.12); border: 1px solid rgba(0, 255, 102, 0.38);
+      margin-top: 6px;
     }
-    .bot-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .bot-chip {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; cursor: pointer;
-      background: rgba(255,255,255,0.07); color: var(--silver); border: 1px solid rgba(255,255,255,0.15);
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.76rem; color: #94a3b8; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 12px; margin-bottom: 11px;
+      background: rgba(3, 7, 18, 0.85); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: inherit; font-size: 0.88rem; outline: none;
     }
-    .bot-messages {
-      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex: 1;
+    input:focus, select:focus { border-color: var(--blue); }
+
+    .list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
+    .item {
+      padding: 13px 14px; border-radius: 14px; background: rgba(3, 7, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.85rem; line-height: 1.5; max-width: 88%; white-space: pre-line; }
-    .msg-bot { background: rgba(0,210,255,0.14); border: 1px solid rgba(0,210,255,0.3); align-self: flex-start; }
-    .msg-user { background: rgba(0,255,102,0.16); border: 1px solid rgba(0,255,102,0.35); align-self: flex-end; }
-    .bot-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.1); }
-    .hidden { display: none !important; }
-    @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
+    .item.unread { border-color: rgba(0, 255, 102, 0.45); }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .pill {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: rgba(0, 210, 255, 0.16); color: var(--blue); text-transform: uppercase;
+    }
+    .pill.approved { background: rgba(0, 255, 102, 0.18); color: var(--green); }
+    .pill.rejected { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .muted { color: #94a3b8; font-size: 0.82rem; }
+    .status-msg { font-size: 0.83rem; min-height: 20px; margin-top: 8px; word-break: break-word; }
+
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <canvas id="dash-snow"></canvas>
+  <img class="page-bg" src="cover.jpeg" alt="BHODT BG" onerror="this.style.display='none'" />
+  <div class="page-scrim"></div>
 
-  <header class="glass">
-    <a class="brand" href="index.html">
-      <img src="assets/logo.jpeg" alt="BHODT Logo" onerror="this.src='logo.jpeg'" />
-      <span>BHODT DASHBOARD</span>
-    </a>
-    <div class="nav-group">
-      <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
-      <a class="btn btn-ghost" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
-      <button class="btn btn-ghost btn-sm" onclick="toggleBot()"><i class="fa-solid fa-robot"></i> Bot</button>
-      <button class="btn btn-danger btn-sm" onclick="logoutDemo()">
-        <i class="fa-solid fa-right-from-bracket"></i> Logout
-      </button>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="xmas-banner glass">
-      <div class="lights" aria-hidden="true">
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="logo.jpeg" alt="BHODT" onerror="this.src='assets/logo.jpeg'" />
         <div>
-          <h1 style="font-family:'Orbitron',sans-serif; font-size:clamp(1.25rem, 2.8vw, 1.9rem);">
-            <i class="fa-solid fa-snowflake" style="color:var(--blue);"></i> WINTER COMMAND DASHBOARD
-          </h1>
-          <p style="color:#cbd5e1; font-size:0.88rem; margin-top:4px;">
-            Track inbox alerts, bank slip orders, Christmas promo rules, or ask the BHODT Assistant Bot.
-          </p>
+          <div class="brand-title">BHODT DASHBOARD</div>
+          <div class="muted" id="authHint">Connecting Firebase session...</div>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="toggleBot()">
-          <i class="fa-solid fa-comments"></i> Ask BHODT Bot
-        </button>
       </div>
-    </section>
-
-    <section class="panel glass" id="guestNotice">
-      <h2>Demo Session Not Found</h2>
-      <p style="color:#94a3b8; margin:8px 0 14px;">Login from the Store page or use quick demo buttons below. You can still chat with the Bot.</p>
-      <div style="display:flex; flex-wrap:wrap; gap:10px;">
-        <button class="btn btn-primary" onclick="quickLogin('user@bhodt.lk', 'user')">Demo User Login</button>
-        <button class="btn btn-ghost" onclick="quickLogin('admin@bhodt.lk', 'admin')">Demo Admin Login</button>
-        <a class="btn btn-ghost" href="store.html">Go to Store</a>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+        <a class="btn btn-ghost" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
+        <a class="btn btn-ghost hidden" id="adminLink" href="admin.html"><i class="fa-solid fa-shield-halved"></i> Admin</a>
+        <button class="btn btn-danger" id="logoutBtn" type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
       </div>
-    </section>
+    </header>
 
-    <section id="dashContent" class="hidden" style="display:flex; flex-direction:column; gap:22px;">
-      <div class="stats">
-        <div class="stat-card glass"><small>Account</small><strong id="userEmailStat" style="font-size:0.98rem; color:#fff;">-</strong></div>
-        <div class="stat-card glass"><small>Role</small><strong id="userRoleStat" style="font-size:1.1rem; color:var(--blue);">user</strong></div>
-        <div class="stat-card glass"><small>Unread Inbox</small><strong id="unreadStat">0</strong></div>
-        <div class="stat-card glass"><small>My Orders</small><strong id="myOrdersStat">0</strong></div>
-      </div>
+    <div class="grid-2">
+      <!-- Profile & Account ID -->
+      <section class="card">
+        <h2 class="card-title"><i class="fa-solid fa-id-card"></i> Account Profile &amp; Auto ID</h2>
 
-      <section class="panel glass">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <h2><i class="fa-solid fa-inbox"></i> Profile Inbox</h2>
-          <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark All Read</button>
+        <div class="profile-head">
+          <div class="avatar-wrap">
+            <img class="avatar-img" id="avatarPreview" src="logo.jpeg" alt="Profile Avatar" onerror="this.src='assets/logo.jpeg'" />
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:1.02rem;" id="displayNameText">Loading...</div>
+            <div class="muted" id="emailText">-</div>
+            <div class="id-badge">
+              <i class="fa-solid fa-fingerprint"></i>
+              <span id="memberIdText">BHODT-WAIT</span>
+              <button type="button" class="btn btn-ghost" style="padding:2px 8px; font-size:0.72rem;" onclick="copyMemberId()">Copy</button>
+            </div>
+          </div>
         </div>
-        <div id="inboxList"></div>
+
+        <label for="avatarInput">Profile Picture (JPG / PNG / WEBP, max 5MB)</label>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" style="margin-bottom:0;" />
+          <button class="btn btn-ghost" id="uploadAvatarBtn" type="button" onclick="handleAvatarUpload()">
+            <i class="fa-solid fa-camera"></i> Upload
+          </button>
+        </div>
+
+        <form id="profileForm" onsubmit="saveProfile(event)">
+          <div class="row-2">
+            <div>
+              <label for="firstNameInput">First Name</label>
+              <input id="firstNameInput" type="text" required />
+            </div>
+            <div>
+              <label for="lastNameInput">Last Name</label>
+              <input id="lastNameInput" type="text" required />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="usernameInput">Username</label>
+              <input id="usernameInput" type="text" required />
+            </div>
+            <div>
+              <label for="phoneInput">Phone Number</label>
+              <input id="phoneInput" type="tel" placeholder="+94..." />
+            </div>
+          </div>
+          <button class="btn btn-primary" id="saveProfileBtn" type="submit" style="width:100%;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+          </button>
+        </form>
+        <p class="status-msg" id="profileStatus"></p>
       </section>
 
-      <section class="panel glass">
-        <h2 style="margin-bottom:14px;"><i class="fa-solid fa-receipt"></i> My Orders &amp; Bank Slips</h2>
-        <div id="myOrdersList"></div>
+      <!-- Bank Slip Submission with Auto Order ID & Account ID -->
+      <section class="card">
+        <h2 class="card-title"><i class="fa-solid fa-receipt"></i> Submit Payment Slip (Auto ID)</h2>
+        <form id="slipForm" onsubmit="submitSlip(event)">
+          <label for="toolSelect">Select Tool / Package</label>
+          <select id="toolSelect" required>
+            <option value="">Loading products...</option>
+          </select>
+
+          <div class="row-2">
+            <div>
+              <label for="amountInput">Amount (LKR)</label>
+              <input id="amountInput" type="number" min="1" placeholder="e.g. 2500" required />
+            </div>
+            <div>
+              <label for="promoInput">Promo Code (Optional)</label>
+              <input id="promoInput" type="text" placeholder="e.g. BHODT10" />
+            </div>
+          </div>
+
+          <label for="slipInput">Bank Slip Image (max 5MB)</label>
+          <input id="slipInput" type="file" accept="image/jpeg,image/png,image/webp" required />
+
+          <button class="btn btn-primary" id="submitSlipBtn" type="submit" style="width:100%;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Send Slip with Account ID
+          </button>
+        </form>
+        <p class="status-msg" id="slipStatus"></p>
       </section>
-
-      <!-- Demo Admin Panel -->
-      <section class="panel glass hidden" id="adminPanel">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <h2><i class="fa-solid fa-shield-halved"></i> Demo Admin Control Center</h2>
-          <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
-        </div>
-        <div class="tabs">
-          <button class="btn btn-primary btn-sm" onclick="switchAdminTab('products')">Items &amp; Discounts</button>
-          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('orders')">Review Slips</button>
-          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('botkb')">Bot Knowledge (UI)</button>
-          <button class="btn btn-ghost btn-sm" onclick="switchAdminTab('broadcast')">Announcement &amp; Email Log</button>
-        </div>
-
-        <div id="adminTab-products">
-          <form id="addProductForm" class="row-2" style="margin-bottom:16px;">
-            <input id="pName" placeholder="Item Name" required />
-            <select id="pCategory">
-              <option>Security Tools</option>
-              <option>Bots</option>
-              <option>Apps</option>
-              <option>Games</option>
-              <option>Web UI</option>
-            </select>
-            <input id="pPrice" type="number" step="0.01" placeholder="Price (USD)" required />
-            <input id="pDiscount" type="number" min="0" max="90" placeholder="Discount % (40-90)" value="40" />
-            <input id="pImg" placeholder="Image path (e.g. assets/products/tool.jpg)" style="grid-column:1/-1;" required />
-            <textarea id="pAbout" placeholder="About this item..." rows="2" style="grid-column:1/-1;" required></textarea>
-            <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Add Demo Item</button>
-          </form>
-          <div id="adminProductsList"></div>
-        </div>
-
-        <div id="adminTab-orders" class="hidden"></div>
-
-        <!-- Editable Bot Knowledge UI -->
-        <div id="adminTab-botkb" class="hidden">
-          <p style="color:#94a3b8; font-size:0.86rem; margin-bottom:12px;">
-            Add or edit what the BHODT Assistant Bot answers. Changes save immediately to browser storage.
-          </p>
-          <form id="addKbForm" class="row-2" style="margin-bottom:14px;">
-            <input id="kbTopic" placeholder="Topic / Title (e.g. Refund Policy)" required />
-            <input id="kbKeywords" placeholder="Keywords (comma separated, e.g. refund, return)" required />
-            <textarea id="kbAnswer" rows="2" placeholder="Bot reply text..." style="grid-column:1/-1;" required></textarea>
-            <button class="btn btn-primary" type="submit" style="grid-column:1/-1;">+ Save Bot Knowledge Entry</button>
-          </form>
-          <div id="adminBotKbList"></div>
-          <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="resetBotKb()">Restore Default Bot Knowledge</button>
-        </div>
-
-        <div id="adminTab-broadcast" class="hidden">
-          <textarea id="announcementInput" rows="3" placeholder="Update store banner &amp; inbox notice..."></textarea>
-          <button class="btn btn-primary" style="margin-top:10px;" onclick="publishDemoAnnouncement()">Publish Announcement</button>
-          <hr style="margin:20px 0; border-color:rgba(255,255,255,0.1);" />
-          <h3 style="margin-bottom:10px;">Demo Email Queue Log (Backend Pending)</h3>
-          <input id="mailSubject" placeholder="Subject" style="margin-bottom:8px;" />
-          <textarea id="mailBody" rows="3" placeholder="Email body..."></textarea>
-          <button class="btn btn-ghost" style="margin-top:10px;" onclick="logDemoEmail()">Queue Demo Email</button>
-          <div id="emailQueueLog" style="margin-top:12px;"></div>
-        </div>
-      </section>
-    </section>
-  </main>
-
-  <!-- Floating BHODT Assistant Chat Bot -->
-  <button class="bot-fab" onclick="toggleBot()" title="Ask BHODT Assistant">
-    <i class="fa-solid fa-robot"></i>
-  </button>
-
-  <aside class="bot-drawer glass" id="botDrawer">
-    <div class="bot-head">
-      <div>
-        <strong style="font-family:'Orbitron',sans-serif; font-size:0.88rem; color:var(--green);">BHODT ASSISTANT</strong>
-        <div style="font-size:0.72rem; color:#cbd5e1;">Ask anything about BHODT</div>
-      </div>
-      <button class="btn btn-ghost btn-sm" onclick="toggleBot()">✕</button>
     </div>
-    <div class="bot-chips">
-      <button class="bot-chip" onclick="askBot('offers & promos')">Offers</button>
-      <button class="bot-chip" onclick="askBot('bank slip payment')">Payment</button>
-      <button class="bot-chip" onclick="askBot('team & founder')">Team</button>
-      <button class="bot-chip" onclick="askBot('contact whatsapp email')">Contact</button>
-      <button class="bot-chip" onclick="askBot('my orders & inbox')">Orders</button>
-    </div>
-    <div class="bot-messages" id="botMessages"></div>
-    <form class="bot-form" onsubmit="handleBotSubmit(event)">
-      <input id="botInput" placeholder="Ask about offers, team, slips..." autocomplete="off" />
-      <button class="btn btn-primary btn-sm" type="submit"><i class="fa-solid fa-paper-plane"></i></button>
-    </form>
-  </aside>
 
-  <script>
-    const KEYS = {
-      session: "bhodt_demo_session",
-      products: "bhodt_demo_products_xmas_v1",
-      orders: "bhodt_demo_orders",
-      inbox: "bhodt_demo_inbox",
-      announcement: "bhodt_demo_announcement",
-      mailQueue: "bhodt_demo_mail_queue",
-      botKb: "bhodt_demo_bot_kb_v1"
+    <div class="grid-2">
+      <!-- Orders History -->
+      <section class="card">
+        <h2 class="card-title"><i class="fa-solid fa-box"></i> My Orders &amp; Slips</h2>
+        <div class="list" id="ordersList">
+          <p class="muted">No orders yet.</p>
+        </div>
+      </section>
+
+      <!-- Inbox Notifications -->
+      <section class="card">
+        <h2 class="card-title"><i class="fa-solid fa-inbox"></i> Inbox Messages</h2>
+        <div class="list" id="inboxList">
+          <p class="muted">No messages yet.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      COLLECTIONS,
+      observeAuthAndProfile,
+      ensureUserProfile,
+      updateUserProfileDetails,
+      uploadImageToStorage,
+      logAuthEvent,
+      collection,
+      doc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      signOut
+    } from "./js/firebase-config.js";
+
+    let currentUser = null;
+    let currentProfile = null;
+    let unsubOrders = null;
+    let unsubInbox = null;
+    let productsCache = [];
+
+    function setMsg(id, text, color = "#cbd5e1") {
+      const el = document.getElementById(id);
+      el.style.color = color;
+      el.textContent = text;
+    }
+
+    function escapeHtml(s = "") {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function generateOrderId() {
+      const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+      const rand = Math.floor(100 + Math.random() * 899);
+      return `ORD-${stamp}${rand}`;
+    }
+
+    window.copyMemberId = async () => {
+      const id = currentProfile?.memberId || "";
+      if (!id) return;
+      await navigator.clipboard?.writeText(id).catch(() => {});
+      setMsg("profileStatus", `Copied Account ID: ${id}`, "#00ff66");
     };
 
-    const DEFAULT_BOT_KB = [
-      { id: "kb-offers", topic: "Christmas Offers & Promos", keywords: ["offer", "offers", "promo", "discount", "sale", "40", "90", "xmas"], answer: "Christmas Sale is 40%–90% OFF. Extra promo codes: BHODTXMAS40 (40%), BLACKHAT60 (60%), SNOWDROP75 (75%), BHODT90VIP (90%)." },
-      { id: "kb-pay", topic: "Bank Slip & Checkout", keywords: ["pay", "payment", "bank", "slip", "card", "checkout"], answer: "Select Bank Transfer + Upload Slip in Store, copy demo bank details, upload JPG/PNG/WEBP (max 5MB), and wait for Admin review in Inbox. Card is Coming Soon." },
-      { id: "kb-team", topic: "Team & Leadership", keywords: ["team", "founder", "leader", "who", "bhodt", "mrx", "tiger"], answer: "BHODT (Est. 2025, Sri Lanka) is led by Founder BLACK HAT MRX and Second Leader BLACK TIGER, building Web, App, Game & Ethical Hacking tools." },
-      { id: "kb-contact", topic: "Contact Channels", keywords: ["contact", "whatsapp", "email", "github", "telegram", "tiktok"], answer: "Email: blackhatmrx45@gmail.com | WhatsApp: +94 72 433 2896 / +94 70 322 4891 | Handles: @blackhatmrx45." },
-      { id: "kb-admin", topic: "Admin Panel Controls", keywords: ["admin", "edit", "manage", "knowledge", "bot"], answer: "Demo Admins can add/delete items, set discounts, review bank slips, publish announcements, and edit Bot Knowledge directly from the UI." }
-    ];
+    function renderProfile(user, profile) {
+      currentProfile = profile;
+      const fullName = `${profile?.firstName || ""} ${profile?.lastName || ""}`.trim() || user.displayName || "BHODT Member";
+      document.getElementById("displayNameText").textContent = fullName;
+      document.getElementById("emailText").textContent = profile?.email || user.email || "";
+      document.getElementById("memberIdText").textContent = profile?.memberId || "BHODT-NEW";
+      document.getElementById("authHint").textContent = `Signed in • ${profile?.role === "admin" ? "Admin" : "Member"}`;
 
-    const readJson = (k, f) => {
-      try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; }
-      catch { return f; }
-    };
-    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    if (!localStorage.getItem(KEYS.botKb)) writeJson(KEYS.botKb, DEFAULT_BOT_KB);
+      document.getElementById("firstNameInput").value = profile?.firstName || "";
+      document.getElementById("lastNameInput").value = profile?.lastName || "";
+      document.getElementById("usernameInput").value = profile?.username || "";
+      document.getElementById("phoneInput").value = profile?.phone || "";
 
-    const escapeHtml = (v = "") =>
-      String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const pillClass = (s) => (s === "accepted" ? "pill-accepted" : s === "rejected" ? "pill-rejected" : "pill-pending");
-
-    function quickLogin(email, role) { writeJson(KEYS.session, { email, role }); renderDashboard(); }
-    function logoutDemo() { localStorage.removeItem(KEYS.session); renderDashboard(); }
-    function switchAdminTab(tab) {
-      ["products", "orders", "botkb", "broadcast"].forEach((t) => {
-        document.getElementById(`adminTab-${t}`).classList.toggle("hidden", t !== tab);
-      });
-    }
-
-    function pushInbox(email, title, message) {
-      const inboxMap = readJson(KEYS.inbox, {});
-      inboxMap[email] = inboxMap[email] || [];
-      inboxMap[email].unshift({ id: "MSG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), title, message, read: false, time: new Date().toLocaleString() });
-      writeJson(KEYS.inbox, inboxMap);
-    }
-
-    function markAllRead() {
-      const session = readJson(KEYS.session, null);
-      if (!session) return;
-      const inboxMap = readJson(KEYS.inbox, {});
-      (inboxMap[session.email] || []).forEach((m) => (m.read = true));
-      writeJson(KEYS.inbox, inboxMap);
-      renderDashboard();
-    }
-
-    document.getElementById("addProductForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const products = readJson(KEYS.products, []);
-      products.unshift({
-        id: "p-" + Date.now(),
-        name: document.getElementById("pName").value.trim(),
-        category: document.getElementById("pCategory").value,
-        price: Number(document.getElementById("pPrice").value),
-        discount: Math.min(90, Math.max(0, Number(document.getElementById("pDiscount").value || 0))),
-        img: document.getElementById("pImg").value.trim() || "assets/logo.jpeg",
-        about: document.getElementById("pAbout").value.trim()
-      });
-      writeJson(KEYS.products, products);
-      e.target.reset();
-      renderDashboard();
-    });
-
-    function updateDiscount(id, val) {
-      const products = readJson(KEYS.products, []);
-      const t = products.find((p) => p.id === id);
-      if (!t) return;
-      t.discount = Math.min(90, Math.max(0, Number(val || 0)));
-      writeJson(KEYS.products, products);
-    }
-
-    function deleteProduct(id) {
-      writeJson(KEYS.products, readJson(KEYS.products, []).filter((p) => p.id !== id));
-      renderDashboard();
-    }
-
-    function reviewDemoOrder(orderId, status) {
-      const orders = readJson(KEYS.orders, []);
-      const order = orders.find((o) => o.id === orderId);
-      if (!order) return;
-      order.status = status;
-      writeJson(KEYS.orders, orders);
-      const msg = status === "accepted"
-        ? `Demo alert: Slip for "${order.itemName}" (${order.id}) was ACCEPTED.`
-        : `Demo alert: Slip for "${order.itemName}" (${order.id}) was REJECTED.`;
-      pushInbox(order.email, status === "accepted" ? "Slip Accepted" : "Slip Rejected", msg);
-      const queue = readJson(KEYS.mailQueue, []);
-      queue.unshift({ to: order.email, subject: `BHODT Demo: Slip ${status.toUpperCase()}`, body: msg, time: new Date().toLocaleString() });
-      writeJson(KEYS.mailQueue, queue);
-      renderDashboard();
-    }
-
-    // Bot KB CRUD
-    document.getElementById("addKbForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const kb = readJson(KEYS.botKb, DEFAULT_BOT_KB);
-      const keywords = document.getElementById("kbKeywords").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-      kb.unshift({
-        id: "kb-" + Date.now(),
-        topic: document.getElementById("kbTopic").value.trim(),
-        keywords,
-        answer: document.getElementById("kbAnswer").value.trim()
-      });
-      writeJson(KEYS.botKb, kb);
-      e.target.reset();
-      renderDashboard();
-    });
-
-    function deleteKbEntry(id) {
-      writeJson(KEYS.botKb, readJson(KEYS.botKb, DEFAULT_BOT_KB).filter((x) => x.id !== id));
-      renderDashboard();
-    }
-
-    function resetBotKb() {
-      writeJson(KEYS.botKb, DEFAULT_BOT_KB);
-      renderDashboard();
-    }
-
-    function publishDemoAnnouncement() {
-      const text = document.getElementById("announcementInput").value.trim();
-      if (!text) return;
-      localStorage.setItem(KEYS.announcement, text);
-      const inboxMap = readJson(KEYS.inbox, {});
-      const emails = new Set([...Object.keys(inboxMap), ...readJson(KEYS.orders, []).map((o) => o.email), "user@bhodt.lk"]);
-      emails.forEach((em) => pushInbox(em, "Admin Announcement", text));
-      alert("Demo announcement saved & pushed to inboxes.");
-      renderDashboard();
-    }
-
-    function logDemoEmail() {
-      const subject = document.getElementById("mailSubject").value.trim();
-      const body = document.getElementById("mailBody").value.trim();
-      if (!subject || !body) return;
-      const queue = readJson(KEYS.mailQueue, []);
-      queue.unshift({ to: "all-demo-users@bhodt.lk", subject, body, time: new Date().toLocaleString() });
-      writeJson(KEYS.mailQueue, queue);
-      renderDashboard();
-    }
-
-    function resetDemoData() {
-      if (!confirm("Clear demo orders, inbox, announcements & mail queue?")) return;
-      [KEYS.products, KEYS.orders, KEYS.inbox, KEYS.announcement, KEYS.mailQueue].forEach((k) => localStorage.removeItem(k));
-      renderDashboard();
-    }
-
-    // Chat Bot Engine
-    function toggleBot() {
-      const drawer = document.getElementById("botDrawer");
-      drawer.classList.toggle("open");
-      if (drawer.classList.contains("open") && !document.getElementById("botMessages").children.length) {
-        appendBotMsg("bot", "Merry Christmas! Ask me about BHODT offers, promo codes, bank slips, orders, team, or contact info.");
+      if (profile?.photoURL) {
+        document.getElementById("avatarPreview").src = profile.photoURL;
       }
+      document.getElementById("adminLink").classList.toggle("hidden", profile?.role !== "admin");
     }
 
-    function appendBotMsg(sender, text) {
-      const box = document.getElementById("botMessages");
-      const div = document.createElement("div");
-      div.className = `msg ${sender === "user" ? "msg-user" : "msg-bot"}`;
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function generateBotReply(query) {
-      const q = query.toLowerCase();
-      const session = readJson(KEYS.session, null);
-      const orders = readJson(KEYS.orders, []);
-      const inbox = session ? (readJson(KEYS.inbox, {})[session.email] || []) : [];
-
-      if (q.includes("order") || q.includes("inbox") || q.includes("status")) {
-        if (!session) return "Login first to check your personal orders & inbox counts.";
-        const myOrders = orders.filter((o) => o.email === session.email);
-        const unread = inbox.filter((m) => !m.read).length;
-        return `Account: ${session.email} | Orders: ${myOrders.length} | Unread Inbox: ${unread}.`;
-      }
-
-      const kb = readJson(KEYS.botKb, DEFAULT_BOT_KB);
-      let best = null;
-      let bestScore = 0;
-      for (const entry of kb) {
-        let score = 0;
-        for (const kw of (entry.keywords || [])) {
-          if (q.includes(kw.toLowerCase())) score += 2;
+    async function loadProducts() {
+      const select = document.getElementById("toolSelect");
+      try {
+        const snap = await getDocs(collection(db, COLLECTIONS.products));
+        productsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!productsCache.length) {
+          select.innerHTML = `<option value="custom-package">General BHODT Package</option>`;
+          return;
         }
-        if (q.includes((entry.topic || "").toLowerCase())) score += 3;
-        if (score > bestScore) { bestScore = score; best = entry; }
+        select.innerHTML = productsCache
+          .map((p) => `<option value="${escapeHtml(p.id)}" data-price="${Number(p.price || 0)}">${escapeHtml(p.name || p.id)} — LKR ${Number(p.price || 0)}</option>`)
+          .join("");
+        const firstPrice = Number(productsCache[0]?.price || 0);
+        if (firstPrice > 0 && !document.getElementById("amountInput").value) {
+          document.getElementById("amountInput").value = firstPrice;
+        }
+        select.onchange = () => {
+          const opt = select.selectedOptions[0];
+          const price = Number(opt?.dataset?.price || 0);
+          if (price > 0) document.getElementById("amountInput").value = price;
+        };
+      } catch {
+        select.innerHTML = `<option value="custom-package">General BHODT Package</option>`;
       }
-      if (best && bestScore > 0) return `${best.topic}: ${best.answer}`;
-
-      const ann = localStorage.getItem(KEYS.announcement);
-      return ann
-        ? `Current Notice: ${ann}\nTip: Admins can add custom answers under Bot Knowledge (UI).`
-        : "I didn't find an exact match. Try asking about offers, promo codes, bank slips, team, orders, or contact.";
     }
 
-    function askBot(text) {
-      appendBotMsg("user", text);
-      appendBotMsg("bot", generateBotReply(text));
+    function subscribeUserStreams(uid) {
+      unsubOrders?.();
+      unsubInbox?.();
+
+      const ordersQ = query(
+        collection(db, COLLECTIONS.orders),
+        where("uid", "==", uid),
+        orderBy("createdAt", "desc")
+      );
+      unsubOrders = onSnapshot(ordersQ, (snap) => {
+        const list = document.getElementById("ordersList");
+        if (snap.empty) {
+          list.innerHTML = `<p class="muted">No slips submitted yet.</p>`;
+          return;
+        }
+        list.innerHTML = snap.docs.map((d) => {
+          const o = d.data();
+          const st = String(o.status || "pending").toLowerCase();
+          return `
+            <div class="item">
+              <div class="item-top">
+                <strong>${escapeHtml(o.orderId || d.id)}</strong>
+                <span class="pill ${escapeHtml(st)}">${escapeHtml(st)}</span>
+              </div>
+              <div class="muted">${escapeHtml(o.productName || o.productId || "Package")} • LKR ${Number(o.amount || 0)}</div>
+              <div class="muted">Account ID: ${escapeHtml(o.memberId || "-")}</div>
+              ${o.slipUrl ? `<a href="${escapeHtml(o.slipUrl)}" target="_blank" rel="noopener" style="color:var(--blue); font-size:0.8rem;">View Slip</a>` : ""}
+            </div>
+          `;
+        }).join("");
+      }, () => {});
+
+      const inboxQ = query(
+        collection(db, COLLECTIONS.inbox, uid, "messages"),
+        orderBy("createdAt", "desc")
+      );
+      unsubInbox = onSnapshot(inboxQ, (snap) => {
+        const list = document.getElementById("inboxList");
+        if (snap.empty) {
+          list.innerHTML = `<p class="muted">No inbox messages.</p>`;
+          return;
+        }
+        list.innerHTML = snap.docs.map((d) => {
+          const m = d.data();
+          return `
+            <div class="item ${m.read ? "" : "unread"}">
+              <div class="item-top">
+                <strong>${escapeHtml(m.title || "Notification")}</strong>
+                ${m.read ? `<span class="muted">Read</span>` : `<button class="btn btn-ghost" style="padding:3px 9px; font-size:0.74rem;" onclick="markRead('${d.id}')">Mark Read</button>`}
+              </div>
+              <div class="muted">${escapeHtml(m.message || "")}</div>
+            </div>
+          `;
+        }).join("");
+      }, () => {});
     }
 
-    function handleBotSubmit(e) {
+    window.markRead = async (msgId) => {
+      if (!currentUser?.uid || !msgId) return;
+      await updateDoc(doc(db, COLLECTIONS.inbox, currentUser.uid, "messages", msgId), { read: true }).catch(() => {});
+    };
+
+    window.handleAvatarUpload = async () => {
+      const file = document.getElementById("avatarInput").files?.[0];
+      if (!currentUser?.uid) return;
+      if (!file) return setMsg("profileStatus", "Choose an image first.", "#fca5a5");
+      const btn = document.getElementById("uploadAvatarBtn");
+      btn.disabled = true;
+      setMsg("profileStatus", "Uploading profile picture...", "#00d2ff");
+      try {
+        const { url } = await uploadImageToStorage(`avatars/${currentUser.uid}`, file);
+        await setDoc(doc(db, COLLECTIONS.users, currentUser.uid), { photoURL: url, updatedAt: serverTimestamp() }, { merge: true });
+        document.getElementById("avatarPreview").src = url;
+        setMsg("profileStatus", "Profile picture updated!", "#00ff66");
+      } catch (err) {
+        setMsg("profileStatus", err?.message || "Avatar upload failed.", "#fca5a5");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.saveProfile = async (e) => {
       e.preventDefault();
-      const input = document.getElementById("botInput");
-      const val = input.value.trim();
-      if (!val) return;
-      input.value = "";
-      askBot(val);
-    }
+      if (!currentUser?.uid) return;
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+      setMsg("profileStatus", "Saving profile...", "#00d2ff");
+      try {
+        const updated = await updateUserProfileDetails(currentUser.uid, {
+          firstName: document.getElementById("firstNameInput").value,
+          lastName: document.getElementById("lastNameInput").value,
+          username: document.getElementById("usernameInput").value,
+          phone: document.getElementById("phoneInput").value
+        });
+        currentProfile = { ...currentProfile, ...updated };
+        document.getElementById("displayNameText").textContent = `${updated.firstName} ${updated.lastName}`.trim();
+        setMsg("profileStatus", "Profile saved!", "#00ff66");
+      } catch (err) {
+        setMsg("profileStatus", err?.message || "Failed to save profile.", "#fca5a5");
+      } finally {
+        btn.disabled = false;
+      }
+    };
 
-    function renderDashboard() {
-      const session = readJson(KEYS.session, null);
-      if (!session) {
-        document.getElementById("guestNotice").classList.remove("hidden");
-        document.getElementById("dashContent").classList.add("hidden");
+    window.submitSlip = async (e) => {
+      e.preventDefault();
+      if (!currentUser?.uid) return;
+      const file = document.getElementById("slipInput").files?.[0];
+      if (!file) return setMsg("slipStatus", "Please attach a bank slip image.", "#fca5a5");
+
+      const btn = document.getElementById("submitSlipBtn");
+      btn.disabled = true;
+      setMsg("slipStatus", "Uploading slip & generating ID...", "#00d2ff");
+
+      try {
+        const profile = currentProfile || await ensureUserProfile(currentUser);
+        const orderId = generateOrderId();
+        const { url, path } = await uploadImageToStorage(`slips/${currentUser.uid}`, file);
+        const select = document.getElementById("toolSelect");
+        const productId = select.value;
+        const productName = select.selectedOptions[0]?.textContent?.split(" — ")[0] || productId;
+
+        await addDoc(collection(db, COLLECTIONS.orders), {
+          orderId,
+          uid: currentUser.uid,
+          memberId: profile?.memberId || "",
+          email: profile?.email || currentUser.email || "",
+          username: profile?.username || "",
+          productId,
+          productName,
+          amount: Number(document.getElementById("amountInput").value || 0),
+          promoCode: document.getElementById("promoInput").value.trim().toUpperCase(),
+          slipUrl: url,
+          slipPath: path,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+
+        await logAuthEvent({
+          uid: currentUser.uid,
+          email: currentUser.email || "",
+          provider: profile?.provider || "password",
+          action: "slip_submitted",
+          ok: true,
+          note: `${orderId} | ${profile?.memberId || ""}`
+        });
+
+        document.getElementById("slipForm").reset();
+        setMsg("slipStatus", `Submitted! Order ID: ${orderId} • Account ID: ${profile?.memberId || ""}`, "#00ff66");
+      } catch (err) {
+        setMsg("slipStatus", err?.message || "Slip submission failed.", "#fca5a5");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth).catch(() => {});
+      window.location.href = "login.html";
+    });
+
+    loadProducts();
+
+    observeAuthAndProfile(async (user, profile) => {
+      if (!user) {
+        window.location.href = "login.html";
         return;
       }
-
-      document.getElementById("guestNotice").classList.add("hidden");
-      document.getElementById("dashContent").classList.remove("hidden");
-      document.getElementById("userEmailStat").textContent = session.email;
-      document.getElementById("userRoleStat").textContent = session.role;
-
-      const inbox = (readJson(KEYS.inbox, {})[session.email]) || [];
-      document.getElementById("unreadStat").textContent = String(inbox.filter((m) => !m.read).length);
-      document.getElementById("inboxList").innerHTML = inbox.length
-        ? inbox.map((m) => `<div class="item-row ${m.read ? "" : "unread"}"><div><strong>${escapeHtml(m.title)}</strong><p style="color:#cbd5e1; font-size:0.88rem; margin-top:4px;">${escapeHtml(m.message)}</p><small style="color:#64748b;">${escapeHtml(m.time || "")}</small></div><span class="pill ${m.read ? "pill-accepted" : "pill-pending"}">${m.read ? "Read" : "New"}</span></div>`).join("")
-        : `<p style="color:#94a3b8;">No inbox alerts yet.</p>`;
-
-      const orders = readJson(KEYS.orders, []);
-      const myOrders = orders.filter((o) => o.email === session.email);
-      document.getElementById("myOrdersStat").textContent = String(myOrders.length);
-      document.getElementById("myOrdersList").innerHTML = myOrders.length
-        ? myOrders.map((o) => `<div class="item-row"><div><strong>${escapeHtml(o.itemName)}</strong> (${escapeHtml(o.id)}) — $${Number(o.paidAmount).toFixed(2)}${o.promoCode ? ` • Promo: ${escapeHtml(o.promoCode)}` : ""}${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" alt="Slip" />` : ""}</div><span class="pill ${pillClass(o.status)}">${escapeHtml(o.status)}</span></div>`).join("")
-        : `<p style="color:#94a3b8;">No orders yet.</p>`;
-
-      const isAdmin = session.role === "admin";
-      document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
-      if (!isAdmin) return;
-
-      const products = readJson(KEYS.products, []);
-      document.getElementById("adminProductsList").innerHTML = products.map((p) => `<div class="item-row"><div><strong>${escapeHtml(p.name)}</strong> — $${Number(p.price).toFixed(2)}</div><div style="display:flex; gap:8px;"><input type="number" min="0" max="90" value="${Number(p.discount || 0)}" style="width:80px;" onchange="updateDiscount('${p.id}', this.value)" /><button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Remove</button></div></div>`).join("");
-
-      document.getElementById("adminTab-orders").innerHTML = orders.length
-        ? orders.map((o) => `<div class="item-row"><div style="font-size:0.88rem;"><strong>${escapeHtml(o.email)}</strong> — ${escapeHtml(o.itemName)} ($${Number(o.paidAmount).toFixed(2)})<span class="pill ${pillClass(o.status)}" style="margin-left:6px;">${escapeHtml(o.status)}</span>${o.slipDataUrl ? `<br><img class="slip-thumb" src="${o.slipDataUrl}" alt="Slip" />` : ""}</div><div style="display:flex; gap:8px;"><button class="btn btn-primary btn-sm" onclick="reviewDemoOrder('${o.id}','accepted')">Accept</button><button class="btn btn-danger btn-sm" onclick="reviewDemoOrder('${o.id}','rejected')">Reject</button></div></div>`).join("")
-        : `<p style="color:#94a3b8;">No submitted slips yet.</p>`;
-
-      const kb = readJson(KEYS.botKb, DEFAULT_BOT_KB);
-      document.getElementById("adminBotKbList").innerHTML = kb.map((k) => `<div class="item-row"><div style="max-width:76%;"><strong>${escapeHtml(k.topic)}</strong><br><small style="color:var(--blue);">Keywords: ${escapeHtml((k.keywords || []).join(", "))}</small><p style="color:#cbd5e1; font-size:0.85rem; margin-top:4px;">${escapeHtml(k.answer)}</p></div><button class="btn btn-danger btn-sm" onclick="deleteKbEntry('${k.id}')">Delete</button></div>`).join("");
-
-      const queue = readJson(KEYS.mailQueue, []);
-      document.getElementById("emailQueueLog").innerHTML = queue.length
-        ? queue.map((q) => `<div class="item-row"><div><strong>${escapeHtml(q.subject)}</strong> → ${escapeHtml(q.to)}<p style="color:#94a3b8; font-size:0.85rem;">${escapeHtml(q.body)}</p></div></div>`).join("")
-        : `<p style="color:#94a3b8;">No queued demo emails.</p>`;
-    }
-
-    // Gentle Christmas snowfall
-    const snowCanvas = document.getElementById("dash-snow");
-    const snowCtx = snowCanvas.getContext("2d");
-    const resizeSnow = () => { snowCanvas.width = window.innerWidth; snowCanvas.height = window.innerHeight; };
-    resizeSnow();
-    window.addEventListener("resize", resizeSnow);
-    const flakes = Array.from({ length: 65 }, () => ({
-      x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
-      r: Math.random() * 2.1 + 0.9, vy: Math.random() * 0.6 + 0.3, phase: Math.random() * Math.PI * 2, a: Math.random() * 0.5 + 0.25
-    }));
-    (function drawSnow() {
-      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-      for (const f of flakes) {
-        f.phase += 0.012; f.y += f.vy; f.x += Math.sin(f.phase) * 0.4;
-        if (f.y > snowCanvas.height + 10) { f.y = -10; f.x = Math.random() * snowCanvas.width; }
-        snowCtx.fillStyle = `rgba(232,248,255,${f.a})`;
-        snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill();
-      }
-      requestAnimationFrame(drawSnow);
-    })();
-
-    renderDashboard();
+      currentUser = user;
+      const ensured = profile || await ensureUserProfile(user);
+      renderProfile(user, ensured);
+      subscribeUserStreams(user.uid);
+    });
   </script>
 </body>
 </html>
