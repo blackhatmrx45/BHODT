@@ -41,7 +41,18 @@
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: -1;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Gentle Snowfall Canvas across page */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 25;
             pointer-events: none;
         }
 
@@ -114,14 +125,14 @@
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 22px;
+            gap: 20px;
             list-style: none;
         }
 
         .nav-links a {
             color: #e2e8f0;
             text-decoration: none;
-            font-size: 0.95rem;
+            font-size: 0.93rem;
             font-weight: 500;
             transition: 0.3s;
         }
@@ -134,15 +145,15 @@
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         /* Buttons */
         .btn {
-            padding: 10px 22px;
+            padding: 10px 20px;
             border-radius: 10px;
             font-weight: 600;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: 0.3s ease;
             border: none;
@@ -211,7 +222,6 @@
             overflow: hidden;
         }
 
-        /* Transparent dark vignette so coverbg.jpeg stays big & crisp */
         #home::before {
             content: '';
             position: absolute;
@@ -277,16 +287,30 @@
             gap: 15px;
         }
 
-        /* Common Section Styles */
+        /* Common Section Styles + Subtle Snow Pocket Accents */
         section:not(#home) {
-            padding: 90px 20px;
+            padding: 86px 20px;
             max-width: 1250px;
             margin: 0 auto;
+            position: relative;
+        }
+
+        section:not(#home)::after {
+            content: '';
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            bottom: 8px;
+            height: 10px;
+            border-radius: 999px;
+            background: radial-gradient(ellipse at center, rgba(226, 248, 255, 0.35) 0%, rgba(0, 210, 255, 0.08) 55%, transparent 100%);
+            filter: blur(2px);
+            pointer-events: none;
         }
 
         .section-header {
             text-align: center;
-            margin-bottom: 50px;
+            margin-bottom: 48px;
         }
 
         .section-header h2 {
@@ -382,7 +406,7 @@
             line-height: 1.6;
         }
 
-        /* Store Banner (Link to store.html only) */
+        /* Store Banner */
         .store-banner {
             padding: 50px 30px;
             text-align: center;
@@ -409,6 +433,85 @@
             max-width: 620px;
             margin: 0 auto 26px;
             line-height: 1.7;
+        }
+
+        /* Christmas / Winter Scene Section */
+        .xmas-box {
+            padding: 48px 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 102, 0.32);
+            background:
+                radial-gradient(circle at top, rgba(0, 210, 255, 0.18), transparent 55%),
+                rgba(10, 18, 30, 0.56);
+        }
+
+        .xmas-stage {
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .xmas-star {
+            font-size: 2.2rem;
+            color: #fde047;
+            filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.85));
+            animation: pulseStar 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseStar {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.16) rotate(8deg); }
+        }
+
+        .xmas-tree {
+            font-size: 4.8rem;
+            margin-top: -6px;
+            background: linear-gradient(180deg, var(--neon-green), #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 22px rgba(0, 255, 102, 0.45));
+            animation: treeSway 4.5s ease-in-out infinite;
+        }
+
+        @keyframes treeSway {
+            0%, 100% { transform: rotate(-1.5deg); }
+            50% { transform: rotate(1.5deg); }
+        }
+
+        .lights-row {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .bulb {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            animation: blinkBulb 1.6s infinite alternate;
+        }
+
+        .bulb:nth-child(odd) { background: var(--neon-blue); box-shadow: 0 0 12px var(--neon-blue); }
+        .bulb:nth-child(even) { background: var(--neon-green); box-shadow: 0 0 12px var(--neon-green); animation-delay: 0.6s; }
+        .bulb:nth-child(3n) { background: #f87171; box-shadow: 0 0 12px #f87171; animation-delay: 1.1s; }
+
+        @keyframes blinkBulb {
+            0% { opacity: 0.35; transform: scale(0.88); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .snow-drift-bar {
+            margin: 24px auto 0;
+            max-width: 560px;
+            height: 14px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.12), rgba(226,248,255,0.75), rgba(255,255,255,0.12));
+            box-shadow: 0 0 18px rgba(0, 210, 255, 0.35);
         }
 
         /* Team Section */
@@ -475,14 +578,67 @@
             margin-bottom: 10px;
         }
 
-        /* Footer */
+        /* Rich Glass Footer */
         footer {
-            text-align: center;
-            padding: 30px 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(3, 7, 18, 0.85);
+            margin-top: 40px;
+            padding: 55px 20px 28px;
+            border-top: 1px solid rgba(0, 210, 255, 0.22);
+            background: rgba(3, 7, 18, 0.92);
+            backdrop-filter: blur(14px);
+        }
+
+        .footer-inner {
+            max-width: 1250px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 28px;
+            padding-bottom: 34px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .footer-brand img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-green);
+            object-fit: cover;
+        }
+
+        .footer-col h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.98rem;
+            color: var(--neon-blue);
+            margin-bottom: 12px;
+        }
+
+        .footer-col p, .footer-col a {
+            display: block;
             color: #94a3b8;
-            font-size: 0.9rem;
+            text-decoration: none;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+            transition: 0.25s;
+        }
+
+        .footer-col a:hover {
+            color: var(--neon-green);
+            transform: translateX(3px);
+        }
+
+        .footer-bottom {
+            max-width: 1250px;
+            margin: 22px auto 0;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.86rem;
         }
 
         /* Coming Soon Modal */
@@ -559,8 +715,11 @@
 </head>
 <body>
 
-    <!-- Animated Background Canvas -->
+    <!-- Animated Cyber Background Canvas -->
     <canvas id="cyber-canvas"></canvas>
+
+    <!-- Gentle Snowfall Canvas -->
+    <canvas id="snow-canvas"></canvas>
 
     <!-- Navigation -->
     <nav class="glass">
@@ -574,6 +733,7 @@
             <li><a href="#about" data-en="About" data-si="අප ගැන">About</a></li>
             <li><a href="#services" data-en="Services" data-si="සේවාවන්">Services</a></li>
             <li><a href="#projects" data-en="Projects" data-si="ව්‍යාපෘති">Projects</a></li>
+            <li><a href="#christmas" data-en="Winter" data-si="Winter">Winter</a></li>
             <li><a href="#store" data-en="Store" data-si="වෙළඳසැල">Store</a></li>
             <li><a href="#team" data-en="Team" data-si="කණ්ඩායම">Team</a></li>
             <li><a href="#contact" data-en="Contact" data-si="සම්බන්ධ වන්න">Contact</a></li>
@@ -702,7 +862,11 @@
     <!-- Demo Projects Section -->
     <section id="projects">
         <div class="section-header">
-            <h2 class="neon-gradient-text" data-en="Our Projects" data-si="අපගේ ව්‍යාපෘති">Our Projects</h2>
+            <h2 class="neon-gradient-text" data-en="Our Projects (Demo)" data-si="අපගේ ව්‍යාපෘති (Demo)">Our Projects (Demo)</h2>
+            <p data-en="Add your own screenshots inside the project image boxes."
+               data-si="ඔයාගේම project screenshots මේ image boxes වලට පහසුවෙන්ම දාගන්න පුළුවන්.">
+               Add your own screenshots inside the project image boxes.
+            </p>
         </div>
         <div class="grid-cards">
             <div class="card glass">
@@ -756,7 +920,33 @@
         </div>
     </section>
 
-    <!-- Store Notice Section (Button links to store.html) -->
+    <!-- Christmas / Winter Scene Section -->
+    <section id="christmas">
+        <div class="xmas-box glass">
+            <div class="lights-row" aria-hidden="true">
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span>
+            </div>
+            <div class="xmas-stage">
+                <i class="fa-solid fa-star xmas-star"></i>
+                <i class="fa-solid fa-tree xmas-tree"></i>
+            </div>
+            <h2 class="silver-neon-text" style="font-size:clamp(1.6rem, 3.2vw, 2.3rem); margin-bottom:10px;"
+                data-en="Merry Christmas & Secure 2027"
+                data-si="සුභ නත්තලක් & ආරක්ෂිත 2027ක්">
+                Merry Christmas &amp; Secure 2027
+            </h2>
+            <p style="color:#cbd5e1; max-width:640px; margin:0 auto; line-height:1.7;"
+               data-en="Warm winter wishes from BHODT (Black Hat Official Developing Team). Gentle snowfall & neon lights across our cyber showcase."
+               data-si="BHODT (Black Hat Official Developing Team) වෙතින් උණුසුම් නත්තල් සුභ පැතුම්. අපගේ cyber showcase එකට සුන්දර හිම වැටීමක්.">
+               Warm winter wishes from BHODT (Black Hat Official Developing Team). Gentle snowfall &amp; neon lights across our cyber showcase.
+            </p>
+            <div class="snow-drift-bar"></div>
+        </div>
+    </section>
+
+    <!-- Store Notice Section -->
     <section id="store">
         <div class="store-banner glass">
             <i class="fa-solid fa-store store-icon"></i>
@@ -767,7 +957,7 @@
             </p>
             <a href="store.html" class="btn btn-primary">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                <span data-en="Open store.html" data-si="Store එකට යන්න (store.html)">Open store</span>
+                <span data-en="Open store.html" data-si="Store එකට යන්න (store.html)">Open store.html</span>
             </a>
         </div>
     </section>
@@ -785,7 +975,7 @@
                 <span class="role-badge">Founder</span>
                 <p data-en="Web, App, Ethical Hacking Tool Developing & Team Management"
                    data-si="Web, App, Ethical Hacking Tool Developing සහ කණ්ඩායම් කළමනාකරණය">
-                   Web, App, Ethical Hacking Tool Developing & Team Management
+                   Web, App, Ethical Hacking Tool Developing &amp; Team Management
                 </p>
             </div>
             <div class="team-card glass">
@@ -794,7 +984,7 @@
                 <span class="role-badge">Second Leader</span>
                 <p data-en="Bots, App Developing & Team Management"
                    data-si="Bots, App Developing සහ කණ්ඩායම් කළමනාකරණය">
-                   Bots, App Developing & Team Management
+                   Bots, App Developing &amp; Team Management
                 </p>
             </div>
             <div class="team-card glass">
@@ -803,7 +993,7 @@
                 <span class="role-badge">Web & App Dev</span>
                 <p data-en="Frontend, Backend & Cross-platform Apps"
                    data-si="Frontend, Backend සහ Mobile Apps නිර්මාණය">
-                   Frontend, Backend & Cross-platform Apps
+                   Frontend, Backend &amp; Cross-platform Apps
                 </p>
             </div>
             <div class="team-card glass">
@@ -812,7 +1002,7 @@
                 <span class="role-badge">Game Dev & Security</span>
                 <p data-en="Game Development & Security Researcher"
                    data-si="Game Development සහ Security Research">
-                   Game Development & Security Researcher
+                   Game Development &amp; Security Researcher
                 </p>
             </div>
         </div>
@@ -833,27 +1023,27 @@
                 <h3>Email</h3>
                 <p>blackhatmrx45@gmail.com</p>
             </a>
-            <a href="https://wa.me/94724332896" target="_blank" class="contact-card glass">
+            <a href="https://wa.me/94724332896" target="_blank" rel="noopener" class="contact-card glass">
                 <i class="fa-brands fa-whatsapp"></i>
                 <h3>WhatsApp 1</h3>
                 <p>+94 72 433 2896</p>
             </a>
-            <a href="https://wa.me/94703224891" target="_blank" class="contact-card glass">
+            <a href="https://wa.me/94703224891" target="_blank" rel="noopener" class="contact-card glass">
                 <i class="fa-brands fa-whatsapp"></i>
                 <h3>WhatsApp 2</h3>
                 <p>+94 70 322 4891</p>
             </a>
-            <a href="https://github.com/blackhatmrx45" target="_blank" class="contact-card glass">
+            <a href="https://github.com/blackhatmrx45" target="_blank" rel="noopener" class="contact-card glass">
                 <i class="fa-brands fa-github"></i>
                 <h3>GitHub</h3>
                 <p>@blackhatmrx45</p>
             </a>
-            <a href="https://t.me/blackhatmrx45" target="_blank" class="contact-card glass">
+            <a href="https://t.me/blackhatmrx45" target="_blank" rel="noopener" class="contact-card glass">
                 <i class="fa-brands fa-telegram"></i>
                 <h3>Telegram</h3>
                 <p>@blackhatmrx45</p>
             </a>
-            <a href="https://www.tiktok.com/@blackhatmrx45" target="_blank" class="contact-card glass">
+            <a href="https://www.tiktok.com/@blackhatmrx45" target="_blank" rel="noopener" class="contact-card glass">
                 <i class="fa-brands fa-tiktok"></i>
                 <h3>TikTok</h3>
                 <p>@blackhatmrx45</p>
@@ -861,10 +1051,46 @@
         </div>
     </section>
 
-    <!-- Footer -->
+    <!-- Detailed Footer -->
     <footer>
-        <p>&copy; 2025 - 2026 <strong class="neon-gradient-text">BHODT (BLACK HAT OFFICIAL DEVELOPING TEAM)</strong>. All Rights Reserved.</p>
-        <p style="margin-top:6px; font-size:0.8rem;">Sri Lanka • Code • Develop • Innovate • Secure</p>
+        <div class="footer-inner">
+            <div class="footer-col">
+                <div class="footer-brand">
+                    <img src="logo.jpeg" alt="BHODT Logo">
+                    <div>
+                        <strong class="neon-gradient-text" style="font-family:'Orbitron',sans-serif;">BHODT</strong>
+                        <div style="font-size:0.78rem; color:#cbd5e1;">Est. 2025 • Sri Lanka</div>
+                    </div>
+                </div>
+                <p>Black Hat Official Developing Team — Web, App, Game &amp; Ethical Hacking / Cybersecurity Tools.</p>
+                <p style="color:#cbd5e1;">Founder: BLACK HAT MRX • Leader: BLACK TIGER</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#services">Services</a>
+                <a href="#christmas">Winter Scene</a>
+                <a href="store.html">Store</a>
+                <a href="dashboard.html">Dashboard</a>
+            </div>
+
+            <div class="footer-col">
+                <h4>Direct Contact</h4>
+                <a href="mailto:blackhatmrx45@gmail.com">blackhatmrx45@gmail.com</a>
+                <a href="https://wa.me/94724332896" target="_blank" rel="noopener">WhatsApp: +94 72 433 2896</a>
+                <a href="https://wa.me/94703224891" target="_blank" rel="noopener">WhatsApp: +94 70 322 4891</a>
+                <a href="https://github.com/blackhatmrx45" target="_blank" rel="noopener">GitHub: @blackhatmrx45</a>
+                <a href="https://t.me/blackhatmrx45" target="_blank" rel="noopener">Telegram: @blackhatmrx45</a>
+                <a href="https://www.tiktok.com/@blackhatmrx45" target="_blank" rel="noopener">TikTok: @blackhatmrx45</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 - 2026 <strong class="neon-gradient-text">BHODT (BLACK HAT OFFICIAL DEVELOPING TEAM)</strong>. All Rights Reserved.</p>
+            <p style="margin-top:6px; font-size:0.8rem;">Sri Lanka • Code • Develop • Innovate • Secure</p>
+        </div>
     </footer>
 
     <!-- Coming Soon Modal -->
@@ -883,12 +1109,10 @@
     </div>
 
     <script>
-        // Mobile Menu Toggle
         function toggleMenu() {
             document.getElementById('navLinks').classList.toggle('active');
         }
 
-        // Modal Controls
         function openModal(feature) {
             document.getElementById('modalTitle').innerText = feature + " - COMING SOON";
             document.getElementById('comingSoonModal').classList.add('active');
@@ -904,7 +1128,6 @@
             }
         }
 
-        // Language Toggle (EN / SI)
         let currentLang = 'en';
         function toggleLanguage() {
             currentLang = currentLang === 'en' ? 'si' : 'en';
@@ -917,16 +1140,22 @@
         // Animated Cyber Particle Background
         const canvas = document.getElementById('cyber-canvas');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+
+        // Gentle Snowfall Canvas
+        const snowCanvas = document.getElementById('snow-canvas');
+        const snowCtx = snowCanvas.getContext('2d');
+
+        function resizeCanvases() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+        }
+        resizeCanvases();
+        window.addEventListener('resize', resizeCanvases);
 
         let particlesArray = [];
         const numberOfParticles = 65;
-
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
 
         class Particle {
             constructor() {
@@ -980,8 +1209,42 @@
             requestAnimationFrame(animateParticles);
         }
 
+        // Light, slow falling snow flakes
+        const snowflakes = Array.from({ length: 75 }, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 2.4 + 0.9,
+            speedY: Math.random() * 0.65 + 0.35,
+            drift: Math.random() * 0.6 - 0.3,
+            phase: Math.random() * Math.PI * 2,
+            alpha: Math.random() * 0.55 + 0.25
+        }));
+
+        function animateSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            for (const f of snowflakes) {
+                f.phase += 0.012;
+                f.y += f.speedY;
+                f.x += Math.sin(f.phase) * 0.45 + f.drift * 0.25;
+
+                if (f.y > snowCanvas.height + 10) {
+                    f.y = -10;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                if (f.x > snowCanvas.width + 10) f.x = -10;
+                if (f.x < -10) f.x = snowCanvas.width + 10;
+
+                snowCtx.fillStyle = `rgba(232, 248, 255, ${f.alpha})`;
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                snowCtx.fill();
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
         initParticles();
         animateParticles();
+        animateSnow();
     </script>
 </body>
 </html>
