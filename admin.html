@@ -86,6 +86,17 @@
     .row-meta { display: flex; align-items: center; gap: 12px; }
     .avatar { width: 46px; height: 46px; border-radius: 13px; object-fit: cover; border: 1px solid var(--blue); }
     .thumb { width: 64px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.18); }
+    .preview-box {
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 10px;
+      border-radius: 12px; background: rgba(3,7,18,0.72); border: 1px solid rgba(0,210,255,0.28);
+    }
+    .preview-box img { width: 88px; height: 60px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); }
+    .check-row {
+      display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: 0.82rem; color: #cbd5e1;
+    }
+    .check-row label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .check-row input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--green); }
+
     .pill {
       font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
       background: rgba(0,210,255,0.15); color: var(--blue); text-transform: uppercase;
@@ -157,7 +168,7 @@
         <button class="tab" data-tab="logs" onclick="switchPanel('logs')"><i class="fa-solid fa-terminal"></i> Auth Logs</button>
         <button class="tab" data-tab="products" onclick="switchPanel('products')"><i class="fa-solid fa-box-open"></i> Products</button>
         <button class="tab" data-tab="comms" onclick="switchPanel('comms')"><i class="fa-solid fa-bullhorn"></i> Broadcast, Promos &amp; Mail</button>
-        <button class="tab" data-tab="bot" onclick="switchPanel('bot')"><i class="fa-solid fa-robot"></i> Bot &amp; Tools</button>
+        <button class="tab" data-tab="bot" onclick="switchPanel('bot')"><i class="fa-solid fa-robot"></i> Bot &amp; Messages</button>
       </div>
 
       <!-- 1. ORDERS -->
@@ -210,22 +221,33 @@
         <div class="stack" id="logsBox"><p class="muted">Loading logs...</p></div>
       </section>
 
-      <!-- 4. PRODUCTS -->
+      <!-- 4. PRODUCTS (ADD / EDIT DETAILS & PHOTO) -->
       <section class="panel hidden" id="panel-products">
         <div class="grid-2">
           <div>
-            <h2 class="panel-title">Add / Edit Product</h2>
+            <h2 class="panel-title" id="prodFormTitle">Add / Edit Product</h2>
             <form onsubmit="saveProduct(event)">
               <input id="prodId" type="hidden" />
+              <input id="prodExistingImg" type="hidden" />
               <input id="prodName" type="text" placeholder="Tool / Package Name" required />
               <div class="grid-2" style="gap:8px;">
                 <input id="prodPrice" type="number" min="0" placeholder="Price (LKR)" required />
                 <input id="prodTag" type="text" placeholder="Badge (e.g. PRO, NEW)" />
               </div>
               <textarea id="prodDesc" rows="3" placeholder="Description & features" required></textarea>
-              <input id="prodImg" type="file" accept="image/jpeg,image/png,image/webp" />
+
+              <!-- Current / New Photo Preview -->
+              <div class="preview-box hidden" id="prodPreviewBox">
+                <img id="prodPreviewImg" src="" alt="Product Preview" />
+                <div>
+                  <div style="font-size:0.82rem; font-weight:600;" id="prodPreviewLabel">Current Photo</div>
+                  <div class="muted">Choose a new file below to replace it, or leave empty to keep.</div>
+                </div>
+              </div>
+
+              <input id="prodImg" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewProductFile(event)" />
               <div style="display:flex; gap:8px;">
-                <button class="btn btn-primary" type="submit" style="flex:1;">Save Product</button>
+                <button class="btn btn-primary" id="saveProdBtn" type="submit" style="flex:1;">Save Product</button>
                 <button class="btn btn-ghost" type="button" onclick="resetProductForm()">Reset</button>
               </div>
             </form>
@@ -237,15 +259,19 @@
         </div>
       </section>
 
-      <!-- 5. BROADCAST, PROMOS & MAIL QUEUE -->
+      <!-- 5. BROADCAST (ALL USERS INBOX + EMAIL), PROMOS & MAIL QUEUE -->
       <section class="panel hidden" id="panel-comms">
         <div class="grid-3">
           <div>
-            <h2 class="panel-title">Broadcast Announcement</h2>
+            <h2 class="panel-title">Broadcast to All Users</h2>
             <form onsubmit="sendBroadcast(event)">
-              <input id="annTitle" type="text" placeholder="Announcement Title" required />
-              <textarea id="annBody" rows="3" placeholder="Message for all users" required></textarea>
-              <button class="btn btn-primary" type="submit" style="width:100%;">Broadcast All</button>
+              <input id="annTitle" type="text" placeholder="Subject / Announcement Title" required />
+              <textarea id="annBody" rows="3" placeholder="Message for all registered users" required></textarea>
+              <div class="check-row">
+                <label><input type="checkbox" id="bcSendInbox" checked /> Send to All Inbox</label>
+                <label><input type="checkbox" id="bcSendEmail" checked /> Send to All Emails</label>
+              </div>
+              <button class="btn btn-primary" id="bcSubmitBtn" type="submit" style="width:100%;">Send to All Registered Users</button>
             </form>
             <div class="muted" id="currentAnnBox" style="margin-top:10px;"></div>
           </div>
@@ -267,25 +293,34 @@
         </div>
       </section>
 
-      <!-- 6. BOT & TOOLS -->
+      <!-- 6. BOT KNOWLEDGE (VIEW/EDIT/ADD) & DIRECT USER INBOX + EMAIL -->
       <section class="panel hidden" id="panel-bot">
         <div class="grid-2">
           <div>
-            <h2 class="panel-title">Chat Bot Knowledge Base</h2>
+            <h2 class="panel-title" id="botFormTitle">Chat Bot Knowledge Base</h2>
             <form onsubmit="saveBotEntry(event)">
+              <input id="botId" type="hidden" />
               <input id="botQ" type="text" placeholder="Question / keyword" required />
               <textarea id="botA" rows="3" placeholder="Bot reply" required></textarea>
-              <button class="btn btn-primary" type="submit" style="width:100%;">Add Bot Entry</button>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" id="saveBotBtn" type="submit" style="flex:1;">Save Bot Entry</button>
+                <button class="btn btn-ghost" type="button" onclick="resetBotForm()">Cancel</button>
+              </div>
             </form>
-            <div class="stack" id="botBox" style="margin-top:12px; max-height:280px;"></div>
+            <div class="stack" id="botBox" style="margin-top:12px; max-height:310px;"><p class="muted">Loading bot knowledge...</p></div>
           </div>
+
           <div>
-            <h2 class="panel-title">Direct Inbox Message</h2>
-            <form onsubmit="sendDirectInbox(event)">
-              <select id="directUid"><option value="">Select Member...</option></select>
+            <h2 class="panel-title">Direct User Message (Inbox + Email)</h2>
+            <form onsubmit="sendDirectMessage(event)">
+              <select id="directUid" required><option value="">Select Member...</option></select>
               <input id="directTitle" type="text" placeholder="Subject" required />
-              <textarea id="directBody" rows="3" placeholder="Direct message to user inbox" required></textarea>
-              <button class="btn btn-warn" type="submit" style="width:100%;">Send to User Inbox</button>
+              <textarea id="directBody" rows="4" placeholder="Message for the selected user" required></textarea>
+              <div class="check-row">
+                <label><input type="checkbox" id="directSendInbox" checked /> User Inbox</label>
+                <label><input type="checkbox" id="directSendEmail" checked /> User Email</label>
+              </div>
+              <button class="btn btn-warn" id="directSubmitBtn" type="submit" style="width:100%;">Send to Selected User</button>
             </form>
           </div>
         </div>
@@ -316,7 +351,6 @@
       uploadImageToStorage,
       pushInboxMessage,
       enqueueEmail,
-      broadcastAnnouncement,
       collection,
       doc,
       getDoc,
@@ -337,6 +371,7 @@
     let usersMap = new Map();
     let logsCache = [];
     let productsCache = [];
+    let botCache = [];
 
     function esc(s = "") {
       return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -363,6 +398,15 @@
       document.getElementById("slipModal").classList.remove("hidden");
     };
     window.closeSlipModal = () => document.getElementById("slipModal").classList.add("hidden");
+
+    window.previewProductFile = (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const box = document.getElementById("prodPreviewBox");
+      document.getElementById("prodPreviewImg").src = URL.createObjectURL(file);
+      document.getElementById("prodPreviewLabel").textContent = `New Photo: ${file.name}`;
+      box.classList.remove("hidden");
+    };
 
     window.renderOrders = () => {
       const filter = document.getElementById("orderFilter").value;
@@ -493,7 +537,7 @@
               </div>
             </div>
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-ghost" onclick="editProduct('${p.id}')">Edit</button>
+              <button class="btn btn-ghost" onclick="editProduct('${p.id}')"><i class="fa-solid fa-pen"></i> Edit</button>
               <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
             </div>
           </div>
@@ -511,7 +555,7 @@
       unsubs.push(onSnapshot(query(collection(db, COLLECTIONS.mailQueue), orderBy("createdAt", "desc")), (snap) => {
         document.getElementById("statMail").textContent = String(snap.size);
         const box = document.getElementById("mailBox");
-        box.innerHTML = snap.docs.slice(0, 30).map((d) => {
+        box.innerHTML = snap.docs.slice(0, 40).map((d) => {
           const m = d.data();
           return `<div class="row-card"><div><strong>${esc(m.subject || "")}</strong> <span class="pill ${esc(m.status || "queued")}">${esc(m.status || "queued")}</span><div class="muted">To: ${esc(m.to || "")}</div></div></div>`;
         }).join("") || `<p class="muted">Queue empty.</p>`;
@@ -523,11 +567,20 @@
       }));
 
       unsubs.push(onSnapshot(collection(db, COLLECTIONS.botKnowledge), (snap) => {
+        botCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         const box = document.getElementById("botBox");
-        box.innerHTML = snap.docs.map((d) => {
-          const b = d.data();
-          return `<div class="row-card"><div><strong>${esc(b.question || "")}</strong><div class="muted">${esc(b.answer || "")}</div></div><button class="btn btn-danger" onclick="deleteBotEntry('${d.id}')">Del</button></div>`;
-        }).join("") || `<p class="muted">No bot entries.</p>`;
+        box.innerHTML = botCache.map((b) => `
+          <div class="row-card">
+            <div style="flex:1; min-width:180px;">
+              <strong>${esc(b.question || "")}</strong>
+              <div class="muted">${esc(b.answer || "")}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn btn-ghost" onclick="editBotEntry('${b.id}')"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button class="btn btn-danger" onclick="deleteBotEntry('${b.id}')">Del</button>
+            </div>
+          </div>
+        `).join("") || `<p class="muted">No bot entries yet.</p>`;
       }));
     }
 
@@ -549,51 +602,126 @@
     window.toggleRole = (uid, role) => updateDoc(doc(db, COLLECTIONS.users, uid), { role });
     window.toggleBlock = (uid, status) => updateDoc(doc(db, COLLECTIONS.users, uid), { status });
 
+    // Products CRUD with existing photo preservation
     window.editProduct = (id) => {
       const p = productsCache.find((x) => x.id === id);
       if (!p) return;
       document.getElementById("prodId").value = p.id;
+      document.getElementById("prodExistingImg").value = p.imageUrl || "";
       document.getElementById("prodName").value = p.name || "";
       document.getElementById("prodPrice").value = p.price || 0;
       document.getElementById("prodTag").value = p.tag || "";
       document.getElementById("prodDesc").value = p.description || "";
+      document.getElementById("prodImg").value = "";
+      document.getElementById("prodFormTitle").textContent = `Editing: ${p.name || p.id}`;
+      document.getElementById("saveProdBtn").textContent = "Update Product";
+
+      const box = document.getElementById("prodPreviewBox");
+      if (p.imageUrl) {
+        document.getElementById("prodPreviewImg").src = p.imageUrl;
+        document.getElementById("prodPreviewLabel").textContent = "Current Product Photo";
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
+
     window.resetProductForm = () => {
       document.getElementById("prodId").value = "";
+      document.getElementById("prodExistingImg").value = "";
       document.getElementById("prodName").value = "";
       document.getElementById("prodPrice").value = "";
       document.getElementById("prodTag").value = "";
       document.getElementById("prodDesc").value = "";
       document.getElementById("prodImg").value = "";
+      document.getElementById("prodFormTitle").textContent = "Add / Edit Product";
+      document.getElementById("saveProdBtn").textContent = "Save Product";
+      document.getElementById("prodPreviewBox").classList.add("hidden");
     };
+
     window.saveProduct = async (e) => {
       e.preventDefault();
-      const id = document.getElementById("prodId").value;
-      const payload = {
-        name: document.getElementById("prodName").value.trim(),
-        price: Number(document.getElementById("prodPrice").value || 0),
-        tag: document.getElementById("prodTag").value.trim().toUpperCase(),
-        description: document.getElementById("prodDesc").value.trim(),
-        updatedAt: serverTimestamp()
-      };
-      const file = document.getElementById("prodImg").files?.[0];
-      if (file) payload.imageUrl = (await uploadImageToStorage("products", file)).url;
-      if (id) await updateDoc(doc(db, COLLECTIONS.products, id), payload);
-      else await addDoc(collection(db, COLLECTIONS.products), { ...payload, createdAt: serverTimestamp() });
-      resetProductForm();
-      toast("Product saved!");
+      const btn = document.getElementById("saveProdBtn");
+      btn.disabled = true;
+      try {
+        const id = document.getElementById("prodId").value;
+        const existingImg = document.getElementById("prodExistingImg").value;
+        const payload = {
+          name: document.getElementById("prodName").value.trim(),
+          price: Number(document.getElementById("prodPrice").value || 0),
+          tag: document.getElementById("prodTag").value.trim().toUpperCase(),
+          description: document.getElementById("prodDesc").value.trim(),
+          updatedAt: serverTimestamp()
+        };
+        const file = document.getElementById("prodImg").files?.[0];
+        if (file) {
+          payload.imageUrl = (await uploadImageToStorage("products", file)).url;
+        } else if (existingImg) {
+          payload.imageUrl = existingImg;
+        }
+
+        if (id) {
+          await updateDoc(doc(db, COLLECTIONS.products, id), payload);
+          toast("Product updated!");
+        } else {
+          await addDoc(collection(db, COLLECTIONS.products), { ...payload, createdAt: serverTimestamp() });
+          toast("Product added!");
+        }
+        resetProductForm();
+      } catch (err) {
+        toast(err?.message || "Failed to save product.", "#fca5a5");
+      } finally {
+        btn.disabled = false;
+      }
     };
     window.deleteProduct = (id) => deleteDoc(doc(db, COLLECTIONS.products, id));
 
+    // Broadcast to ALL registered users (Inbox + Email)
     window.sendBroadcast = async (e) => {
       e.preventDefault();
-      await broadcastAnnouncement({
-        title: document.getElementById("annTitle").value.trim(),
-        body: document.getElementById("annBody").value.trim()
-      });
-      e.target.reset();
-      toast("Broadcast sent!");
+      const title = document.getElementById("annTitle").value.trim();
+      const body = document.getElementById("annBody").value.trim();
+      const sendInbox = document.getElementById("bcSendInbox").checked;
+      const sendEmail = document.getElementById("bcSendEmail").checked;
+      if (!sendInbox && !sendEmail) return toast("Select Inbox and/or Email.", "#fca5a5");
+
+      const btn = document.getElementById("bcSubmitBtn");
+      btn.disabled = true;
+      try {
+        await setDoc(doc(db, COLLECTIONS.announcements, "current"), {
+          title,
+          body,
+          updatedAt: serverTimestamp()
+        });
+
+        let inboxCount = 0;
+        let emailCount = 0;
+        const tasks = [];
+
+        usersCache.forEach((u) => {
+          if (sendInbox && u.id) {
+            inboxCount++;
+            tasks.push(pushInboxMessage(u.id, { title, message: body }));
+          }
+          if (sendEmail && u.email) {
+            emailCount++;
+            tasks.push(enqueueEmail({ to: u.email, subject: title, body, meta: { type: "broadcast", uid: u.id } }));
+          }
+        });
+
+        await Promise.all(tasks);
+        e.target.reset();
+        document.getElementById("bcSendInbox").checked = true;
+        document.getElementById("bcSendEmail").checked = true;
+        toast(`Sent to ${inboxCount} inbox(es) & ${emailCount} email(s)!`);
+      } catch (err) {
+        toast(err?.message || "Broadcast failed.", "#fca5a5");
+      } finally {
+        btn.disabled = false;
+      }
     };
+
     window.savePromo = async (e) => {
       e.preventDefault();
       const code = document.getElementById("promoCode").value.trim().toUpperCase();
@@ -604,28 +732,77 @@
     };
     window.deletePromo = (code) => deleteDoc(doc(db, COLLECTIONS.promos, code));
 
+    // Bot Knowledge CRUD (View + Edit + Delete)
+    window.editBotEntry = (id) => {
+      const b = botCache.find((x) => x.id === id);
+      if (!b) return;
+      document.getElementById("botId").value = b.id;
+      document.getElementById("botQ").value = b.question || "";
+      document.getElementById("botA").value = b.answer || "";
+      document.getElementById("botFormTitle").textContent = "Editing Bot Entry";
+      document.getElementById("saveBotBtn").textContent = "Update Bot Entry";
+    };
+
+    window.resetBotForm = () => {
+      document.getElementById("botId").value = "";
+      document.getElementById("botQ").value = "";
+      document.getElementById("botA").value = "";
+      document.getElementById("botFormTitle").textContent = "Chat Bot Knowledge Base";
+      document.getElementById("saveBotBtn").textContent = "Save Bot Entry";
+    };
+
     window.saveBotEntry = async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, COLLECTIONS.botKnowledge), {
+      const id = document.getElementById("botId").value;
+      const payload = {
         question: document.getElementById("botQ").value.trim(),
         answer: document.getElementById("botA").value.trim(),
-        createdAt: serverTimestamp()
-      });
-      e.target.reset();
-      toast("Bot entry added!");
+        updatedAt: serverTimestamp()
+      };
+      if (id) {
+        await updateDoc(doc(db, COLLECTIONS.botKnowledge, id), payload);
+        toast("Bot entry updated!");
+      } else {
+        await addDoc(collection(db, COLLECTIONS.botKnowledge), { ...payload, createdAt: serverTimestamp() });
+        toast("Bot entry added!");
+      }
+      resetBotForm();
     };
     window.deleteBotEntry = (id) => deleteDoc(doc(db, COLLECTIONS.botKnowledge, id));
 
-    window.sendDirectInbox = async (e) => {
+    // Single User Direct Message (Inbox + Email)
+    window.sendDirectMessage = async (e) => {
       e.preventDefault();
       const uid = document.getElementById("directUid").value;
       if (!uid) return toast("Select a user first.", "#fca5a5");
-      await pushInboxMessage(uid, {
-        title: document.getElementById("directTitle").value.trim(),
-        message: document.getElementById("directBody").value.trim()
-      });
-      e.target.reset();
-      toast("Inbox message delivered!");
+      const user = usersMap.get(uid);
+      const title = document.getElementById("directTitle").value.trim();
+      const body = document.getElementById("directBody").value.trim();
+      const sendInbox = document.getElementById("directSendInbox").checked;
+      const sendEmail = document.getElementById("directSendEmail").checked;
+      if (!sendInbox && !sendEmail) return toast("Select Inbox and/or Email.", "#fca5a5");
+
+      const btn = document.getElementById("directSubmitBtn");
+      btn.disabled = true;
+      try {
+        const sentTo = [];
+        if (sendInbox) {
+          await pushInboxMessage(uid, { title, message: body });
+          sentTo.push("Inbox");
+        }
+        if (sendEmail && user?.email) {
+          await enqueueEmail({ to: user.email, subject: title, body, meta: { type: "direct", uid } });
+          sentTo.push(`Email (${user.email})`);
+        }
+        e.target.reset();
+        document.getElementById("directSendInbox").checked = true;
+        document.getElementById("directSendEmail").checked = true;
+        toast(`Delivered to: ${sentTo.join(" + ")}`);
+      } catch (err) {
+        toast(err?.message || "Failed to send message.", "#fca5a5");
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     window.clearLogs = async () => {
