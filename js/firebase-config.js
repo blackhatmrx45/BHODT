@@ -2,6 +2,9 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import {
   getAuth,
   GoogleAuthProvider,
+  OAuthProvider,
+  GithubAuthProvider,
+  FacebookAuthProvider,
   setPersistence,
   browserLocalPersistence,
   onAuthStateChanged,
@@ -51,8 +54,20 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: "select_account" });
+export const PROVIDERS = {
+  google: (() => {
+    const p = new GoogleAuthProvider();
+    p.setCustomParameters({ prompt: "select_account" });
+    return p;
+  })(),
+  microsoft: (() => {
+    const p = new OAuthProvider("microsoft.com");
+    p.setCustomParameters({ prompt: "select_account" });
+    return p;
+  })(),
+  github: new GithubAuthProvider(),
+  facebook: new FacebookAuthProvider()
+};
 
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 
@@ -68,110 +83,102 @@ export const COLLECTIONS = {
   authLogs: "authLogs"
 };
 
-export function getConfigIssues(cfg = firebaseConfig) {
-  return Object.entries(cfg)
-    .filter(([, v]) => !v || String(v).startsWith("YOUR_") || String(v).includes("YOUR_"))
-    .map(([k]) => k);
+export function generateMemberId(uid = "") {
+  const tail = String(uid || "").replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase();
+  const rand = Math.floor(10 + Math.random() * 89);
+  return `BHODT-${tail || "USER"}${rand}`;
 }
 
-export async function logAuthEvent({ uid = null, email = "", username = "", action = "login", ok = true, note = "" }) {
+export async function logAuthEvent({ uid = null, email = "", provider = "password", action = "login", ok = true, note = "" }) {
   try {
     await addDoc(collection(db, COLLECTIONS.authLogs), {
       uid,
       email: String(email || "").trim().toLowerCase(),
-      username: String(username || "").trim().toLowerCase(),
+      provider,
       action,
       ok: Boolean(ok),
       note,
       createdAt: serverTimestamp()
     });
   } catch (err) {
-    console.warn("authLogs write skipped:", err?.code || err?.message || err);
+    console.warn("authLogs skipped:", err?.code || err?.message || err);
   }
 }
 
-export async function upsertUserProfile(user, extra = {}) {
+export async function ensureUserProfile(user, provider = "password", overrides = {}) {
   if (!user?.uid) return null;
   const userRef = doc(db, COLLECTIONS.users, user.uid);
-  const existing = await getDoc(userRef).catch(() => null);
-  const prev = existing?.exists() ? existing.data() : {};
+  const snap = await getDoc(userRef).catch(() => null);
+  const prev = snap?.exists() ? snap.data() : {};
 
-  const email = (user.email || prev.email || extra.email || "").toLowerCase();
-  const displayName = user.displayName || prev.displayName || "";
-  const parts = displayName.split(" ");
-  const username = (
-    extra.username ||
-    prev.username ||
-    (email ? email.split("@")[0] : `user_${user.uid.slice(0, 6)}`)
-  )
-    .trim()
-    .toLowerCase();
+  const email = (user.email || prev.email || overrides.email || "").toLowerCase();
+  const nameParts = (user.displayName || prev.displayName || "BHODT Member").trim().split(/\s+/);
+  const defaultUsername = (email ? email.split("@")[0] : `member_${user.uid.slice(0, 6)}`)
+    .toLowerCase()
+    .replace(/[^a-z0-9._]/g, "");
 
   const payload = {
     uid: user.uid,
+    memberId: prev.memberId || generateMemberId(user.uid),
     email,
-    username,
-    firstName: extra.firstName ?? prev.firstName ?? (parts[0] || "BHODT"),
-    lastName: extra.lastName ?? prev.lastName ?? (parts.slice(1).join(" ") || "Member"),
-    phone: extra.phone ?? prev.phone ?? (user.phoneNumber || ""),
+    username: overrides.username || prev.username || defaultUsername,
+    firstName: overrides.firstName || prev.firstName || nameParts[0] || "BHODT",
+    lastName: overrides.lastName || prev.lastName || nameParts.slice(1).join(" ") || "Member",
+    phone: overrides.phone || prev.phone || user.phoneNumber || "",
+    provider,
     role: prev.role || "user",
     status: prev.status || "active",
-    provider: extra.provider || prev.provider || "password",
-    updatedAt: serverTimestamp(),
-    createdAt: prev.createdAt || serverTimestamp()
+    createdAt: prev.createdAt || serverTimestamp(),
+    updatedAt: serverTimestamp()
   };
 
   await setDoc(userRef, payload, { merge: true });
   return payload;
 }
 
-export async function registerAccount({ firstName, lastName, phone, username, email, password }) {
+export async function updateUserProfileDetails(uid, updates = {}) {
+  if (!uid) throw new Error("Not signed in.");
+  const allowed = {
+    firstName: String(updates.firstName || "").trim(),
+    lastName: String(updates.lastName || "").trim(),
+    username: String(updates.username || "").trim().toLowerCase().replace(/[^a-z0-9._]/g, ""),
+    phone: String(updates.phone || "").trim(),
+    updatedAt: serverTimestamp()
+  };
+  await updateDoc(doc(db, COLLECTIONS.users, uid), allowed);
+  if (auth.currentUser?.uid === uid) {
+    await updateProfile(auth.currentUser, {
+      displayName: `${allowed.firstName} ${allowed.lastName}`.trim()
+    }).catch(() => {});
+  }
+  return allowed;
+}
+
+export async function registerWithEmail(email, password) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-  const fullName = `${firstName || ""} ${lastName || ""}`.trim();
-  if (fullName) {
-    await updateProfile(cred.user, { displayName: fullName }).catch(() => {});
-  }
-  const profile = await upsertUserProfile(cred.user, {
-    firstName: String(firstName || "").trim(),
-    lastName: String(lastName || "").trim(),
-    phone: String(phone || "").trim(),
-    username: String(username || "").trim().toLowerCase(),
-    email: cleanEmail,
-    provider: "password"
-  });
-  await logAuthEvent({
-    uid: cred.user.uid,
-    email: cleanEmail,
-    username: profile?.username || username,
-    action: "register",
-    ok: true,
-    note: phone || ""
-  });
+  const profile = await ensureUserProfile(cred.user, "password", { email: cleanEmail });
+  await logAuthEvent({ uid: cred.user.uid, email: cleanEmail, provider: "password", action: "register", ok: true });
   return { user: cred.user, profile };
 }
 
-export async function loginAccount(email, password) {
+export async function loginWithEmail(email, password) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
-  const profile = await upsertUserProfile(cred.user, { provider: "password" }).catch(() => null);
+  const profile = await ensureUserProfile(cred.user, "password", { email: cleanEmail });
   if (profile?.status === "blocked") {
     await signOut(auth);
     throw new Error("Account is suspended by Admin.");
   }
-  await logAuthEvent({
-    uid: cred.user.uid,
-    email: cleanEmail,
-    username: profile?.username || cleanEmail.split("@")[0],
-    action: "login_success",
-    ok: true
-  });
+  await logAuthEvent({ uid: cred.user.uid, email: cleanEmail, provider: "password", action: "login", ok: true });
   return { user: cred.user, profile };
 }
 
-export async function signInWithGoogle(mode = "login") {
-  const cred = await signInWithPopup(auth, googleProvider);
-  const profile = await upsertUserProfile(cred.user, { provider: "google" }).catch(() => null);
+export async function signInWithOAuth(providerKey, mode = "login") {
+  const provider = PROVIDERS[providerKey];
+  if (!provider) throw new Error("Unsupported provider.");
+  const cred = await signInWithPopup(auth, provider);
+  const profile = await ensureUserProfile(cred.user, providerKey);
   if (profile?.status === "blocked") {
     await signOut(auth);
     throw new Error("Account is suspended by Admin.");
@@ -179,24 +186,18 @@ export async function signInWithGoogle(mode = "login") {
   await logAuthEvent({
     uid: cred.user.uid,
     email: cred.user.email || "",
-    username: profile?.username || (cred.user.email || "").split("@")[0],
-    action: mode === "register" ? "google_register" : "google_login",
+    provider: providerKey,
+    action: mode === "register" ? "oauth_register" : "oauth_login",
     ok: true
   });
   return { user: cred.user, profile };
 }
 
-export async function getUserProfile(uid) {
-  if (!uid) return null;
-  const snap = await getDoc(doc(db, COLLECTIONS.users, uid));
-  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
-}
-
 export function observeAuthAndProfile(callback) {
   return onAuthStateChanged(auth, async (user) => {
     if (!user) return callback(null, null);
-    const profile = await getUserProfile(user.uid).catch(() => null);
-    callback(user, profile);
+    const snap = await getDoc(doc(db, COLLECTIONS.users, user.uid)).catch(() => null);
+    callback(user, snap?.exists() ? { id: snap.id, ...snap.data() } : null);
   });
 }
 
@@ -233,23 +234,15 @@ export async function enqueueEmail({ to, subject, body, meta = {} }) {
 }
 
 export async function broadcastAnnouncement({ title, body }) {
-  await setDoc(
-    doc(db, COLLECTIONS.announcements, "current"),
-    { title, body, updatedAt: serverTimestamp() },
-    { merge: true }
-  );
-
+  await setDoc(doc(db, COLLECTIONS.announcements, "current"), { title, body, updatedAt: serverTimestamp() }, { merge: true });
   const usersSnap = await getDocs(collection(db, COLLECTIONS.users));
   const batch = writeBatch(db);
   const emails = [];
-
   usersSnap.forEach((uDoc) => {
     const data = uDoc.data();
-    const msgRef = doc(collection(db, COLLECTIONS.inbox, uDoc.id, "messages"));
-    batch.set(msgRef, { title, message: body, read: false, createdAt: serverTimestamp() });
+    batch.set(doc(collection(db, COLLECTIONS.inbox, uDoc.id, "messages")), { title, message: body, read: false, createdAt: serverTimestamp() });
     if (data.email) emails.push(data.email);
   });
-
   await batch.commit();
   await Promise.all(emails.map((to) => enqueueEmail({ to, subject: title, body, meta: { type: "announcement" } })));
 }
