@@ -264,7 +264,7 @@
       line-height: 1.5;
     }
 
-    .status-msg { font-size: 0.84rem; min-height: 20px; margin-top: 10px; text-align: center; }
+    .status-msg { font-size: 0.84rem; min-height: 22px; margin-top: 10px; text-align: center; word-break: break-word; }
     .hidden { display: none !important; }
     @media (max-width: 540px) {
       .row-2, .provider-grid { grid-template-columns: 1fr; }
@@ -349,7 +349,7 @@
             </div>
             <div class="row-2">
               <input id="regPhone" type="tel" placeholder="Phone Number (+94...)" required />
-              <input id="regUsername" type="text" placeholder="Username" required />
+              <input id="regUsername" type="text" placeholder="Username (min 3 chars)" required />
             </div>
             <input id="regEmail" type="email" placeholder="Email Address" required />
             <input id="regPassword" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
@@ -460,7 +460,8 @@
           window.location.href = profile?.role === "admin" ? "admin.html" : "store.html";
         }, 500);
       } catch (err) {
-        setStatus(mapAuthError(err), "#fca5a5");
+        console.error("LOGIN_ERR:", err);
+        setStatus(`${mapAuthError(err)} (${err?.code || "error"})`, "#fca5a5");
       } finally {
         setBusy(false);
       }
@@ -476,7 +477,8 @@
           window.location.href = profile?.role === "admin" ? "admin.html" : "store.html";
         }, 500);
       } catch (err) {
-        setStatus(mapAuthError(err), "#fca5a5");
+        console.error("PROVIDER_LOGIN_ERR:", err);
+        setStatus(`${mapAuthError(err)} (${err?.code || "error"})`, "#fca5a5");
       } finally {
         setBusy(false);
       }
@@ -499,7 +501,8 @@
         setRegisterStep(2);
         setStatus("Step 1 complete! Now verify with Google, Microsoft, GitHub, or Facebook.", "#00ff66");
       } catch (err) {
-        setStatus(mapAuthError(err), "#fca5a5");
+        console.error("STEP1_ERR:", err);
+        setStatus(`${mapAuthError(err)} (${err?.code || "error"})`, "#fca5a5");
       } finally {
         setBusy(false);
       }
@@ -513,7 +516,8 @@
         setStatus(`Verified with ${info.provider.toUpperCase()} (${info.email})! Redirecting...`, "#00ff66");
         setTimeout(() => { window.location.href = "store.html"; }, 650);
       } catch (err) {
-        setStatus(mapAuthError(err), "#fca5a5");
+        console.error("VERIFY_ERR:", err);
+        setStatus(`${mapAuthError(err)} (${err?.code || "error"})`, "#fca5a5");
       } finally {
         setBusy(false);
       }
