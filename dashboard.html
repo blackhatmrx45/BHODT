@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BHODT 2027 | Member Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -11,93 +13,137 @@
       --bg: #050811;
       --blue: #00d2ff;
       --green: #00ff66;
+      --pink: #ff2a85;
+      --gold: #fbbf24;
       --silver: #e2e8f0;
-      --glass: rgba(9, 16, 28, 0.78);
+      --glass: rgba(9, 16, 28, 0.82);
+      --border: rgba(255, 255, 255, 0.14);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); scroll-behavior: smooth; }
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       background: var(--bg);
       color: #fff;
       font-family: 'Poppins', sans-serif;
-      padding: 24px 16px 48px;
-      overflow-x: hidden;
+      overflow-x: clip;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(52px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
     }
-    .page-bg {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; z-index: 0; opacity: 0.25; pointer-events: none;
-    }
+
+    .page-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.2; pointer-events: none; z-index: 0; }
     .page-scrim {
-      position: fixed; inset: 0; z-index: 1;
-      background: radial-gradient(circle at 18% 12%, rgba(0, 210, 255, 0.2), transparent 45%),
-                  linear-gradient(180deg, rgba(5, 8, 17, 0.78) 0%, rgba(5, 8, 17, 0.95) 100%);
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(0, 210, 255, 0.2), transparent 45%),
+        radial-gradient(circle at 86% 20%, rgba(255, 42, 133, 0.13), transparent 42%),
+        linear-gradient(180deg, rgba(5, 8, 17, 0.8) 0%, rgba(5, 8, 17, 0.96) 100%);
     }
-    .wrap { position: relative; z-index: 5; max-width: 1120px; margin: 0 auto; }
+
+    .wrap { position: relative; z-index: 5; max-width: 1180px; margin: 0 auto; min-width: 0; }
+
+    /* Top Bar */
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 16px 20px; border-radius: 20px; background: var(--glass);
-      border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(16px); margin-bottom: 20px;
+      padding: 14px 18px; border-radius: 20px; background: var(--glass);
+      border: 1px solid rgba(0, 210, 255, 0.25); backdrop-filter: blur(18px); margin-bottom: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-logo { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--green); }
-    .brand-title { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; }
-    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; min-width: 0; }
+    .brand-logo { width: 44px; height: 44px; border-radius: 13px; object-fit: cover; border: 1.5px solid var(--green); flex-shrink: 0; }
+    .brand-title { font-family: 'Orbitron', sans-serif; font-size: clamp(0.95rem, 2vw, 1.15rem); font-weight: 800; }
+    .muted { color: #94a3b8; font-size: 0.8rem; }
+
     .btn {
-      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 0.84rem;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
-      font-family: inherit; transition: 0.2s;
+      min-height: 40px; padding: 8px 14px; border-radius: 12px; border: none;
+      font-family: inherit; font-size: 0.82rem; font-weight: 600; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+      white-space: nowrap; transition: transform 0.18s ease;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
     .btn-primary { background: linear-gradient(135deg, var(--blue), var(--green)); color: #030712; }
-    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--silver); border: 1px solid rgba(255, 255, 255, 0.16); }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--silver); border: 1px solid var(--border); }
+    .btn-neon { background: rgba(0,255,102,0.14); color: var(--green); border: 1px solid rgba(0,255,102,0.4); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.38); }
 
-    .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; margin-bottom: 18px; }
-    .card {
-      border-radius: 22px; padding: 22px; background: var(--glass);
-      border: 1px solid rgba(0, 210, 255, 0.22); backdrop-filter: blur(18px);
+    /* Profile Header Card */
+    .profile-hero {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 20px; border-radius: 22px; background: var(--glass);
+      border: 1px solid var(--border); backdrop-filter: blur(18px); margin-bottom: 16px;
     }
-    .card-title { font-family: 'Orbitron', sans-serif; font-size: 0.98rem; margin-bottom: 14px; color: var(--blue); }
-
-    .profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 16px; }
-    .avatar-wrap { position: relative; width: 88px; height: 88px; }
-    .avatar-img {
-      width: 88px; height: 88px; border-radius: 24px; object-fit: cover;
-      border: 2px solid var(--green); box-shadow: 0 0 22px rgba(0, 210, 255, 0.35);
+    .profile-meta { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .avatar-lg {
+      width: 66px; height: 66px; border-radius: 18px; object-fit: cover;
+      border: 2px solid var(--blue); flex-shrink: 0; background: #030712;
     }
     .id-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; color: var(--green);
-      background: rgba(0, 255, 102, 0.12); border: 1px solid rgba(0, 255, 102, 0.38);
-      margin-top: 6px;
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px;
+      background: rgba(0, 210, 255, 0.12); border: 1px solid rgba(0, 210, 255, 0.35);
+      font-family: 'Orbitron', sans-serif; font-size: 0.86rem; color: var(--blue);
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.76rem; color: #94a3b8; margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 11px 12px; border-radius: 12px; margin-bottom: 11px;
-      background: rgba(3, 7, 18, 0.85); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16);
-      font-family: inherit; font-size: 0.88rem; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--blue); }
 
-    .list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
-    .item {
-      padding: 13px 14px; border-radius: 14px; background: rgba(3, 7, 18, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(9,16,28,0.72); color: #cbd5e1; font-weight: 700; font-size: 0.82rem;
+      cursor: pointer; font-family: inherit;
     }
-    .item.unread { border-color: rgba(0, 255, 102, 0.45); }
-    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .tab.active {
+      background: linear-gradient(90deg, rgba(0,210,255,0.28), rgba(0,255,102,0.22));
+      color: #fff; border-color: var(--blue);
+    }
+
+    .panel {
+      border-radius: 22px; padding: 20px; background: var(--glass);
+      border: 1px solid rgba(0,210,255,0.22); backdrop-filter: blur(18px); margin-bottom: 16px;
+    }
+    .panel-title { font-family: 'Orbitron', sans-serif; font-size: 0.96rem; color: var(--blue); margin-bottom: 14px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+
+    .row-card {
+      padding: 13px 14px; border-radius: 14px; background: rgba(3, 7, 18, 0.78);
+      border: 1px solid rgba(255,255,255,0.11); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
+    .row-card.unread { border-color: var(--green); }
+
     .pill {
-      font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
-      background: rgba(0, 210, 255, 0.16); color: var(--blue); text-transform: uppercase;
+      font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: rgba(0,210,255,0.15); color: var(--blue); text-transform: uppercase;
     }
-    .pill.approved { background: rgba(0, 255, 102, 0.18); color: var(--green); }
-    .pill.rejected { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .muted { color: #94a3b8; font-size: 0.82rem; }
-    .status-msg { font-size: 0.83rem; min-height: 20px; margin-top: 8px; word-break: break-word; }
+    .pill.approved, .pill.replied { background: rgba(0,255,102,0.18); color: var(--green); }
+    .pill.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .pill.pending, .pill.open { background: rgba(251,191,36,0.2); color: var(--gold); }
 
-    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
-    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+    label.lbl { display: block; font-size: 0.78rem; color: #cbd5e1; margin: 0 0 5px 2px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px; margin-bottom: 11px;
+      background: rgba(3,7,18,0.88); color: #fff; border: 1px solid rgba(255,255,255,0.16);
+      font-family: inherit; font-size: 0.86rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+    .prefill-banner {
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 0.82rem;
+      background: rgba(0,255,102,0.12); border: 1px solid rgba(0,255,102,0.35); color: var(--green);
+    }
+    .msg { font-size: 0.83rem; min-height: 20px; margin-top: 8px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar-actions { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .topbar-actions .btn { width: 100%; }
+      .profile-hero { padding: 15px; }
+    }
   </style>
 </head>
 <body>
@@ -106,125 +152,167 @@
 
   <div class="wrap">
     <header class="topbar">
-      <div class="brand">
+      <a class="brand" href="index.html">
         <img class="brand-logo" src="logo.jpeg" alt="BHODT" onerror="this.src='assets/logo.jpeg'" />
         <div>
-          <div class="brand-title">BHODT DASHBOARD</div>
-          <div class="muted" id="authHint">Connecting Firebase session...</div>
+          <div class="brand-title">MEMBER DASHBOARD</div>
+          <div class="muted" id="topStatus">Loading account...</div>
         </div>
-      </div>
-      <div class="nav-actions">
+      </a>
+      <div class="topbar-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
         <a class="btn btn-ghost" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
         <a class="btn btn-ghost" href="store.html"><i class="fa-solid fa-store"></i> Store</a>
-        <a class="btn btn-ghost hidden" id="adminLink" href="admin.html"><i class="fa-solid fa-shield-halved"></i> Admin</a>
+        <a class="btn btn-neon hidden" id="navAdmin" href="admin.html"><i class="fa-solid fa-shield-halved"></i> Admin</a>
         <button class="btn btn-danger" id="logoutBtn" type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
       </div>
     </header>
 
-    <div class="grid-2">
-      <!-- Profile & Account ID -->
-      <section class="card">
-        <h2 class="card-title"><i class="fa-solid fa-id-card"></i> Account Profile &amp; Auto ID</h2>
-
-        <div class="profile-head">
-          <div class="avatar-wrap">
-            <img class="avatar-img" id="avatarPreview" src="logo.jpeg" alt="Profile Avatar" onerror="this.src='assets/logo.jpeg'" />
-          </div>
-          <div>
-            <div style="font-weight:700; font-size:1.02rem;" id="displayNameText">Loading...</div>
-            <div class="muted" id="emailText">-</div>
-            <div class="id-badge">
-              <i class="fa-solid fa-fingerprint"></i>
-              <span id="memberIdText">BHODT-WAIT</span>
-              <button type="button" class="btn btn-ghost" style="padding:2px 8px; font-size:0.72rem;" onclick="copyMemberId()">Copy</button>
-            </div>
-          </div>
+    <section class="profile-hero">
+      <div class="profile-meta">
+        <img class="avatar-lg" id="heroAvatar" src="logo.jpeg" alt="Avatar" onerror="this.src='logo.jpeg'" />
+        <div style="min-width:0;">
+          <div style="font-weight:700; font-size:1.05rem;" id="heroName">BHODT Member</div>
+          <div class="muted" id="heroEmail">-</div>
         </div>
+      </div>
+      <div class="id-badge">
+        <span id="heroMemberId">BHODT------</span>
+        <button class="btn btn-ghost" type="button" style="min-height:28px; padding:4px 8px;" onclick="copyMemberId()">
+          <i class="fa-solid fa-copy"></i>
+        </button>
+      </div>
+    </section>
 
-        <label for="avatarInput">Profile Picture (JPG / PNG / WEBP, max 5MB)</label>
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" style="margin-bottom:0;" />
-          <button class="btn btn-ghost" id="uploadAvatarBtn" type="button" onclick="handleAvatarUpload()">
-            <i class="fa-solid fa-camera"></i> Upload
-          </button>
-        </div>
-
-        <form id="profileForm" onsubmit="saveProfile(event)">
-          <div class="row-2">
-            <div>
-              <label for="firstNameInput">First Name</label>
-              <input id="firstNameInput" type="text" required />
-            </div>
-            <div>
-              <label for="lastNameInput">Last Name</label>
-              <input id="lastNameInput" type="text" required />
-            </div>
-          </div>
-          <div class="row-2">
-            <div>
-              <label for="usernameInput">Username</label>
-              <input id="usernameInput" type="text" required />
-            </div>
-            <div>
-              <label for="phoneInput">Phone Number</label>
-              <input id="phoneInput" type="tel" placeholder="+94..." />
-            </div>
-          </div>
-          <button class="btn btn-primary" id="saveProfileBtn" type="submit" style="width:100%;">
-            <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
-          </button>
-        </form>
-        <p class="status-msg" id="profileStatus"></p>
-      </section>
-
-      <!-- Bank Slip Submission with Auto Order ID & Account ID -->
-      <section class="card">
-        <h2 class="card-title"><i class="fa-solid fa-receipt"></i> Submit Payment Slip (Auto ID)</h2>
-        <form id="slipForm" onsubmit="submitSlip(event)">
-          <label for="toolSelect">Select Tool / Package</label>
-          <select id="toolSelect" required>
-            <option value="">Loading products...</option>
-          </select>
-
-          <div class="row-2">
-            <div>
-              <label for="amountInput">Amount (LKR)</label>
-              <input id="amountInput" type="number" min="1" placeholder="e.g. 2500" required />
-            </div>
-            <div>
-              <label for="promoInput">Promo Code (Optional)</label>
-              <input id="promoInput" type="text" placeholder="e.g. BHODT10" />
-            </div>
-          </div>
-
-          <label for="slipInput">Bank Slip Image (max 5MB)</label>
-          <input id="slipInput" type="file" accept="image/jpeg,image/png,image/webp" required />
-
-          <button class="btn btn-primary" id="submitSlipBtn" type="submit" style="width:100%;">
-            <i class="fa-solid fa-cloud-arrow-up"></i> Send Slip with Account ID
-          </button>
-        </form>
-        <p class="status-msg" id="slipStatus"></p>
-      </section>
+    <div class="tabs">
+      <button class="tab active" data-tab="slip" onclick="switchTab('slip')"><i class="fa-solid fa-receipt"></i> Submit Slip &amp; Orders</button>
+      <button class="tab" data-tab="inbox" onclick="switchTab('inbox')"><i class="fa-solid fa-inbox"></i> Inbox <span id="unreadBadge"></span></button>
+      <button class="tab" data-tab="support" onclick="switchTab('support')"><i class="fa-solid fa-headset"></i> Message Admin</button>
+      <button class="tab" data-tab="profile" onclick="switchTab('profile')"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
     </div>
 
-    <div class="grid-2">
-      <!-- Orders History -->
-      <section class="card">
-        <h2 class="card-title"><i class="fa-solid fa-box"></i> My Orders &amp; Slips</h2>
-        <div class="list" id="ordersList">
-          <p class="muted">No orders yet.</p>
+    <!-- 1. SLIP & ORDERS -->
+    <section class="panel" id="tab-slip">
+      <div class="grid-2">
+        <div>
+          <h2 class="panel-title">Submit Bank Payment Slip</h2>
+          <div class="prefill-banner hidden" id="prefillBanner"></div>
+          <form onsubmit="submitSlipOrder(event)">
+            <label class="lbl" for="slipProduct">Select Tool / Package</label>
+            <select id="slipProduct" onchange="syncProductPrice()">
+              <option value="">Loading products...</option>
+            </select>
+            <div class="grid-2" style="gap:8px;">
+              <div>
+                <label class="lbl" for="slipAmount">Amount (LKR)</label>
+                <input id="slipAmount" type="number" min="0" placeholder="Amount" required />
+              </div>
+              <div>
+                <label class="lbl" for="slipPromo">Promo Code (optional)</label>
+                <input id="slipPromo" type="text" placeholder="BHODT20" />
+              </div>
+            </div>
+            <label class="lbl" for="slipNote">Payment Reference / Note</label>
+            <input id="slipNote" type="text" placeholder="Bank ref / transfer time" />
+            <label class="lbl" for="slipFile">Upload Slip Image (JPG/PNG/WEBP, max 5MB)</label>
+            <input id="slipFile" type="file" accept="image/jpeg,image/png,image/webp" required />
+            <button class="btn btn-primary" id="slipBtn" type="submit" style="width:100%;">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Submit Order &amp; Slip
+            </button>
+          </form>
+          <p class="msg" id="slipMsg"></p>
         </div>
-      </section>
 
-      <!-- Inbox Notifications -->
-      <section class="card">
-        <h2 class="card-title"><i class="fa-solid fa-inbox"></i> Inbox Messages</h2>
-        <div class="list" id="inboxList">
-          <p class="muted">No messages yet.</p>
+        <div>
+          <h2 class="panel-title">My Orders</h2>
+          <div class="stack" id="ordersList"><p class="muted">Loading your orders...</p></div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <!-- 2. INBOX -->
+    <section class="panel hidden" id="tab-inbox">
+      <h2 class="panel-title">Admin Notifications &amp; Inbox</h2>
+      <div class="stack" id="inboxList"><p class="muted">Loading messages...</p></div>
+    </section>
+
+    <!-- 3. MESSAGE ADMIN (NEW) -->
+    <section class="panel hidden" id="tab-support">
+      <div class="grid-2">
+        <div>
+          <h2 class="panel-title">Send Message to Admin</h2>
+          <form onsubmit="sendAdminMessage(event)">
+            <label class="lbl" for="supSubject">Subject</label>
+            <input id="supSubject" type="text" placeholder="e.g. Slip issue / Custom tool request" required />
+            <label class="lbl" for="supOrderRef">Related Order ID (optional)</label>
+            <input id="supOrderRef" type="text" placeholder="ORD-XXXXXX" />
+            <label class="lbl" for="supBody">Message</label>
+            <textarea id="supBody" rows="4" placeholder="Write your message for the BHODT Admin team..." required></textarea>
+            <button class="btn btn-primary" id="supBtn" type="submit" style="width:100%;">
+              <i class="fa-solid fa-paper-plane"></i> Send to Admin Panel
+            </button>
+          </form>
+          <p class="msg" id="supMsg"></p>
+        </div>
+
+        <div>
+          <h2 class="panel-title">My Sent Messages</h2>
+          <div class="stack" id="supportList"><p class="muted">No messages sent yet.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROFILE -->
+    <section class="panel hidden" id="tab-profile">
+      <div class="grid-2">
+        <div>
+          <h2 class="panel-title">Edit Profile Details</h2>
+          <form onsubmit="saveProfile(event)">
+            <div class="grid-2" style="gap:8px;">
+              <div>
+                <label class="lbl" for="pfFirst">First Name</label>
+                <input id="pfFirst" type="text" placeholder="First Name" />
+              </div>
+              <div>
+                <label class="lbl" for="pfLast">Last Name</label>
+                <input id="pfLast" type="text" placeholder="Last Name" />
+              </div>
+            </div>
+            <label class="lbl" for="pfUsername">Username</label>
+            <input id="pfUsername" type="text" placeholder="username" />
+            <label class="lbl" for="pfPhone">Phone Number</label>
+            <input id="pfPhone" type="tel" placeholder="+94 7X XXX XXXX" />
+            <label class="lbl" for="pfAvatar">Change Profile Picture (optional)</label>
+            <input id="pfAvatar" type="file" accept="image/jpeg,image/png,image/webp" />
+            <button class="btn btn-primary" id="pfBtn" type="submit" style="width:100%;">
+              <i class="fa-solid fa-floppy-disk"></i> Save Profile
+            </button>
+          </form>
+          <p class="msg" id="pfMsg"></p>
+        </div>
+
+        <div>
+          <h2 class="panel-title">Account Summary</h2>
+          <div class="row-card">
+            <div>
+              <div class="muted">Account ID</div>
+              <strong id="sumMemberId">-</strong>
+            </div>
+          </div>
+          <div class="row-card" style="margin-top:10px;">
+            <div>
+              <div class="muted">Email</div>
+              <strong id="sumEmail">-</strong>
+            </div>
+          </div>
+          <div class="row-card" style="margin-top:10px;">
+            <div>
+              <div class="muted">Role &amp; Status</div>
+              <strong id="sumRole">user • active</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script type="module">
@@ -233,14 +321,9 @@
       db,
       COLLECTIONS,
       observeAuthAndProfile,
-      ensureUserProfile,
-      updateUserProfileDetails,
       uploadImageToStorage,
-      logAuthEvent,
       collection,
       doc,
-      getDocs,
-      setDoc,
       addDoc,
       updateDoc,
       query,
@@ -251,156 +334,215 @@
       signOut
     } from "./js/firebase-config.js";
 
+    const unsubs = [];
     let currentUser = null;
     let currentProfile = null;
-    let unsubOrders = null;
-    let unsubInbox = null;
     let productsCache = [];
+    const params = new URLSearchParams(window.location.search);
+    const qProductId = params.get("productId") || "";
+    const qAmount = params.get("amount") || "";
+    const qPromo = params.get("promo") || "";
 
-    function setMsg(id, text, color = "#cbd5e1") {
+    function esc(s = "") {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+    function setMsg(id, text, color = "#00ff66") {
       const el = document.getElementById(id);
       el.style.color = color;
       el.textContent = text;
     }
-
-    function escapeHtml(s = "") {
-      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    function genOrderId() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "ORD-";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
     }
 
-    function generateOrderId() {
-      const stamp = Date.now().toString(36).toUpperCase().slice(-5);
-      const rand = Math.floor(100 + Math.random() * 899);
-      return `ORD-${stamp}${rand}`;
-    }
+    window.switchTab = (name) => {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+      ["slip", "inbox", "support", "profile"].forEach((k) => {
+        document.getElementById(`tab-${k}`).classList.toggle("hidden", k !== name);
+      });
+    };
 
-    window.copyMemberId = async () => {
+    window.copyMemberId = () => {
       const id = currentProfile?.memberId || "";
       if (!id) return;
-      await navigator.clipboard?.writeText(id).catch(() => {});
-      setMsg("profileStatus", `Copied Account ID: ${id}`, "#00ff66");
+      navigator.clipboard?.writeText(id);
+      setMsg("slipMsg", `Copied Account ID: ${id}`, "#00d2ff");
     };
 
-    function renderProfile(user, profile) {
-      currentProfile = profile;
-      const fullName = `${profile?.firstName || ""} ${profile?.lastName || ""}`.trim() || user.displayName || "BHODT Member";
-      document.getElementById("displayNameText").textContent = fullName;
-      document.getElementById("emailText").textContent = profile?.email || user.email || "";
-      document.getElementById("memberIdText").textContent = profile?.memberId || "BHODT-NEW";
-      document.getElementById("authHint").textContent = `Signed in • ${profile?.role === "admin" ? "Admin" : "Member"}`;
+    window.syncProductPrice = () => {
+      const id = document.getElementById("slipProduct").value;
+      const p = productsCache.find((x) => x.id === id);
+      if (p) document.getElementById("slipAmount").value = Number(p.price || 0);
+    };
 
-      document.getElementById("firstNameInput").value = profile?.firstName || "";
-      document.getElementById("lastNameInput").value = profile?.lastName || "";
-      document.getElementById("usernameInput").value = profile?.username || "";
-      document.getElementById("phoneInput").value = profile?.phone || "";
-
-      if (profile?.photoURL) {
-        document.getElementById("avatarPreview").src = profile.photoURL;
+    function applyStoreQueryPrefill() {
+      if (!qProductId && !qAmount && !qPromo) return;
+      const sel = document.getElementById("slipProduct");
+      if (qProductId && productsCache.some((p) => p.id === qProductId)) {
+        sel.value = qProductId;
       }
-      document.getElementById("adminLink").classList.toggle("hidden", profile?.role !== "admin");
+      if (qAmount) document.getElementById("slipAmount").value = qAmount;
+      if (qPromo) document.getElementById("slipPromo").value = qPromo.toUpperCase();
+
+      const pName = productsCache.find((p) => p.id === qProductId)?.name || qProductId || "Selected item";
+      const banner = document.getElementById("prefillBanner");
+      banner.textContent = `Pre-filled from Store: ${pName}${qAmount ? ` • LKR ${Number(qAmount).toLocaleString()}` : ""}${qPromo ? ` • Promo: ${qPromo.toUpperCase()}` : ""}`;
+      banner.classList.remove("hidden");
     }
 
-    async function loadProducts() {
-      const select = document.getElementById("toolSelect");
-      try {
-        const snap = await getDocs(collection(db, COLLECTIONS.products));
+    function startStreams(uid) {
+      unsubs.push(onSnapshot(collection(db, COLLECTIONS.products), (snap) => {
         productsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        if (!productsCache.length) {
-          select.innerHTML = `<option value="custom-package">General BHODT Package</option>`;
-          return;
+        const sel = document.getElementById("slipProduct");
+        sel.innerHTML = `<option value="">Select a tool/package...</option>` + productsCache.map((p) =>
+          `<option value="${esc(p.id)}">${esc(p.name || p.id)} — LKR ${Number(p.price || 0)}</option>`
+        ).join("");
+        applyStoreQueryPrefill();
+      }));
+
+      unsubs.push(onSnapshot(
+        query(collection(db, COLLECTIONS.orders), where("uid", "==", uid), orderBy("createdAt", "desc")),
+        (snap) => {
+          const box = document.getElementById("ordersList");
+          if (snap.empty) return (box.innerHTML = `<p class="muted">No orders submitted yet.</p>`);
+          box.innerHTML = snap.docs.map((d) => {
+            const o = d.data();
+            const st = String(o.status || "pending").toLowerCase();
+            return `
+              <div class="row-card">
+                <div>
+                  <strong>${esc(o.orderId || d.id)}</strong> <span class="pill ${esc(st)}">${esc(st)}</span>
+                  <div class="muted">${esc(o.productName || o.productId || "-")} • LKR ${Number(o.amount || 0)}</div>
+                  ${o.adminNote ? `<div class="muted" style="color:var(--green);">Admin Note: ${esc(o.adminNote)}</div>` : ""}
+                </div>
+                ${o.slipUrl ? `<a class="btn btn-ghost" style="min-height:32px; padding:4px 10px;" href="${esc(o.slipUrl)}" target="_blank" rel="noopener">Slip</a>` : ""}
+              </div>
+            `;
+          }).join("");
         }
-        select.innerHTML = productsCache
-          .map((p) => `<option value="${escapeHtml(p.id)}" data-price="${Number(p.price || 0)}">${escapeHtml(p.name || p.id)} — LKR ${Number(p.price || 0)}</option>`)
-          .join("");
-        const firstPrice = Number(productsCache[0]?.price || 0);
-        if (firstPrice > 0 && !document.getElementById("amountInput").value) {
-          document.getElementById("amountInput").value = firstPrice;
+      ));
+
+      unsubs.push(onSnapshot(
+        query(collection(db, "inbox", uid, "messages"), orderBy("createdAt", "desc")),
+        (snap) => {
+          let unread = 0;
+          const box = document.getElementById("inboxList");
+          if (snap.empty) {
+            document.getElementById("unreadBadge").textContent = "";
+            return (box.innerHTML = `<p class="muted">Your inbox is empty.</p>`);
+          }
+          box.innerHTML = snap.docs.map((d) => {
+            const m = d.data();
+            if (!m.read) unread++;
+            return `
+              <div class="row-card ${m.read ? "" : "unread"}">
+                <div style="flex:1; min-width:180px;">
+                  <strong>${esc(m.title || "Notification")}</strong>
+                  <div class="muted">${esc(m.message || "")}</div>
+                </div>
+                ${m.read ? `<span class="pill">Read</span>` : `<button class="btn btn-neon" style="min-height:30px; padding:4px 10px;" onclick="markInboxRead('${d.id}')">Mark Read</button>`}
+              </div>
+            `;
+          }).join("");
+          document.getElementById("unreadBadge").textContent = unread ? `(${unread})` : "";
         }
-        select.onchange = () => {
-          const opt = select.selectedOptions[0];
-          const price = Number(opt?.dataset?.price || 0);
-          if (price > 0) document.getElementById("amountInput").value = price;
-        };
-      } catch {
-        select.innerHTML = `<option value="custom-package">General BHODT Package</option>`;
-      }
+      ));
+
+      unsubs.push(onSnapshot(
+        query(collection(db, "supportMessages"), where("uid", "==", uid), orderBy("createdAt", "desc")),
+        (snap) => {
+          const box = document.getElementById("supportList");
+          if (snap.empty) return (box.innerHTML = `<p class="muted">No messages sent yet.</p>`);
+          box.innerHTML = snap.docs.map((d) => {
+            const s = d.data();
+            const st = String(s.status || "open").toLowerCase();
+            return `
+              <div class="row-card">
+                <div style="flex:1; min-width:180px;">
+                  <strong>${esc(s.subject || "Message")}</strong> <span class="pill ${esc(st)}">${esc(st)}</span>
+                  <div class="muted">${esc(s.message || "")}</div>
+                  ${s.orderId ? `<div class="muted">Order: ${esc(s.orderId)}</div>` : ""}
+                  ${s.adminReply ? `<div class="muted" style="color:var(--green); margin-top:4px;">Reply: ${esc(s.adminReply)}</div>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("");
+        },
+        () => {}
+      ));
     }
 
-    function subscribeUserStreams(uid) {
-      unsubOrders?.();
-      unsubInbox?.();
-
-      const ordersQ = query(
-        collection(db, COLLECTIONS.orders),
-        where("uid", "==", uid),
-        orderBy("createdAt", "desc")
-      );
-      unsubOrders = onSnapshot(ordersQ, (snap) => {
-        const list = document.getElementById("ordersList");
-        if (snap.empty) {
-          list.innerHTML = `<p class="muted">No slips submitted yet.</p>`;
-          return;
-        }
-        list.innerHTML = snap.docs.map((d) => {
-          const o = d.data();
-          const st = String(o.status || "pending").toLowerCase();
-          return `
-            <div class="item">
-              <div class="item-top">
-                <strong>${escapeHtml(o.orderId || d.id)}</strong>
-                <span class="pill ${escapeHtml(st)}">${escapeHtml(st)}</span>
-              </div>
-              <div class="muted">${escapeHtml(o.productName || o.productId || "Package")} • LKR ${Number(o.amount || 0)}</div>
-              <div class="muted">Account ID: ${escapeHtml(o.memberId || "-")}</div>
-              ${o.slipUrl ? `<a href="${escapeHtml(o.slipUrl)}" target="_blank" rel="noopener" style="color:var(--blue); font-size:0.8rem;">View Slip</a>` : ""}
-            </div>
-          `;
-        }).join("");
-      }, () => {});
-
-      const inboxQ = query(
-        collection(db, COLLECTIONS.inbox, uid, "messages"),
-        orderBy("createdAt", "desc")
-      );
-      unsubInbox = onSnapshot(inboxQ, (snap) => {
-        const list = document.getElementById("inboxList");
-        if (snap.empty) {
-          list.innerHTML = `<p class="muted">No inbox messages.</p>`;
-          return;
-        }
-        list.innerHTML = snap.docs.map((d) => {
-          const m = d.data();
-          return `
-            <div class="item ${m.read ? "" : "unread"}">
-              <div class="item-top">
-                <strong>${escapeHtml(m.title || "Notification")}</strong>
-                ${m.read ? `<span class="muted">Read</span>` : `<button class="btn btn-ghost" style="padding:3px 9px; font-size:0.74rem;" onclick="markRead('${d.id}')">Mark Read</button>`}
-              </div>
-              <div class="muted">${escapeHtml(m.message || "")}</div>
-            </div>
-          `;
-        }).join("");
-      }, () => {});
-    }
-
-    window.markRead = async (msgId) => {
-      if (!currentUser?.uid || !msgId) return;
-      await updateDoc(doc(db, COLLECTIONS.inbox, currentUser.uid, "messages", msgId), { read: true }).catch(() => {});
+    window.markInboxRead = (msgId) => {
+      if (!currentUser) return;
+      return updateDoc(doc(db, "inbox", currentUser.uid, "messages", msgId), { read: true });
     };
 
-    window.handleAvatarUpload = async () => {
-      const file = document.getElementById("avatarInput").files?.[0];
-      if (!currentUser?.uid) return;
-      if (!file) return setMsg("profileStatus", "Choose an image first.", "#fca5a5");
-      const btn = document.getElementById("uploadAvatarBtn");
+    window.submitSlipOrder = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const file = document.getElementById("slipFile").files?.[0];
+      if (!file) return setMsg("slipMsg", "Please choose a slip image.", "#fca5a5");
+
+      const btn = document.getElementById("slipBtn");
       btn.disabled = true;
-      setMsg("profileStatus", "Uploading profile picture...", "#00d2ff");
+      setMsg("slipMsg", "Uploading slip & creating order...", "#00d2ff");
       try {
-        const { url } = await uploadImageToStorage(`avatars/${currentUser.uid}`, file);
-        await setDoc(doc(db, COLLECTIONS.users, currentUser.uid), { photoURL: url, updatedAt: serverTimestamp() }, { merge: true });
-        document.getElementById("avatarPreview").src = url;
-        setMsg("profileStatus", "Profile picture updated!", "#00ff66");
+        const productId = document.getElementById("slipProduct").value;
+        const productName = productsCache.find((p) => p.id === productId)?.name || productId || "Custom Order";
+        const amount = Number(document.getElementById("slipAmount").value || 0);
+        const promoCode = document.getElementById("slipPromo").value.trim().toUpperCase();
+        const note = document.getElementById("slipNote").value.trim();
+        const orderId = genOrderId();
+
+        const uploaded = await uploadImageToStorage(`slips/${currentUser.uid}`, file);
+        await addDoc(collection(db, COLLECTIONS.orders), {
+          orderId,
+          uid: currentUser.uid,
+          memberId: currentProfile?.memberId || "",
+          email: currentProfile?.email || currentUser.email || "",
+          productId,
+          productName,
+          amount,
+          promoCode,
+          note,
+          slipUrl: uploaded.url,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        document.getElementById("prefillBanner").classList.add("hidden");
+        setMsg("slipMsg", `Order ${orderId} submitted! Waiting for admin approval.`, "#00ff66");
       } catch (err) {
-        setMsg("profileStatus", err?.message || "Avatar upload failed.", "#fca5a5");
+        setMsg("slipMsg", err?.message || "Failed to submit slip.", "#fca5a5");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.sendAdminMessage = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const btn = document.getElementById("supBtn");
+      btn.disabled = true;
+      setMsg("supMsg", "Sending to Admin Panel...", "#00d2ff");
+      try {
+        await addDoc(collection(db, "supportMessages"), {
+          uid: currentUser.uid,
+          memberId: currentProfile?.memberId || "",
+          email: currentProfile?.email || currentUser.email || "",
+          subject: document.getElementById("supSubject").value.trim(),
+          orderId: document.getElementById("supOrderRef").value.trim().toUpperCase(),
+          message: document.getElementById("supBody").value.trim(),
+          status: "open",
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        setMsg("supMsg", "Message sent to BHODT Admin!", "#00ff66");
+      } catch (err) {
+        setMsg("supMsg", err?.message || "Could not send message. Check Firestore rules for supportMessages.", "#fca5a5");
       } finally {
         btn.disabled = false;
       }
@@ -408,95 +550,62 @@
 
     window.saveProfile = async (e) => {
       e.preventDefault();
-      if (!currentUser?.uid) return;
-      const btn = document.getElementById("saveProfileBtn");
+      if (!currentUser) return;
+      const btn = document.getElementById("pfBtn");
       btn.disabled = true;
-      setMsg("profileStatus", "Saving profile...", "#00d2ff");
+      setMsg("pfMsg", "Saving profile...", "#00d2ff");
       try {
-        const updated = await updateUserProfileDetails(currentUser.uid, {
-          firstName: document.getElementById("firstNameInput").value,
-          lastName: document.getElementById("lastNameInput").value,
-          username: document.getElementById("usernameInput").value,
-          phone: document.getElementById("phoneInput").value
-        });
-        currentProfile = { ...currentProfile, ...updated };
-        document.getElementById("displayNameText").textContent = `${updated.firstName} ${updated.lastName}`.trim();
-        setMsg("profileStatus", "Profile saved!", "#00ff66");
+        const updates = {
+          firstName: document.getElementById("pfFirst").value.trim(),
+          lastName: document.getElementById("pfLast").value.trim(),
+          username: document.getElementById("pfUsername").value.trim(),
+          phone: document.getElementById("pfPhone").value.trim(),
+          updatedAt: serverTimestamp()
+        };
+        const file = document.getElementById("pfAvatar").files?.[0];
+        if (file) {
+          updates.photoURL = (await uploadImageToStorage(`avatars/${currentUser.uid}`, file)).url;
+        }
+        await updateDoc(doc(db, COLLECTIONS.users, currentUser.uid), updates);
+        document.getElementById("pfAvatar").value = "";
+        setMsg("pfMsg", "Profile updated!", "#00ff66");
       } catch (err) {
-        setMsg("profileStatus", err?.message || "Failed to save profile.", "#fca5a5");
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.submitSlip = async (e) => {
-      e.preventDefault();
-      if (!currentUser?.uid) return;
-      const file = document.getElementById("slipInput").files?.[0];
-      if (!file) return setMsg("slipStatus", "Please attach a bank slip image.", "#fca5a5");
-
-      const btn = document.getElementById("submitSlipBtn");
-      btn.disabled = true;
-      setMsg("slipStatus", "Uploading slip & generating ID...", "#00d2ff");
-
-      try {
-        const profile = currentProfile || await ensureUserProfile(currentUser);
-        const orderId = generateOrderId();
-        const { url, path } = await uploadImageToStorage(`slips/${currentUser.uid}`, file);
-        const select = document.getElementById("toolSelect");
-        const productId = select.value;
-        const productName = select.selectedOptions[0]?.textContent?.split(" — ")[0] || productId;
-
-        await addDoc(collection(db, COLLECTIONS.orders), {
-          orderId,
-          uid: currentUser.uid,
-          memberId: profile?.memberId || "",
-          email: profile?.email || currentUser.email || "",
-          username: profile?.username || "",
-          productId,
-          productName,
-          amount: Number(document.getElementById("amountInput").value || 0),
-          promoCode: document.getElementById("promoInput").value.trim().toUpperCase(),
-          slipUrl: url,
-          slipPath: path,
-          status: "pending",
-          createdAt: serverTimestamp()
-        });
-
-        await logAuthEvent({
-          uid: currentUser.uid,
-          email: currentUser.email || "",
-          provider: profile?.provider || "password",
-          action: "slip_submitted",
-          ok: true,
-          note: `${orderId} | ${profile?.memberId || ""}`
-        });
-
-        document.getElementById("slipForm").reset();
-        setMsg("slipStatus", `Submitted! Order ID: ${orderId} • Account ID: ${profile?.memberId || ""}`, "#00ff66");
-      } catch (err) {
-        setMsg("slipStatus", err?.message || "Slip submission failed.", "#fca5a5");
+        setMsg("pfMsg", err?.message || "Failed to update profile.", "#fca5a5");
       } finally {
         btn.disabled = false;
       }
     };
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+      unsubs.forEach((fn) => fn());
       await signOut(auth).catch(() => {});
       window.location.href = "login.html";
     });
 
-    loadProducts();
-
-    observeAuthAndProfile(async (user, profile) => {
-      if (!user) {
-        window.location.href = "login.html";
-        return;
-      }
+    observeAuthAndProfile((user, profile) => {
+      if (!user) return (window.location.href = "login.html");
       currentUser = user;
-      const ensured = profile || await ensureUserProfile(user);
-      renderProfile(user, ensured);
-      subscribeUserStreams(user.uid);
+      currentProfile = profile || {};
+
+      const fullName = `${currentProfile.firstName || ""} ${currentProfile.lastName || ""}`.trim() || currentProfile.username || "BHODT Member";
+      document.getElementById("topStatus").textContent = `Signed in as ${currentProfile.email || user.email || ""}`;
+      document.getElementById("heroName").textContent = fullName;
+      document.getElementById("heroEmail").textContent = currentProfile.email || user.email || "";
+      document.getElementById("heroMemberId").textContent = currentProfile.memberId || "BHODT------";
+      if (currentProfile.photoURL) document.getElementById("heroAvatar").src = currentProfile.photoURL;
+
+      document.getElementById("pfFirst").value = currentProfile.firstName || "";
+      document.getElementById("pfLast").value = currentProfile.lastName || "";
+      document.getElementById("pfUsername").value = currentProfile.username || "";
+      document.getElementById("pfPhone").value = currentProfile.phone || "";
+      document.getElementById("sumMemberId").textContent = currentProfile.memberId || "-";
+      document.getElementById("sumEmail").textContent = currentProfile.email || user.email || "-";
+      document.getElementById("sumRole").textContent = `${currentProfile.role || "user"} • ${currentProfile.status || "active"}`;
+
+      const isAdmin = currentProfile.role === "admin" && currentProfile.status !== "blocked";
+      document.getElementById("navAdmin").classList.toggle("hidden", !isAdmin);
+
+      if (!unsubs.length) startStreams(user.uid);
     });
   </script>
 </body>
